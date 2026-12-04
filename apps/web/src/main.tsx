@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { mantenerAlDia } from './infrastructure/dispositivo/actualizacion';
 import { crearAlarma } from './infrastructure/dispositivo/alarma';
 import { pantalla } from './infrastructure/dispositivo/pantalla';
 import { portapapeles } from './infrastructure/dispositivo/portapapeles';
@@ -62,4 +63,5 @@ async function arrancar() {
   );
 }
 
+mantenerAlDia();
 void arrancar();
