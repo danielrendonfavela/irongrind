@@ -9,12 +9,23 @@
   --fg: #15181b;
   --muted: #5b636b;
   --line: #d3d8d2;
-  --accent: #2649c9;
+  --accent: #4d6b00;
   --accent-fg: #fff;
   --done: #1e7a4f;
   --done-soft: #dcefe3;
   --warn: #b4531b;
   --warn-soft: #f6e3d6;
+
+  --danger: #d33f36;
+  --danger-fg: #fff;
+
+  /* La tarjeta de descanso es oscura en los dos modos, para resaltar sobre la app. */
+  --timer-bg: #23282d;
+  --timer-line: #3a4148;
+  --timer-fg: #ecefea;
+  --timer-accent: #c8e64a;
+  --timer-done: #5cc98f;
+  --timer-done-bg: #1b3328;
 
   --display: 'Barlow Condensed', 'Arial Narrow', arial, sans-serif;
   --body: inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -56,8 +67,8 @@
     --fg: #ecefea;
     --muted: #9aa3ab;
     --line: #2e343a;
-    --accent: #6f8dff;
-    --accent-fg: #0b0f1a;
+    --accent: #c8e64a;
+    --accent-fg: #111417;
     --done: #5cc98f;
     --done-soft: #1b3328;
     --warn: #f09a61;
@@ -74,8 +85,8 @@
   --fg: #ecefea;
   --muted: #9aa3ab;
   --line: #2e343a;
-  --accent: #6f8dff;
-  --accent-fg: #0b0f1a;
+  --accent: #c8e64a;
+  --accent-fg: #111417;
   --done: #5cc98f;
   --done-soft: #1b3328;
   --warn: #f09a61;

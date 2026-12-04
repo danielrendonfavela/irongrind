@@ -15,7 +15,7 @@ import {
   type Sesion,
   type SesionRepository,
 } from '@irongrind/core';
-import { BarraDescanso } from '../descanso/BarraDescanso';
+import { TarjetaDescanso } from '../descanso/TarjetaDescanso';
 import { useDescanso } from '../descanso/useDescanso';
 import { TarjetaEjercicio } from '../ejercicio/TarjetaEjercicio';
 import ui from '../ui/controles.module.css';
@@ -111,7 +111,7 @@ export function SesionActiva(props: Props) {
       <p className={ui.tenue} role="status">
         {textoGuardado(s.guardado)}
       </p>
-      <BarraDescanso descanso={s.descanso} />
+      <TarjetaDescanso descanso={s.descanso} />
     </div>
   );
 }

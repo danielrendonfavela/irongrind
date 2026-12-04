@@ -1,0 +1,106 @@
+.tarjeta {
+  position: fixed;
+  right: max(var(--esp-3), env(safe-area-inset-right));
+  bottom: calc(var(--esp-3) + env(safe-area-inset-bottom));
+  left: max(var(--esp-3), env(safe-area-inset-left));
+  z-index: 20;
+  max-width: var(--ancho-max);
+  margin: 0 auto;
+  overflow: hidden;
+  color: var(--timer-fg);
+  background: var(--timer-bg);
+  border: 1px solid var(--timer-line);
+  border-radius: calc(var(--radio-xl) * 2);
+  animation: subir 0.35s ease-out;
+}
+
+.cumplido {
+  background: var(--timer-done-bg);
+  border-color: var(--timer-done);
+}
+
+@keyframes subir {
+  from {
+    transform: translateY(150%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tarjeta {
+    animation: none;
+  }
+}
+
+.sigue {
+  margin: 0;
+  padding: var(--esp-3) var(--esp-4) 0;
+  font-size: var(--texto-sm);
+  text-align: center;
+}
+
+.controles {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--esp-3) var(--esp-4);
+}
+
+.controles button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  font-size: var(--texto-lg);
+  font-weight: 600;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.controles .cerrar {
+  color: var(--danger-fg);
+  background: var(--danger);
+}
+
+.controles .mas {
+  color: var(--timer-fg);
+  background: var(--timer-line);
+}
+
+.cerrar svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-width: 3;
+}
+
+.tiempo {
+  font-family: var(--display);
+  font-size: calc(var(--texto-4xl) * 1.6);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.cumplido .tiempo {
+  color: var(--timer-done);
+}
+
+.linea {
+  height: 5px;
+  background: var(--timer-line);
+}
+
+.linea i {
+  display: block;
+  height: 100%;
+  background: var(--timer-accent);
+  transition: width 0.25s linear;
+}
+
+.cumplido .linea i {
+  background: var(--timer-done);
+}

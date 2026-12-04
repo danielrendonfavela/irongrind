@@ -139,6 +139,15 @@
   background: var(--done-soft);
 }
 
+.hecha td:first-child {
+  color: var(--done);
+  border-radius: var(--radio-lg) 0 0 var(--radio-lg);
+}
+
+.hecha td:last-child {
+  border-radius: 0 var(--radio-lg) var(--radio-lg) 0;
+}
+
 .numero {
   width: 28px;
   font-family: var(--display);
@@ -206,4 +215,11 @@
 .tabla select {
   appearance: none;
   text-align-last: center;
+}
+
+/* Una serie hecha se ve cerrada, sin cuadros; el cuadro vuelve al editarla. */
+.hecha input:not(:focus),
+.hecha select:not(:focus) {
+  background: transparent;
+  border-color: transparent;
 }

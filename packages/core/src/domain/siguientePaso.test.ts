@@ -28,6 +28,7 @@ describe('descansoTras', () => {
     expect(descansoTras({ ...s, registro: r }, 'a')).toEqual({
       segundos: 120,
       siguiente: 'Peso muerto rumano con mancuernas · serie 1',
+      cambiaEjercicio: false,
     });
   });
 
@@ -35,6 +36,7 @@ describe('descansoTras', () => {
     expect(descansoTras(marcarTodas(sesion(), 'a'), 'a')).toEqual({
       segundos: 120,
       siguiente: 'B. Jalón al pecho',
+      cambiaEjercicio: true,
     });
   });
 
