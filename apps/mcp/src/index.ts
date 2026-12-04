@@ -1,9 +1,11 @@
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
+import { logger } from 'firebase-functions';
 import { defineSecret, defineString } from 'firebase-functions/params';
 import { onRequest } from 'firebase-functions/v2/https';
 import { createRemoteJWKSet } from 'jose';
+import { crearVerificadorFirebase } from './acceso/firebase';
 import { crearVerificador } from './acceso/token';
 import { crearArchivo } from './firestore/archivo';
 import { crearManejador } from './http';
@@ -17,19 +19,15 @@ initializeApp();
 
 function crear() {
   const db = getFirestore();
-  const emisor = dominioAuthkit.value();
+  // El emisor se compara tal cual con el token: una diagonal de más lo rechazaría todo.
+  const emisor = dominioAuthkit.value().replace(/\/+$/, '');
   const recurso = urlRecurso.value();
   const claves = createRemoteJWKSet(new URL('/oauth2/jwks', emisor));
   return crearManejador({
     emisor,
     recurso,
     verificarToken: crearVerificador({ emisor, recurso, claves }),
-    verificarFirebase: async (idToken) => {
-      // `true` rechaza también sesiones revocadas y cuentas deshabilitadas.
-      const token = await getAuth().verifyIdToken(idToken, true);
-      const { uid, email, email_verified: verificado } = token;
-      return email && verificado ? { uid, correo: email } : null;
-    },
+    verificarFirebase: crearVerificadorFirebase(getAuth()),
     permitido: async (uid) => (await db.collection('permitidos').doc(uid).get()).exists,
     archivoDe: (uid) => crearArchivo(db, uid),
     claveWorkos: () => claveWorkos.value(),
@@ -43,7 +41,13 @@ export const mcp = onRequest(
   // `maxInstances` pone un tope al gasto si alguien abusa de la URL.
   { region: 'us-central1', secrets: [claveWorkos], maxInstances: 3, invoker: 'public' },
   async (req, res) => {
-    manejador ??= crear();
-    await responder(res, await manejador(aPeticionWeb(req)));
+    try {
+      manejador ??= crear();
+      await responder(res, await manejador(aPeticionWeb(req)));
+    } catch (error) {
+      logger.error('Fallo al atender la petición', error);
+      if (res.headersSent) res.end();
+      else res.status(500).json({ error: 'Error interno' });
+    }
   },
 );
