@@ -6,6 +6,10 @@
     },
     "apps/web": {
       "project": ["src/**/*.{ts,tsx}"]
+    },
+    "apps/mcp": {
+      "entry": ["src/servidor.ts"],
+      "project": ["src/**/*.ts"]
     }
   }
 }
