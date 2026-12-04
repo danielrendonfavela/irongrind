@@ -18,3 +18,4 @@ Plantilla: copiar el más reciente y numerar con el siguiente.
 | [0006](0006-css-propio-con-tokens.md)       | CSS Modules con tokens, sin Tailwind               | Aceptado  |
 | [0007](0007-sin-pruebas-visuales.md)        | Sin pruebas de regresión visual por ahora          | Pospuesto |
 | [0008](0008-modelo-de-datos.md)             | Un documento por sesión, sin catálogo por ahora    | Aceptado  |
+| [0009](0009-lista-de-permitidos.md)         | Solo cuentas de una lista pueden usar la base      | Aceptado  |

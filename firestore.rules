@@ -1,12 +1,16 @@
 rules_version = '2';
 
-// Cada usuario solo ve y escribe sus propias sesiones. Todo lo demás está negado por defecto.
+// Solo las cuentas de la lista "permitidos" pueden usar la base, y cada una solo ve y escribe sus
+// propias sesiones. Todo lo demás está negado por defecto, incluida la propia lista: se administra
+// a mano en la consola de Firebase (un documento por cuenta, con su UID como id).
 // La forma completa de una sesión la valida packages/core; aquí solo lo que protege la base.
 service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{userId}/sesiones/{sesionId} {
       function esDueno() {
-        return request.auth != null && request.auth.uid == userId;
+        return request.auth != null
+          && request.auth.uid == userId
+          && exists(/databases/$(database)/documents/permitidos/$(request.auth.uid));
       }
 
       function tieneFormaDeSesion() {
