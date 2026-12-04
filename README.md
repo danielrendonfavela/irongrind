@@ -14,6 +14,11 @@ npm run emuladores  # Firebase local (necesita Java 21), en otra terminal
 npm run check   # todo lo que valida el CI
 ```
 
+## Instalar en el iPhone
+
+Abrir la app publicada en Safari y usar Compartir → "Añadir a pantalla de inicio". Una versión nueva
+se aplica al cerrar la app por completo y volver a abrirla.
+
 ## Documentación
 
 - [CLAUDE.md](CLAUDE.md): estructura, reglas de código y flujo de trabajo.
