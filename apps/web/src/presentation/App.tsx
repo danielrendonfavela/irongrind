@@ -1,4 +1,4 @@
-import type { Autenticacion, SesionRepository, Usuario } from '@irongrind/core';
+import type { Autenticacion, Portapapeles, SesionRepository, Usuario } from '@irongrind/core';
 import { useEffect, useMemo, useState } from 'react';
 import styles from './App.module.css';
 import { Entrada } from './Entrada';
@@ -8,6 +8,7 @@ import ui from './ui/controles.module.css';
 
 export interface Servicios extends DispositivoServicios {
   autenticacion: Autenticacion;
+  portapapeles: Portapapeles;
   repositorioDe: (usuarioId: string) => SesionRepository;
 }
 

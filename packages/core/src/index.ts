@@ -3,6 +3,7 @@ export type {
   Alarma,
   Autenticacion,
   Pantalla,
+  Portapapeles,
   Preferencias,
   SesionesGuardadas,
   SesionRepository,
@@ -65,3 +66,5 @@ export {
   validar,
   type ResultadoValidacion,
 } from './esquemas/sesion';
+export { leerImportacion, type SesionNueva } from './application/leerImportacion';
+export { instruccionesParaIA } from './esquemas/formatoParaIA';

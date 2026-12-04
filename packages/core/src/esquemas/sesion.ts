@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { es } from 'zod/locales';
 import type {
   EjercicioPlan,
   PlanSesion,
@@ -8,6 +9,9 @@ import type {
   SerieRegistrada,
   Sesion,
 } from '../domain/sesion';
+
+// Los errores los lee una persona (o su IA): en español.
+z.config(es());
 
 /** Versión de la forma de los documentos guardados. Ver el skill db-migrations. */
 export const VERSION_ESQUEMA_SESION = 1;

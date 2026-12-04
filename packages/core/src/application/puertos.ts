@@ -51,3 +51,7 @@ export interface Preferencias {
   leer(clave: string): string | null;
   guardar(clave: string, valor: string): void;
 }
+
+export interface Portapapeles {
+  copiar(texto: string): Promise<void>;
+}

@@ -1,6 +1,8 @@
-import { type Sesion, type SesionesGuardadas, type SesionRepository } from '@irongrind/core';
+import type { Portapapeles, Sesion, SesionesGuardadas, SesionRepository } from '@irongrind/core';
 import { useEffect, useState } from 'react';
 import { fechaLarga } from '../formato';
+import { Importar } from '../importar/Importar';
+import { useImportar } from '../importar/useImportar';
 import { clases } from '../ui/clases';
 import ui from '../ui/controles.module.css';
 import { SesionActiva, type DispositivoServicios } from './SesionActiva';
@@ -9,7 +11,7 @@ import { useSesionAbierta } from './useSesionAbierta';
 
 interface Props {
   repositorio: SesionRepository;
-  dispositivo: DispositivoServicios;
+  dispositivo: DispositivoServicios & { portapapeles: Portapapeles };
 }
 
 function useSesiones(repositorio: SesionRepository) {
@@ -27,36 +29,60 @@ function useSesiones(repositorio: SesionRepository) {
 
 export function PantallaSesiones({ repositorio, dispositivo }: Props) {
   const { guardadas, fallo } = useSesiones(repositorio);
-  const { abierta: actual, elegir } = useSesionAbierta(
-    guardadas?.sesiones ?? [],
-    dispositivo.preferencias,
-  );
+  const sesiones = guardadas?.sesiones ?? [];
+  const { abierta, elegir } = useSesionAbierta(sesiones, dispositivo.preferencias);
+  const importacion = useImportar(repositorio, elegir);
 
   if (fallo) return <p role="alert">No se pudieron cargar tus sesiones. Recarga más tarde.</p>;
   if (!guardadas) return <p>Cargando sesiones…</p>;
-  const { sesiones, ilegibles } = guardadas;
+
+  if (importacion.importando) {
+    return (
+      <Importar
+        existentes={sesiones}
+        portapapeles={dispositivo.portapapeles}
+        alGuardar={importacion.guardar}
+        alCancelar={importacion.cerrar}
+      />
+    );
+  }
 
   return (
     <>
-      {ilegibles.length > 0 && (
-        <p role="alert" className={ui.aviso}>
-          {ilegibles.length} sesión(es) no se pudieron leer.
-        </p>
-      )}
-      {!actual && (
-        <p className={ui.tenue}>Todavía no hay sesiones. Aquí aparecerán las que te armen.</p>
-      )}
-      {actual && (
+      <Avisos ilegibles={guardadas.ilegibles.length} noImportada={importacion.fallo} />
+      {abierta ? (
         <div className={styles.sesion}>
-          <Selector sesiones={sesiones} actualId={actual.id} alElegir={elegir} />
+          <Selector sesiones={sesiones} actualId={abierta.id} alElegir={elegir} />
           <SesionActiva
-            key={actual.id}
-            sesion={actual}
+            key={abierta.id}
+            sesion={abierta}
             sesiones={sesiones}
             repositorio={repositorio}
             dispositivo={dispositivo}
           />
         </div>
+      ) : (
+        <p className={ui.tenue}>Todavía no hay sesiones. Importa tu primera rutina.</p>
+      )}
+      <button className={clases(ui.boton, !abierta && ui.primario)} onClick={importacion.abrir}>
+        Importar rutina
+      </button>
+    </>
+  );
+}
+
+function Avisos({ ilegibles, noImportada }: { ilegibles: number; noImportada: boolean }) {
+  return (
+    <>
+      {ilegibles > 0 && (
+        <p role="alert" className={ui.aviso}>
+          {ilegibles} sesión(es) no se pudieron leer.
+        </p>
+      )}
+      {noImportada && (
+        <p role="alert" className={ui.aviso}>
+          No se pudo guardar la rutina importada. Inténtalo de nuevo.
+        </p>
       )}
     </>
   );

@@ -1,0 +1,29 @@
+.entrada {
+  min-height: 160px;
+
+  /* Con menos de 16px, Safari hace zoom al tocarlo. */
+  font-size: var(--texto-lg);
+}
+
+.lista {
+  margin: var(--esp-1) 0 0;
+  padding-left: var(--esp-4);
+}
+
+.previa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.previa li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  padding: var(--esp-3);
+  background: var(--sunk);
+  border-radius: var(--radio-lg);
+}
