@@ -14,9 +14,9 @@
   animation: subir 0.35s ease-out;
 }
 
-.cumplido {
-  background: var(--timer-done-bg);
-  border-color: var(--timer-done);
+.pasado {
+  background: var(--timer-over-bg);
+  border-color: var(--timer-over);
 }
 
 @keyframes subir {
@@ -85,8 +85,8 @@
   line-height: 1;
 }
 
-.cumplido .tiempo {
-  color: var(--timer-done);
+.pasado .tiempo {
+  color: var(--timer-over);
 }
 
 .linea {
@@ -101,6 +101,6 @@
   transition: width 0.25s linear;
 }
 
-.cumplido .linea i {
-  background: var(--timer-done);
+.pasado .linea i {
+  background: var(--timer-over);
 }

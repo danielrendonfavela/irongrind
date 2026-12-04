@@ -7,10 +7,10 @@ import type { useDescanso } from './useDescanso';
 export function TarjetaDescanso({ descanso }: { descanso: ReturnType<typeof useDescanso> }) {
   const { activo, restante, agregar, parar } = descanso;
   if (!activo) return null;
-  const cumplido = restante <= 0;
+  const pasado = restante <= 0;
   const falta = Math.min(100, (restante / activo.segundos) * 100);
   return (
-    <div className={clases(styles.tarjeta, cumplido && styles.cumplido)}>
+    <div className={clases(styles.tarjeta, pasado && styles.pasado)}>
       {activo.cambiaEjercicio && <p className={styles.sigue}>Sigue: {activo.siguiente}</p>}
       <div className={styles.controles}>
         <button className={styles.cerrar} aria-label="Saltar descanso" onClick={parar}>
@@ -19,7 +19,7 @@ export function TarjetaDescanso({ descanso }: { descanso: ReturnType<typeof useD
           </svg>
         </button>
         <div className={styles.tiempo} role="timer" aria-label="Descanso">
-          {cumplido ? 'Va' : reloj(Math.ceil(restante))}
+          {pasado ? `+${reloj(Math.floor(-restante))}` : reloj(Math.ceil(restante))}
         </div>
         <button
           className={styles.mas}
@@ -32,7 +32,7 @@ export function TarjetaDescanso({ descanso }: { descanso: ReturnType<typeof useD
         </button>
       </div>
       <div className={styles.linea} aria-hidden="true">
-        <i style={{ width: `${String(cumplido ? 100 : falta)}%` }} />
+        <i style={{ width: `${String(pasado ? 100 : falta)}%` }} />
       </div>
     </div>
   );

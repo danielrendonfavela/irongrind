@@ -51,6 +51,7 @@ export function useDescanso(alarma: Alarma) {
     setActivo((d) => d && alargar(d, segundos, Date.now()));
   }, []);
 
-  const restante = activo ? Math.max(0, (activo.fin - ahora) / 1000) : 0;
+  // Negativo cuando ya se cumplió: es el tiempo que se lleva de más.
+  const restante = activo ? (activo.fin - ahora) / 1000 : 0;
   return { activo, restante, empezar, parar, agregar };
 }

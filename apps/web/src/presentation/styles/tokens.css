@@ -24,8 +24,8 @@
   --timer-line: #3a4148;
   --timer-fg: #ecefea;
   --timer-accent: #c8e64a;
-  --timer-done: #5cc98f;
-  --timer-done-bg: #1b3328;
+  --timer-over: #f09a61;
+  --timer-over-bg: #3a271b;
 
   --display: 'Barlow Condensed', 'Arial Narrow', arial, sans-serif;
   --body: inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
