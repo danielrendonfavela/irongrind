@@ -13,7 +13,7 @@
     "dev": "npm run dev -w @irongrind/web",
     "dev:demo": "npm run dev:demo -w @irongrind/web",
     "emuladores": "npx --yes firebase-tools@15.38.1 emulators:start --project demo-irongrind",
-    "build": "npm run build -w @irongrind/web",
+    "build": "npm run build -w @irongrind/web && npm run build -w @irongrind/mcp",
     "typecheck": "tsc -b",
     "lint": "eslint . --max-warnings 0",
     "lint:css": "stylelint \"apps/**/*.css\"",

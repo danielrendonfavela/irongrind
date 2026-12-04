@@ -8,23 +8,40 @@ import { App, type Servicios } from './presentation/App';
 import './presentation/styles/tokens.css';
 import './presentation/styles/base.css';
 
-async function datos(): Promise<Pick<Servicios, 'autenticacion' | 'repositorioDe'>> {
+type Datos = Pick<Servicios, 'autenticacion' | 'repositorioDe' | 'conexionAsistente'>;
+
+async function datos(): Promise<Datos> {
   if (import.meta.env.DEV && import.meta.env.MODE === 'demo') {
     const demo = await import('./infrastructure/demo/adaptadores');
     const repositorio = demo.crearRepositorioDemo();
-    return { autenticacion: demo.autenticacionDemo, repositorioDe: () => repositorio };
+    return {
+      autenticacion: demo.autenticacionDemo,
+      repositorioDe: () => repositorio,
+      conexionAsistente: demo.conexionDemo,
+    };
   }
-  const [{ iniciarFirebase }, { crearAutenticacion }, { crearSesionRepository }] =
-    await Promise.all([
-      import('./infrastructure/firebase/app'),
-      import('./infrastructure/firebase/autenticacion'),
-      import('./infrastructure/firebase/sesionRepository'),
-    ]);
+  const [
+    { iniciarFirebase },
+    { crearAutenticacion },
+    { crearSesionRepository },
+    { crearConexionAsistente },
+  ] = await Promise.all([
+    import('./infrastructure/firebase/app'),
+    import('./infrastructure/firebase/autenticacion'),
+    import('./infrastructure/firebase/sesionRepository'),
+    import('./infrastructure/firebase/conexionAsistente'),
+  ]);
   const { auth, db } = iniciarFirebase(import.meta.env);
   return {
     autenticacion: crearAutenticacion(auth),
     repositorioDe: (usuarioId) => crearSesionRepository(db, usuarioId),
+    conexionAsistente: crearConexionAsistente(auth),
   };
+}
+
+/** WorkOS envía a /conectar?external_auth_id=… para que el usuario autorice. */
+function solicitudDeAcceso({ pathname, search }: Location): string | null {
+  return pathname === '/conectar' ? new URLSearchParams(search).get('external_auth_id') : null;
 }
 
 async function arrancar() {
@@ -36,6 +53,7 @@ async function arrancar() {
     pantalla,
     portapapeles,
     preferencias,
+    solicitudDeAcceso: solicitudDeAcceso(window.location),
   };
   createRoot(root).render(
     <StrictMode>

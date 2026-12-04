@@ -1,6 +1,13 @@
-import type { Autenticacion, Portapapeles, SesionRepository, Usuario } from '@irongrind/core';
+import type {
+  Autenticacion,
+  ConexionAsistente,
+  Portapapeles,
+  SesionRepository,
+  Usuario,
+} from '@irongrind/core';
 import { useEffect, useMemo, useState } from 'react';
 import styles from './App.module.css';
+import { ConectarAsistente } from './conectar/ConectarAsistente';
 import { Entrada } from './Entrada';
 import { PantallaSesiones } from './sesion/PantallaSesiones';
 import type { DispositivoServicios } from './sesion/SesionActiva';
@@ -9,6 +16,9 @@ import ui from './ui/controles.module.css';
 export interface Servicios extends DispositivoServicios {
   autenticacion: Autenticacion;
   portapapeles: Portapapeles;
+  conexionAsistente: ConexionAsistente;
+  /** Presente cuando la app se abrió para autorizar a un asistente. */
+  solicitudDeAcceso: string | null;
   repositorioDe: (usuarioId: string) => SesionRepository;
 }
 
@@ -30,11 +40,7 @@ export function App({ servicios }: { servicios: Servicios }) {
       {usuario === null && <Entrada autenticacion={autenticacion} />}
       {usuario && repositorio && (
         <>
-          <PantallaSesiones
-            usuarioId={usuario.id}
-            repositorio={repositorio}
-            dispositivo={servicios}
-          />
+          <Contenido servicios={servicios} usuario={usuario} repositorio={repositorio} />
           <button
             className={[ui.boton, ui.chico].join(' ')}
             onClick={() => void autenticacion.salir()}
@@ -44,5 +50,25 @@ export function App({ servicios }: { servicios: Servicios }) {
         </>
       )}
     </main>
+  );
+}
+
+function Contenido(props: {
+  servicios: Servicios;
+  usuario: Usuario;
+  repositorio: SesionRepository;
+}) {
+  const { servicios, usuario, repositorio } = props;
+  if (servicios.solicitudDeAcceso) {
+    return (
+      <ConectarAsistente
+        solicitud={servicios.solicitudDeAcceso}
+        nombre={usuario.nombre}
+        conexion={servicios.conexionAsistente}
+      />
+    );
+  }
+  return (
+    <PantallaSesiones usuarioId={usuario.id} repositorio={repositorio} dispositivo={servicios} />
   );
 }

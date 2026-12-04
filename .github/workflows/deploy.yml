@@ -43,7 +43,27 @@ jobs:
           VITE_FIREBASE_API_KEY: ${{ vars.FIREBASE_API_KEY }}
           VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.FIREBASE_AUTH_DOMAIN }}
           VITE_FIREBASE_APP_ID: ${{ vars.FIREBASE_APP_ID }}
-      - name: Publicar reglas y app
+      # El servidor MCP se publica cuando el ambiente ya tiene su AuthKit configurado. Antes de
+      # eso se quitan la función y sus rutas, para que la app se siga publicando igual.
+      - name: Preparar el servidor MCP
+        if: env.PROYECTO != ''
+        env:
+          AUTHKIT_DOMAIN: ${{ vars.AUTHKIT_DOMAIN }}
+        run: |
+          if [ -n "$AUTHKIT_DOMAIN" ]; then
+            {
+              echo "AUTHKIT_DOMAIN=$AUTHKIT_DOMAIN"
+              echo "MCP_RECURSO=https://$PROYECTO.firebaseapp.com/mcp"
+            } > "apps/mcp/dist/.env.$PROYECTO"
+            npm install --prefix apps/mcp/dist --workspaces=false --no-package-lock
+            cp firebase.json firebase.deploy.json
+            echo "QUE_PUBLICAR=firestore,hosting,functions" >> "$GITHUB_ENV"
+          else
+            echo "::notice::Sin AUTHKIT_DOMAIN: se publica la app sin el servidor MCP."
+            node -e "const fs=require('fs');const c=JSON.parse(fs.readFileSync('firebase.json'));delete c.functions;c.hosting.rewrites=c.hosting.rewrites.filter(r=>!r.function);fs.writeFileSync('firebase.deploy.json',JSON.stringify(c))"
+            echo "QUE_PUBLICAR=firestore,hosting" >> "$GITHUB_ENV"
+          fi
+      - name: Publicar
         if: env.PROYECTO != ''
         env:
           LLAVE: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
@@ -51,5 +71,9 @@ jobs:
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/llave.json"
           trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
           printf '%s' "$LLAVE" > "$GOOGLE_APPLICATION_CREDENTIALS"
-          npx --yes firebase-tools@15.38.1 deploy --only firestore,hosting \
-            --project "$PROYECTO" --non-interactive
+          firebase() { npx --yes firebase-tools@15.38.1 "$@" --project "$PROYECTO" --non-interactive; }
+          firebase deploy --config firebase.deploy.json --only "$QUE_PUBLICAR"
+          # Cada publicación deja una imagen del servidor: se borran las viejas para no pagarlas.
+          if [[ "$QUE_PUBLICAR" == *functions* ]]; then
+            firebase functions:artifacts:setpolicy --location us-central1 --days 1 --force
+          fi

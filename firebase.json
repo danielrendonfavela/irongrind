@@ -21,6 +21,34 @@
     "ignore": ["firebase.json", "**/.*"],
     "rewrites": [
       {
+        "source": "/mcp",
+        "function": {
+          "functionId": "mcp",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/oauth/**",
+        "function": {
+          "functionId": "mcp",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/.well-known/oauth-protected-resource",
+        "function": {
+          "functionId": "mcp",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/.well-known/oauth-protected-resource/mcp",
+        "function": {
+          "functionId": "mcp",
+          "region": "us-central1"
+        }
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }
@@ -54,5 +82,9 @@
         ]
       }
     ]
+  },
+  "functions": {
+    "source": "apps/mcp/dist",
+    "runtime": "nodejs22"
   }
 }

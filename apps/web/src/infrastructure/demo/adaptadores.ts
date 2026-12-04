@@ -1,6 +1,7 @@
 import {
   crearRegistro,
   type Autenticacion,
+  type ConexionAsistente,
   type PlanSesion,
   type Sesion,
   type SesionesGuardadas,
@@ -110,3 +111,7 @@ export function crearRepositorioDemo(): SesionRepository {
     },
   };
 }
+
+export const conexionDemo: ConexionAsistente = {
+  completar: () => Promise.reject(new Error('En la demo no hay servidor que conectar.')),
+};
