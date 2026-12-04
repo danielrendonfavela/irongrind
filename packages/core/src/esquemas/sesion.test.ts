@@ -11,9 +11,28 @@ describe('planSesionSchema', () => {
     const p = plan();
     const corporal = {
       ...p,
-      ejercicios: [{ ...p.ejercicios[0], series: [{ aproximacion: false, peso: 0, reps: 10 }] }],
+      ejercicios: [
+        { ...p.ejercicios[0], series: [{ aproximacion: false, peso: 0, cantidad: 10 }] },
+      ],
     };
     expect(validar(planSesionSchema, corporal).ok).toBe(true);
+  });
+
+  it('sin medida asume repeticiones', () => {
+    const p = plan();
+    const sinMedida: Record<string, unknown> = { ...p.ejercicios[0] };
+    delete sinMedida.medida;
+    const r = validar(planSesionSchema, { ...p, ejercicios: [sinMedida] });
+    expect(r.ok && r.valor.ejercicios[0]?.medida).toBe('reps');
+  });
+
+  it('rechaza una medida desconocida', () => {
+    const p = plan();
+    const r = validar(planSesionSchema, {
+      ...p,
+      ejercicios: [{ ...p.ejercicios[0], medida: 'minutos' }],
+    });
+    expect(r.ok).toBe(false);
   });
 
   it('rechaza fechas que no son AAAA-MM-DD', () => {
@@ -36,7 +55,7 @@ describe('planSesionSchema', () => {
     const p = plan();
     const soloAprox = {
       ...p,
-      ejercicios: [{ ...p.ejercicios[0], series: [{ aproximacion: true, peso: 20, reps: 8 }] }],
+      ejercicios: [{ ...p.ejercicios[0], series: [{ aproximacion: true, peso: 20, cantidad: 8 }] }],
     };
     const r = validar(planSesionSchema, soloAprox);
     expect(!r.ok && r.errores).toEqual([

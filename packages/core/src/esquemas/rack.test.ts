@@ -97,7 +97,7 @@ describe('sesionDesdeRack', () => {
         extra: false,
         peso: 19.8,
         unidad: 'lb',
-        reps: 8,
+        cantidad: 8,
         rir: 4,
         hecha: true,
         hora: '2026-12-04T01:46:50.195Z',
@@ -107,7 +107,7 @@ describe('sesionDesdeRack', () => {
         extra: false,
         peso: 40,
         unidad: 'lb',
-        reps: 10,
+        cantidad: 10,
         rir: null,
         hecha: true,
         hora: '2026-12-04T01:51:15.672Z',
@@ -117,7 +117,7 @@ describe('sesionDesdeRack', () => {
         extra: true,
         peso: null,
         unidad: 'lb',
-        reps: 10,
+        cantidad: 10,
         rir: null,
         hecha: false,
       },
@@ -144,7 +144,7 @@ describe('sesionDesdeRack', () => {
       registro: undefined,
       ejercicios: [{ ...documentoRack.ejercicios[1], series: [{ peso: 50, reps: '30 s' }] }],
     };
-    expect(sesionDesdeRack('x', conTexto).plan.ejercicios[0]?.series[0]?.reps).toBe(30);
+    expect(sesionDesdeRack('x', conTexto).plan.ejercicios[0]?.series[0]?.cantidad).toBe(30);
   });
 
   it('si las reps del plan no tienen número, falla diciendo dónde', () => {

@@ -3,6 +3,9 @@ import type { Unidad } from './unidades';
 /** Repeticiones en reserva al terminar la serie. 4 significa "4 o más". */
 export type Rir = 0 | 1 | 2 | 3 | 4;
 
+/** En qué se cuenta una serie: un carry o una plancha no se miden en repeticiones. */
+export type Medida = 'reps' | 'segundos' | 'metros';
+
 export type Energia = 'Baja' | 'Normal' | 'Alta';
 
 export type EstadoSesion = 'planeada' | 'en_curso' | 'completada';
@@ -13,7 +16,8 @@ export interface SeriePlan {
   aproximacion: boolean;
   /** `null` cuando la carga depende de la máquina y la elige el usuario. */
   peso: number | null;
-  reps: number;
+  /** Repeticiones, segundos o metros, según la medida del ejercicio. */
+  cantidad: number;
 }
 
 export interface EjercicioPlan {
@@ -25,10 +29,11 @@ export interface EjercicioPlan {
   /** Ejercicio sustituto si el equipo está ocupado. */
   alternativa?: string;
   indicaciones?: string;
+  medida: Medida;
   unidad: Unidad;
   /** El peso es de cada mancuerna: el volumen cuenta las dos manos. */
   porMano: boolean;
-  /** Las reps son por lado: el volumen cuenta los dos lados. */
+  /** La cantidad es por lado: el volumen cuenta los dos lados. */
   porLado: boolean;
   descansoSeg: number;
   /** Texto libre porque la IA a veces da rangos ("2–3"). */
@@ -56,7 +61,7 @@ export interface SerieRegistrada {
   extra: boolean;
   peso: number | null;
   unidad: Unidad;
-  reps: number | null;
+  cantidad: number | null;
   rir: Rir | null;
   hecha: boolean;
   /** Momento en que se marcó como hecha (ISO 8601). */

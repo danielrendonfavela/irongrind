@@ -32,9 +32,10 @@ describe('ultimaVez', () => {
       ultimaVez([vieja, reciente, actual], actual, 'Peso muerto rumano con mancuernas'),
     ).toEqual({
       fecha: '2026-12-03',
+      medida: 'reps',
       series: [
-        { peso: 40, unidad: 'lb', reps: 10, rir: null },
-        { peso: 45, unidad: 'lb', reps: 10, rir: 3 },
+        { peso: 40, unidad: 'lb', cantidad: 10, rir: null },
+        { peso: 45, unidad: 'lb', cantidad: 10, rir: 3 },
       ],
     });
   });

@@ -123,6 +123,7 @@ function aEjercicio(e: z.infer<typeof rackEjercicio>): EjercicioPlan {
     ...opcional('patron', e.patron),
     ...opcional('alternativa', e.alternativa),
     ...opcional('indicaciones', e.indicaciones),
+    medida: 'reps',
     unidad: e.unidad,
     porMano: e.por_mano,
     porLado: e.por_lado,
@@ -134,7 +135,7 @@ function aEjercicio(e: z.infer<typeof rackEjercicio>): EjercicioPlan {
       if (s.reps === null) {
         throw new Error(`Ejercicio "${e.id}", serie ${String(i + 1)}: no se entienden las reps`);
       }
-      return { aproximacion: s.aprox ?? false, peso: s.peso, reps: s.reps };
+      return { aproximacion: s.aprox ?? false, peso: s.peso, cantidad: s.reps };
     }),
   };
 }
@@ -146,7 +147,7 @@ function aSerie(s: z.infer<typeof rackSet>, unidad: Unidad): SerieRegistrada {
     extra: s.extra ?? false,
     peso: s.peso,
     unidad,
-    reps: s.reps,
+    cantidad: s.reps,
     rir: aRir(s.rir),
     hecha: s.hecho,
     ...opcional('hora', s.hora),

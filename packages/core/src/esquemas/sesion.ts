@@ -13,6 +13,7 @@ import type {
 export const VERSION_ESQUEMA_SESION = 1;
 
 const unidad = z.enum(['lb', 'kg']);
+const medida = z.enum(['reps', 'segundos', 'metros']);
 const rir = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4)]);
 const textoOpcional = z.string().trim().min(1).exactOptional();
 const fechaIso = z.iso.datetime();
@@ -23,7 +24,7 @@ const seriePlan = z.object({
   aproximacion: z.boolean(),
   /** 0 para peso corporal; `null` cuando la carga la elige el usuario en la máquina. */
   peso: z.number().nonnegative().nullable(),
-  reps: z.number().int().positive(),
+  cantidad: z.number().int().positive(),
 }) satisfies z.ZodType<SeriePlan>;
 
 const ejercicioPlan = z.object({
@@ -33,6 +34,7 @@ const ejercicioPlan = z.object({
   patron: textoOpcional,
   alternativa: textoOpcional,
   indicaciones: textoOpcional,
+  medida: medida.default('reps'),
   unidad,
   porMano: z.boolean(),
   porLado: z.boolean(),
@@ -64,7 +66,7 @@ const serieRegistrada = z.object({
   extra: z.boolean(),
   peso: z.number().nonnegative().nullable(),
   unidad,
-  reps: z.number().int().nonnegative().nullable(),
+  cantidad: z.number().int().nonnegative().nullable(),
   rir: rir.nullable(),
   hecha: z.boolean(),
   hora: fechaIso.exactOptional(),

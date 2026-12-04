@@ -23,7 +23,7 @@ describe('crearRegistro', () => {
       extra: false,
       peso: 40,
       unidad: 'lb',
-      reps: 10,
+      cantidad: 10,
       rir: null,
       hecha: false,
     });
@@ -67,7 +67,7 @@ describe('alternarSerieHecha', () => {
 describe('editarSerie', () => {
   it('cambia solo los campos indicados', () => {
     const r = editarSerie(sesion().registro, 'a', 1, { peso: 42.5, unidad: 'lb', rir: 4 });
-    expect(r.ejercicios.a?.series[1]).toMatchObject({ peso: 42.5, reps: 10, rir: 4 });
+    expect(r.ejercicios.a?.series[1]).toMatchObject({ peso: 42.5, cantidad: 10, rir: 4 });
   });
 });
 
@@ -76,7 +76,7 @@ describe('agregarSerie y quitarSerie', () => {
     const r = agregarSerie(sesion().registro, 'a');
     expect(r.ejercicios.a?.series.at(-1)).toMatchObject({
       peso: 45,
-      reps: 10,
+      cantidad: 10,
       extra: true,
       aproximacion: false,
       hecha: false,
