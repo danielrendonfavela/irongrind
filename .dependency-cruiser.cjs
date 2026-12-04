@@ -57,7 +57,8 @@ module.exports = {
       name: 'sin-imports-rotos',
       severity: 'error',
       from: {},
-      to: { couldNotResolve: true },
+      // `virtual:` son módulos que genera Vite al compilar.
+      to: { couldNotResolve: true, pathNot: '^virtual:' },
     },
   ],
   options: {

@@ -32,7 +32,7 @@ Requiere el plan Blaze y el secreto `WORKOS_API_KEY` en Firebase. La URL del con
 ## Instalar en el iPhone
 
 Abrir la app publicada en Safari y usar Compartir → "Añadir a pantalla de inicio". Una versión nueva
-se aplica al cerrar la app por completo y volver a abrirla.
+entra al abrir la app, si todavía no has tocado nada; si no, la siguiente vez.
 
 ## Documentación
 

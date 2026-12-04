@@ -12,10 +12,10 @@ const fuentes = {
 export default defineConfig({
   plugins: [
     react(),
-    // La versión nueva se activa al cerrar y abrir la app: nunca recarga a media sesión.
+    // Cuándo entra una versión nueva lo decide infrastructure/dispositivo/actualizacion.ts.
     VitePWA({
       registerType: 'prompt',
-      injectRegister: 'script-defer',
+      injectRegister: false,
       includeAssets: ['apple-touch-icon.png'],
       manifest: {
         name: 'IronGrind',
@@ -36,8 +36,14 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,png}'],
         // /__/ son las rutas de login que atiende Firebase Hosting, no la app.
-        // Tampoco las del servidor MCP: si no, el service worker respondería con la app.
-        navigateFallbackDenylist: [/^\/__\//, /^\/mcp/, /^\/oauth\//, /^\/\.well-known\//],
+        // Tampoco las del servidor MCP, y /conectar pide siempre la versión publicada.
+        navigateFallbackDenylist: [
+          /^\/__\//,
+          /^\/mcp/,
+          /^\/oauth\//,
+          /^\/\.well-known\//,
+          /^\/conectar/,
+        ],
         runtimeCaching: [fuentes],
       },
     }),
