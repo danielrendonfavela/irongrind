@@ -1,3 +1,4 @@
+import { canonico } from './canonico';
 import type {
   Energia,
   EjercicioPlan,
@@ -196,13 +197,4 @@ export function anotarCierre(registro: RegistroSesion, cierre: CierreSesion): Re
 /** El usuario no ha anotado nada: ni series, ni notas, ni pesos distintos a los del plan. */
 export function sinAnotaciones(plan: PlanSesion, registro: RegistroSesion): boolean {
   return canonico(registro) === canonico(crearRegistro(plan));
-}
-
-/** JSON con las claves ordenadas: la base de datos no conserva el orden en que se escribieron. */
-function canonico(valor: unknown): string {
-  return JSON.stringify(valor, (_clave, v: unknown) =>
-    v !== null && typeof v === 'object' && !Array.isArray(v)
-      ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b)))
-      : v,
-  );
 }

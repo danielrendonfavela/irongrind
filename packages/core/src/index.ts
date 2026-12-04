@@ -1,4 +1,5 @@
 export {
+  ajustarSesion,
   borrarSesion,
   corregirRegistro,
   crearRutina,

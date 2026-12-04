@@ -10,7 +10,9 @@ quiere que la IA gestione todo, pidiendo permiso para cambiar su historial, y en
 ## Decisión
 
 - El servidor vive en `apps/mcp`, se publica en Cloud Functions y reutiliza las reglas de `core`.
-- La IA puede leer todo, crear rutinas y editar las no empezadas.
+- La IA puede leer todo, crear rutinas y editar las que no tengan ninguna anotación.
+- Ajustar el plan de una sesión con anotaciones es una herramienta aparte, destructiva: conserva lo
+  hecho en los ejercicios que sigan con el mismo nombre.
 - Corregir lo registrado, borrar sesiones y restaurar respaldos son herramientas aparte, marcadas
   como destructivas: el permiso se pide en el chat (aprobación por herramienta del cliente).
 - Antes de cambiar o borrar una sesión el servidor guarda un respaldo que se puede restaurar.

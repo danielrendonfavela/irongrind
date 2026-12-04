@@ -1,4 +1,5 @@
 import {
+  ajustarSesion,
   borrarSesion,
   corregirRegistro,
   crearRutina,
@@ -36,6 +37,22 @@ export function registrarRutinas(servidor: McpServer, archivo: ArchivoSesiones):
       annotations: segura,
     },
     async ({ id, plan }) => comoResultado(await editarRutina(archivo, id, plan)),
+  );
+}
+
+export function registrarAjuste(servidor: McpServer, archivo: ArchivoSesiones): void {
+  servidor.registerTool(
+    'ajustar_sesion_anotada',
+    {
+      description:
+        'Cambia el plan de una sesión en la que el usuario ya anotó algo (por ejemplo, a media ' +
+        'rutina). Conserva lo hecho en los ejercicios que sigan con el mismo nombre. Lo anotado ' +
+        'en un ejercicio que quites o sustituyas se pierde: dilo antes. ' +
+        PEDIR_PERMISO,
+      inputSchema: z.object({ id: z.string(), plan: planSesionSchema }),
+      annotations: destructiva,
+    },
+    async ({ id, plan }) => comoResultado(await ajustarSesion(archivo, id, plan)),
   );
 }
 

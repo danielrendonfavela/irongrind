@@ -27,11 +27,12 @@ describe('servidor MCP', () => {
     const { tools } = await cliente.listTools();
     const destructivas = tools.filter((t) => t.annotations?.destructiveHint).map((t) => t.name);
     expect(destructivas.sort()).toEqual([
+      'ajustar_sesion_anotada',
       'borrar_sesion',
       'corregir_registro',
       'restaurar_respaldo',
     ]);
-    expect(tools).toHaveLength(9);
+    expect(tools).toHaveLength(10);
   });
 
   it('describe a la IA la forma del plan', async () => {

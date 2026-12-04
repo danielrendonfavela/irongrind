@@ -1,3 +1,4 @@
+import { ajustarPlan } from '../domain/ajustar';
 import { crearRegistro, sinAnotaciones } from '../domain/registro';
 import type { Sesion } from '../domain/sesion';
 import {
@@ -37,7 +38,7 @@ export async function editarRutina(
   if (!sinAnotaciones(actual.plan, actual.registro)) {
     return fallo(
       'El usuario ya anotó algo en esta sesión, así que su plan no se puede reemplazar. ' +
-        'Crea una nueva o corrige su registro con permiso.',
+        'Para ajustarla hace falta ajustar_sesion_anotada, que pide permiso.',
     );
   }
   const plan = validar(planSesionSchema, datos);
@@ -45,6 +46,22 @@ export async function editarRutina(
   await archivo.respaldar(actual, 'antes de editar la rutina');
   await archivo.escribir({ id, plan: plan.valor, registro: crearRegistro(plan.valor) });
   return listo(id);
+}
+
+/** Cambia el plan de una sesión con anotaciones. La IA debe pedir permiso antes. */
+export async function ajustarSesion(
+  archivo: ArchivoSesiones,
+  id: string,
+  datos: unknown,
+): Promise<ResultadoValidacion<{ id: string; perdidos: string[] }>> {
+  const actual = await archivo.obtener(id);
+  if (!actual) return { ok: false, errores: [`No existe la sesión "${id}".`] };
+  const plan = validar(planSesionSchema, datos);
+  if (!plan.ok) return plan;
+  const { registro, perdidos } = ajustarPlan(actual, plan.valor);
+  await archivo.respaldar(actual, 'antes de ajustar la sesión');
+  await archivo.escribir({ id, plan: plan.valor, registro });
+  return { ok: true, valor: { id, perdidos } };
 }
 
 /** Cambia lo que el usuario registró. La IA debe pedirle permiso antes. */
