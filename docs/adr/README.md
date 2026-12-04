@@ -17,3 +17,4 @@ Plantilla: copiar el más reciente y numerar con el siguiente.
 | [0005](0005-servidor-mcp.md)                | Servidor MCP remoto en Cloud Functions             | Aceptado  |
 | [0006](0006-css-propio-con-tokens.md)       | CSS Modules con tokens, sin Tailwind               | Aceptado  |
 | [0007](0007-sin-pruebas-visuales.md)        | Sin pruebas de regresión visual por ahora          | Pospuesto |
+| [0008](0008-modelo-de-datos.md)             | Un documento por sesión, sin catálogo por ahora    | Aceptado  |

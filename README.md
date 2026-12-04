@@ -9,7 +9,7 @@ Requiere Node 22.
 
 ```sh
 npm install
-npm run dev     # app en http://localhost:5173
+npm run dev     # app en http://localhost:5173; sin apps/web/.env.local usa los emuladores
 npm run check   # todo lo que valida el CI
 ```
 

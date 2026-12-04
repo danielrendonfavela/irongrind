@@ -1,5 +1,10 @@
 export { importarSesion, type ResultadoImportacion } from './application/importarSesion';
-export type { SesionRepository } from './application/puertos';
+export type {
+  Autenticacion,
+  SesionesGuardadas,
+  SesionRepository,
+  Usuario,
+} from './application/puertos';
 export { calcularEstadisticas, type Estadisticas } from './domain/estadisticas';
 export {
   claveEjercicio,
@@ -44,6 +49,11 @@ export {
 } from './domain/sesion';
 export { descansoTras, etiquetasSeries, type Descanso } from './domain/siguientePaso';
 export { convertirPeso, pesoParaMostrar, type Unidad } from './domain/unidades';
+export {
+  documentoDeSesion,
+  sesionDesdeDocumento,
+  type DocumentoSesion,
+} from './esquemas/documento';
 export { sesionDesdeRack } from './esquemas/rack';
 export {
   VERSION_ESQUEMA_SESION,
