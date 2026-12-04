@@ -1,0 +1,60 @@
+/**
+ * La regla de dependencias de clean architecture, verificada en cada PR.
+ * Las flechas solo apuntan hacia adentro: presentation/infrastructure -> application -> domain.
+ * @type {import('dependency-cruiser').IConfiguration}
+ */
+module.exports = {
+  forbidden: [
+    {
+      name: 'domain-es-puro',
+      comment: 'El dominio no conoce casos de uso, frameworks, Firebase ni el navegador.',
+      severity: 'error',
+      from: { path: '^packages/core/src/domain/', pathNot: '\\.test\\.ts$' },
+      to: { pathNot: '^packages/core/src/domain/' },
+    },
+    {
+      name: 'application-solo-usa-domain',
+      comment: 'Los casos de uso dependen de contratos propios, nunca de librerías externas.',
+      severity: 'error',
+      from: { path: '^packages/core/src/application/', pathNot: '\\.test\\.ts$' },
+      to: { pathNot: '^packages/core/src/(application|domain)/' },
+    },
+    {
+      name: 'core-no-conoce-apps',
+      severity: 'error',
+      from: { path: '^packages/core/' },
+      to: { path: '^apps/' },
+    },
+    {
+      name: 'presentation-no-usa-infrastructure',
+      comment: 'La UI recibe la infraestructura inyectada desde main.tsx, no la importa.',
+      severity: 'error',
+      from: { path: '^apps/[^/]+/src/presentation/' },
+      to: { path: '^apps/[^/]+/src/infrastructure/' },
+    },
+    {
+      name: 'sin-ciclos',
+      severity: 'error',
+      from: {},
+      to: { circular: true },
+    },
+    {
+      name: 'sin-imports-rotos',
+      severity: 'error',
+      from: {},
+      to: { couldNotResolve: true },
+    },
+  ],
+  options: {
+    doNotFollow: { path: 'node_modules' },
+    exclude: { path: '(^|/)dist/' },
+    tsPreCompilationDeps: true,
+    tsConfig: { fileName: 'tsconfig.base.json' },
+    combinedDependencies: true,
+    enhancedResolveOptions: {
+      exportsFields: ['exports'],
+      conditionNames: ['import', 'require', 'node', 'default', 'types'],
+      mainFields: ['module', 'main', 'types'],
+    },
+  },
+};

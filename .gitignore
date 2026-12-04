@@ -1,0 +1,15 @@
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+
+.env
+.env.*
+!.env.example
+
+firebase-debug.log
+firestore-debug.log
+.firebase/
+
+.claude/settings.local.json
+.DS_Store

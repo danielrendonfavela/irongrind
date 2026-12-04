@@ -1,0 +1,19 @@
+# Registro de decisiones de arquitectura (ADR)
+
+Cada archivo anota una decisión importante: contexto, decisión, alternativas y consecuencias. Sirve
+para no volver a discutir lo ya decidido y para saber qué revisar si el contexto cambia.
+
+Un ADR no se edita después de aceptado. Si la decisión cambia, se escribe uno nuevo que lo
+reemplace y se marca el viejo como "Reemplazado por NNNN".
+
+Plantilla: copiar el más reciente y numerar con el siguiente.
+
+| #                                           | Decisión                                           | Estado    |
+| ------------------------------------------- | -------------------------------------------------- | --------- |
+| [0001](0001-firebase.md)                    | Firebase como plataforma de datos, login y hosting | Aceptado  |
+| [0002](0002-react-typescript-vite.md)       | React + TypeScript + Vite                          | Aceptado  |
+| [0003](0003-clean-architecture-monorepo.md) | Clean architecture en un monorepo                  | Aceptado  |
+| [0004](0004-ambientes-y-ramas.md)           | Tres ambientes y promoción por PR                  | Aceptado  |
+| [0005](0005-servidor-mcp.md)                | Servidor MCP remoto en Cloud Functions             | Aceptado  |
+| [0006](0006-css-propio-con-tokens.md)       | CSS Modules con tokens, sin Tailwind               | Aceptado  |
+| [0007](0007-sin-pruebas-visuales.md)        | Sin pruebas de regresión visual por ahora          | Pospuesto |

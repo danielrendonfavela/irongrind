@@ -1,0 +1,85 @@
+/*
+ * Única fuente de colores, tipografía y medidas. Tomados de legacy/Rack.html.
+ * Significado de cada color en docs/DESIGN.md: no se agregan colores sin actualizarlo.
+ */
+:root {
+  --bg: #eef0ec;
+  --surface: #fff;
+  --sunk: #e3e6e1;
+  --fg: #15181b;
+  --muted: #5b636b;
+  --line: #d3d8d2;
+  --accent: #2649c9;
+  --accent-fg: #fff;
+  --done: #1e7a4f;
+  --done-soft: #dcefe3;
+  --warn: #b4531b;
+  --warn-soft: #f6e3d6;
+
+  --display: 'Barlow Condensed', 'Arial Narrow', arial, sans-serif;
+  --body: inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --texto-2xs: 11px;
+  --texto-xs: 13px;
+  --texto-sm: 14px;
+  --texto-base: 15px;
+  --texto-lg: 18px;
+  --texto-xl: 22px;
+  --texto-2xl: 26px;
+  --texto-3xl: 34px;
+  --texto-4xl: 40px;
+
+  --esp-1: 4px;
+  --esp-2: 8px;
+  --esp-3: 12px;
+  --esp-4: 16px;
+  --esp-6: 24px;
+  --esp-10: 40px;
+
+  --radio-sm: 6px;
+  --radio-md: 8px;
+  --radio-lg: 10px;
+  --radio-xl: 14px;
+
+  /* Mínimo táctil de Apple: se usa con una mano y sudado entre series. */
+  --toque-min: 44px;
+  --ancho-max: 640px;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #111417;
+    --surface: #1a1e22;
+    --sunk: #23282d;
+    --fg: #ecefea;
+    --muted: #9aa3ab;
+    --line: #2e343a;
+    --accent: #6f8dff;
+    --accent-fg: #0b0f1a;
+    --done: #5cc98f;
+    --done-soft: #1b3328;
+    --warn: #f09a61;
+    --warn-soft: #3a271b;
+
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #111417;
+  --surface: #1a1e22;
+  --sunk: #23282d;
+  --fg: #ecefea;
+  --muted: #9aa3ab;
+  --line: #2e343a;
+  --accent: #6f8dff;
+  --accent-fg: #0b0f1a;
+  --done: #5cc98f;
+  --done-soft: #1b3328;
+  --warn: #f09a61;
+  --warn-soft: #3a271b;
+
+  color-scheme: dark;
+}

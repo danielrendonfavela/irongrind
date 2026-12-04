@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, uat, prod]
+  push:
+    branches: [develop, uat, prod]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Tipos
+        run: npm run typecheck
+      - name: ESLint
+        run: npm run lint
+      - name: Stylelint
+        run: npm run lint:css
+      - name: Formato
+        run: npm run format:check
+      - name: Regla de capas
+        run: npm run deps:check
+      - name: Código sin uso
+        run: npm run unused
+      - name: Pruebas
+        run: npm test
+      - name: Build
+        run: npm run build

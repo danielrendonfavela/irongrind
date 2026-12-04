@@ -1,0 +1,4 @@
+legacy/
+dist/
+coverage/
+package-lock.json

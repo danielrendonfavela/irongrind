@@ -1,0 +1,25 @@
+.vacio {
+  max-width: var(--ancho-max);
+  margin: 0 auto;
+  padding: var(--esp-10) var(--esp-4);
+  text-align: center;
+  color: var(--muted);
+}
+
+.eyebrow {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.titulo {
+  margin: var(--esp-1) 0 var(--esp-2);
+  font-family: var(--display);
+  font-size: var(--texto-xl);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--fg);
+}
