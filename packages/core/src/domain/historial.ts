@@ -1,4 +1,4 @@
-import { estadoDeSesion, nombreEnUso, type Rir, type Sesion } from './sesion';
+import { estadoDeSesion, nombreEnUso, type Medida, type Rir, type Sesion } from './sesion';
 import type { Unidad } from './unidades';
 
 /**
@@ -29,12 +29,13 @@ function esAnterior(s: Sesion, actual: Sesion): boolean {
 export interface SerieAnterior {
   peso: number | null;
   unidad: Unidad;
-  reps: number | null;
+  cantidad: number | null;
   rir: Rir | null;
 }
 
 export interface UltimaVez {
   fecha: string;
+  medida: Medida;
   series: SerieAnterior[];
 }
 
@@ -56,7 +57,8 @@ export function ultimaVez(sesiones: Sesion[], actual: Sesion, nombre: string): U
       if (hechas.length === 0) continue;
       return {
         fecha: sesion.plan.fecha,
-        series: hechas.map(({ peso, unidad, reps, rir }) => ({ peso, unidad, reps, rir })),
+        medida: ejercicio.medida,
+        series: hechas.map(({ peso, unidad, cantidad, rir }) => ({ peso, unidad, cantidad, rir })),
       };
     }
   }

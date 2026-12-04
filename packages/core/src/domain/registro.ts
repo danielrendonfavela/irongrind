@@ -34,7 +34,7 @@ function registroInicial(ejercicio: EjercicioPlan): RegistroEjercicio {
       extra: false,
       peso: s.peso,
       unidad: ejercicio.unidad,
-      reps: s.reps,
+      cantidad: s.cantidad,
       rir: null,
       hecha: false,
     })),
@@ -91,7 +91,7 @@ export function alternarSerieHecha(
  * El peso siempre viaja con su unidad: se guarda tal como se capturó, para no acumular
  * redondeos, y así no se puede interpretar en la unidad que tenía antes la serie.
  */
-export type CambioSerie = { reps?: number | null; rir?: Rir | null } & (
+export type CambioSerie = { cantidad?: number | null; rir?: Rir | null } & (
   { peso?: never; unidad?: never } | { peso: number | null; unidad: Unidad }
 );
 
@@ -114,7 +114,7 @@ export function agregarSerie(registro: RegistroSesion, ejercicioId: string): Reg
       extra: true,
       peso: ultima.peso,
       unidad: ultima.unidad,
-      reps: ultima.reps,
+      cantidad: ultima.cantidad,
       rir: null,
       hecha: false,
     };

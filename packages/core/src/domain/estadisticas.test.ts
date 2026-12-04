@@ -39,6 +39,15 @@ describe('calcularEstadisticas', () => {
     expect(calcularEstadisticas(marcar(s, [['a', 0]]), 'lb').volumen).toBe(40 * 10 * 4);
   });
 
+  it('los ejercicios medidos en segundos o metros no suman volumen', () => {
+    const s = sesion('s1', {
+      ejercicios: [ejercicio('a', { medida: 'segundos', porMano: true })],
+    });
+    const e = calcularEstadisticas(marcar(s, [['a', 0]]), 'lb');
+    expect(e.hechas).toBe(1);
+    expect(e.volumen).toBe(0);
+  });
+
   it('suma series capturadas en distintas unidades en la unidad pedida', () => {
     const s = sesion('s1', { ejercicios: [ejercicio('a')] });
     const enKg = { ...s, registro: editarSerie(s.registro, 'a', 1, { peso: 20, unidad: 'kg' }) };

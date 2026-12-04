@@ -33,6 +33,7 @@ export {
   type EjercicioPlan,
   type Energia,
   type EstadoSesion,
+  type Medida,
   type PlanSesion,
   type RegistroEjercicio,
   type RegistroSesion,
