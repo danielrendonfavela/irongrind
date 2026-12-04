@@ -2,14 +2,17 @@ import type { Autenticacion, SesionRepository, Usuario } from '@irongrind/core';
 import { useEffect, useMemo, useState } from 'react';
 import styles from './App.module.css';
 import { Entrada } from './Entrada';
-import { ListaSesiones } from './sesiones/ListaSesiones';
+import { PantallaSesiones } from './sesion/PantallaSesiones';
+import type { DispositivoServicios } from './sesion/SesionActiva';
+import ui from './ui/controles.module.css';
 
-interface Props {
+export interface Servicios extends DispositivoServicios {
   autenticacion: Autenticacion;
   repositorioDe: (usuarioId: string) => SesionRepository;
 }
 
-export function App({ autenticacion, repositorioDe }: Props) {
+export function App({ servicios }: { servicios: Servicios }) {
+  const { autenticacion, repositorioDe } = servicios;
   // `undefined` mientras se sabe si ya había una cuenta abierta.
   const [usuario, setUsuario] = useState<Usuario | null | undefined>(undefined);
   useEffect(() => autenticacion.observar(setUsuario), [autenticacion]);
@@ -21,13 +24,16 @@ export function App({ autenticacion, repositorioDe }: Props) {
 
   return (
     <main className={styles.pagina}>
-      <p className={styles.eyebrow}>IronGrind</p>
+      <p className={ui.eyebrow}>IronGrind</p>
       {usuario === undefined && <p>Cargando…</p>}
       {usuario === null && <Entrada autenticacion={autenticacion} />}
       {usuario && repositorio && (
         <>
-          <ListaSesiones repositorio={repositorio} />
-          <button className={styles.boton} onClick={() => void autenticacion.salir()}>
+          <PantallaSesiones repositorio={repositorio} dispositivo={servicios} />
+          <button
+            className={[ui.boton, ui.chico].join(' ')}
+            onClick={() => void autenticacion.salir()}
+          >
             Salir de {usuario.nombre}
           </button>
         </>

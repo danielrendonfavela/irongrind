@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { convertirPeso, pesoParaMostrar } from './unidades';
+import { convertirPeso, convertirTexto, pesoParaMostrar } from './unidades';
 
 describe('pesoParaMostrar', () => {
   it('convierte libras a kilos redondeando a una décima', () => {
@@ -22,5 +22,17 @@ describe('convertirPeso', () => {
 
   it('una ida y vuelta regresa al valor original', () => {
     expect(convertirPeso(convertirPeso(135, 'lb', 'kg'), 'kg', 'lb')).toBeCloseTo(135, 10);
+  });
+});
+
+describe('convertirTexto', () => {
+  it('convierte rangos y cargas sueltas dentro de una indicación', () => {
+    expect(convertirTexto('40–50 lb por mano', 'lb', 'kg')).toBe('18.1–22.7 kg por mano');
+    expect(convertirTexto('Empieza con 50 lb', 'lb', 'kg')).toBe('Empieza con 22.7 kg');
+  });
+
+  it('no toca un texto sin cargas ni en la misma unidad', () => {
+    expect(convertirTexto('Carga para 10 con RIR 3', 'lb', 'kg')).toBe('Carga para 10 con RIR 3');
+    expect(convertirTexto('50 lb', 'lb', 'lb')).toBe('50 lb');
   });
 });

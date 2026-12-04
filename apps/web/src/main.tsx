@@ -1,21 +1,40 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { iniciarFirebase } from './infrastructure/firebase/app';
-import { crearAutenticacion } from './infrastructure/firebase/autenticacion';
-import { crearSesionRepository } from './infrastructure/firebase/sesionRepository';
-import { App } from './presentation/App';
+import { crearAlarma } from './infrastructure/dispositivo/alarma';
+import { pantalla } from './infrastructure/dispositivo/pantalla';
+import { preferencias } from './infrastructure/dispositivo/preferencias';
+import { App, type Servicios } from './presentation/App';
 import './presentation/styles/tokens.css';
 import './presentation/styles/base.css';
 
-const root = document.getElementById('root');
-if (!root) throw new Error('Falta el elemento #root en index.html');
+async function datos(): Promise<Pick<Servicios, 'autenticacion' | 'repositorioDe'>> {
+  if (import.meta.env.DEV && import.meta.env.MODE === 'demo') {
+    const demo = await import('./infrastructure/demo/adaptadores');
+    const repositorio = demo.crearRepositorioDemo();
+    return { autenticacion: demo.autenticacionDemo, repositorioDe: () => repositorio };
+  }
+  const [{ iniciarFirebase }, { crearAutenticacion }, { crearSesionRepository }] =
+    await Promise.all([
+      import('./infrastructure/firebase/app'),
+      import('./infrastructure/firebase/autenticacion'),
+      import('./infrastructure/firebase/sesionRepository'),
+    ]);
+  const { auth, db } = iniciarFirebase(import.meta.env);
+  return {
+    autenticacion: crearAutenticacion(auth),
+    repositorioDe: (usuarioId) => crearSesionRepository(db, usuarioId),
+  };
+}
 
-const { auth, db } = iniciarFirebase(import.meta.env);
-const autenticacion = crearAutenticacion(auth);
-const repositorioDe = (usuarioId: string) => crearSesionRepository(db, usuarioId);
+async function arrancar() {
+  const root = document.getElementById('root');
+  if (!root) throw new Error('Falta el elemento #root en index.html');
+  const servicios = { ...(await datos()), alarma: crearAlarma(), pantalla, preferencias };
+  createRoot(root).render(
+    <StrictMode>
+      <App servicios={servicios} />
+    </StrictMode>,
+  );
+}
 
-createRoot(root).render(
-  <StrictMode>
-    <App autenticacion={autenticacion} repositorioDe={repositorioDe} />
-  </StrictMode>,
-);
+void arrancar();

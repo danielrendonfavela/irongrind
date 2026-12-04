@@ -1,6 +1,8 @@
 import type { Autenticacion } from '@irongrind/core';
 import { useState } from 'react';
 import styles from './App.module.css';
+import { clases } from './ui/clases';
+import ui from './ui/controles.module.css';
 
 export function Entrada({ autenticacion }: { autenticacion: Autenticacion }) {
   const [fallo, setFallo] = useState(false);
@@ -15,17 +17,17 @@ export function Entrada({ autenticacion }: { autenticacion: Autenticacion }) {
   }
 
   return (
-    <>
+    <div className={styles.entrada}>
       <h1 className={styles.titulo}>Tus sesiones de gym</h1>
       <p>Entra para ver tu plan y registrar tus series.</p>
-      <button className={[styles.boton, styles.primario].join(' ')} onClick={() => void entrar()}>
+      <button className={clases(ui.boton, ui.primario)} onClick={() => void entrar()}>
         Entrar con Google
       </button>
       {fallo && (
-        <p role="alert" className={styles.aviso}>
+        <p role="alert" className={ui.aviso}>
           No se pudo entrar. Intenta de nuevo.
         </p>
       )}
-    </>
+    </div>
   );
 }
