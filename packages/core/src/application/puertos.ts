@@ -83,3 +83,9 @@ export interface ArchivoSesiones {
   respaldar(sesion: Sesion, motivo: string): Promise<string>;
   respaldos(): Promise<Respaldo[]>;
 }
+
+/** Dar acceso a un asistente de IA a las sesiones del usuario que ya entró. */
+export interface ConexionAsistente {
+  /** Devuelve la dirección a la que hay que ir para terminar de autorizar. */
+  completar(solicitud: string): Promise<string>;
+}

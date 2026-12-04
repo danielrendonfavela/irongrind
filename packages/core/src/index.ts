@@ -17,6 +17,7 @@ export type {
   ArchivoSesiones,
   Respaldo,
   Autenticacion,
+  ConexionAsistente,
   Pantalla,
   SesionCreada,
   Portapapeles,

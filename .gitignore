@@ -16,3 +16,6 @@ firestore-debug.log
 
 # Historial personal para importar: nunca al repo.
 /migracion-rack.json
+
+# Configuración que genera el despliegue.
+firebase.deploy.json

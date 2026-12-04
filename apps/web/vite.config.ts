@@ -36,7 +36,8 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,png}'],
         // /__/ son las rutas de login que atiende Firebase Hosting, no la app.
-        navigateFallbackDenylist: [/^\/__\//],
+        // Tampoco las del servidor MCP: si no, el service worker respondería con la app.
+        navigateFallbackDenylist: [/^\/__\//, /^\/mcp/, /^\/oauth\//, /^\/\.well-known\//],
         runtimeCaching: [fuentes],
       },
     }),

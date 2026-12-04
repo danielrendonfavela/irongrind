@@ -27,6 +27,21 @@
         "--strictPort"
       ],
       "port": 4173
+    },
+    {
+      "name": "demo-alt",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:demo",
+        "-w",
+        "@irongrind/web",
+        "--",
+        "--port",
+        "5174",
+        "--strictPort"
+      ],
+      "port": 5174
     }
   ]
 }
