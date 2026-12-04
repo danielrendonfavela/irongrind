@@ -1,1 +1,53 @@
-export { convertirPeso, type Unidad } from './domain/unidades';
+export { importarSesion, type ResultadoImportacion } from './application/importarSesion';
+export type { SesionRepository } from './application/puertos';
+export { calcularEstadisticas, type Estadisticas } from './domain/estadisticas';
+export {
+  claveEjercicio,
+  sesionPorDefecto,
+  ultimaVez,
+  type SerieAnterior,
+  type UltimaVez,
+} from './domain/historial';
+export {
+  agregarSerie,
+  alternarAlternativa,
+  alternarOmitido,
+  alternarPaso,
+  alternarSerieHecha,
+  anotarCierre,
+  anotarEjercicio,
+  crearRegistro,
+  editarSerie,
+  empezar,
+  obtenerRegistroEjercicio,
+  quitarSerie,
+  reabrir,
+  terminar,
+  type CambioSerie,
+  type CierreSesion,
+  type Lista,
+} from './domain/registro';
+export {
+  estadoDeSesion,
+  nombreEnUso,
+  type EjercicioPlan,
+  type Energia,
+  type EstadoSesion,
+  type PlanSesion,
+  type RegistroEjercicio,
+  type RegistroSesion,
+  type Rir,
+  type SeriePlan,
+  type SerieRegistrada,
+  type Sesion,
+} from './domain/sesion';
+export { descansoTras, etiquetasSeries, type Descanso } from './domain/siguientePaso';
+export { convertirPeso, pesoParaMostrar, type Unidad } from './domain/unidades';
+export { sesionDesdeRack } from './esquemas/rack';
+export {
+  VERSION_ESQUEMA_SESION,
+  planSesionSchema,
+  sesionSchema,
+  validar,
+  type ResultadoValidacion,
+} from './esquemas/sesion';
