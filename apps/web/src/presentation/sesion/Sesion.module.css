@@ -103,3 +103,8 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+
+/* Con menos de 16px, Safari hace zoom al tocarlo. */
+.selector {
+  font-size: var(--texto-lg);
+}

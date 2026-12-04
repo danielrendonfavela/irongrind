@@ -14,8 +14,9 @@ export function ListaPasos({ titulo, pasos, hechos, alAlternar }: Props) {
     <section className={ui.tarjeta}>
       <h2 className={ui.eyebrow}>{titulo}</h2>
       <ul className={styles.pasos}>
+        {/* Los pasos no se reordenan y pueden repetirse: su posición los identifica. */}
         {pasos.map((paso, i) => (
-          <li key={paso}>
+          <li key={i}>
             <label>
               <input
                 type="checkbox"

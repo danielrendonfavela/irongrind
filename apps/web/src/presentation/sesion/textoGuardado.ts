@@ -11,6 +11,6 @@ export function textoGuardado(estado: EstadoGuardado): string {
     case 'guardado':
       return `Guardado ${estado.hora.toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' })}`;
     case 'error':
-      return 'No se pudo guardar. Se reintenta con el siguiente cambio.';
+      return 'No se pudo guardar. Revisa tu último cambio y vuelve a intentarlo.';
   }
 }
