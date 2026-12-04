@@ -71,9 +71,6 @@ jobs:
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/llave.json"
           trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
           printf '%s' "$LLAVE" > "$GOOGLE_APPLICATION_CREDENTIALS"
-          firebase() { npx --yes firebase-tools@15.38.1 "$@" --project "$PROYECTO" --non-interactive; }
-          firebase deploy --config firebase.deploy.json --only "$QUE_PUBLICAR"
-          # Cada publicación deja una imagen del servidor: se borran las viejas para no pagarlas.
-          if [[ "$QUE_PUBLICAR" == *functions* ]]; then
-            firebase functions:artifacts:setpolicy --location us-central1 --days 1 --force
-          fi
+          # --force fija la política que borra las imágenes viejas del servidor (si no, la primera
+          # publicación falla) y quita funciones que ya no estén en el repo.
+          npx --yes firebase-tools@15.38.1 deploy --config firebase.deploy.json             --only "$QUE_PUBLICAR" --project "$PROYECTO" --non-interactive --force
