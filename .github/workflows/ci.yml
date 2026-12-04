@@ -1,10 +1,10 @@
 name: CI
 
+# En los PRs, y como primer paso del despliegue (deploy.yml).
 on:
   pull_request:
     branches: [develop, uat, prod]
-  push:
-    branches: [develop, uat, prod]
+  workflow_call:
 
 concurrency:
   group: ci-${{ github.ref }}

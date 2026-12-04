@@ -1,0 +1,55 @@
+name: Deploy
+
+# Cada merge se publica en el proyecto de Firebase de su rama: develop -> dev, uat y prod.
+on:
+  push:
+    branches: [develop, uat, prod]
+
+concurrency:
+  group: deploy-${{ github.ref }}
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    uses: ./.github/workflows/ci.yml
+
+  publicar:
+    needs: verificar
+    runs-on: ubuntu-latest
+    # Cada ambiente tiene sus propias variables y su propia llave.
+    environment: ${{ github.ref_name == 'develop' && 'dev' || github.ref_name }}
+    env:
+      PROYECTO: ${{ vars.FIREBASE_PROJECT_ID }}
+    steps:
+      - name: Ambiente sin configurar
+        if: env.PROYECTO == ''
+        run: echo "::notice::Este ambiente todavía no tiene proyecto de Firebase; no se publica."
+      - uses: actions/checkout@v4
+        if: env.PROYECTO != ''
+      - uses: actions/setup-node@v4
+        if: env.PROYECTO != ''
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+        if: env.PROYECTO != ''
+      - name: Compilar
+        if: env.PROYECTO != ''
+        run: npm run build
+        env:
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_API_KEY: ${{ vars.FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_APP_ID: ${{ vars.FIREBASE_APP_ID }}
+      - name: Publicar reglas y app
+        if: env.PROYECTO != ''
+        env:
+          LLAVE: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/llave.json"
+          trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
+          printf '%s' "$LLAVE" > "$GOOGLE_APPLICATION_CREDENTIALS"
+          npx --yes firebase-tools@15.38.1 deploy --only firestore,hosting \
+            --project "$PROYECTO" --non-interactive
