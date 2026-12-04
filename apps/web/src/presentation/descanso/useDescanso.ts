@@ -6,6 +6,16 @@ export interface DescansoActivo extends Descanso {
   fin: number;
 }
 
+/** Sumar tiempo a un descanso ya cumplido cuenta desde ahora, no desde que terminó. */
+export function alargar(activo: DescansoActivo, segundos: number, ahora: number): DescansoActivo {
+  const falta = Math.max(0, activo.fin - ahora);
+  return {
+    ...activo,
+    segundos: falta === 0 ? segundos : activo.segundos + segundos,
+    fin: ahora + falta + segundos * 1000,
+  };
+}
+
 export function useDescanso(alarma: Alarma) {
   const [activo, setActivo] = useState<DescansoActivo | null>(null);
   const [ahora, setAhora] = useState(0);
@@ -35,15 +45,13 @@ export function useDescanso(alarma: Alarma) {
     setActivo(null);
   }, []);
 
-  const ajustar = useCallback((segundos: number) => {
-    setActivo((d) => {
-      if (!d) return d;
-      const fin = d.fin + segundos * 1000;
-      if (fin > Date.now()) sono.current = false;
-      return { ...d, fin };
-    });
+  const agregar = useCallback((segundos: number) => {
+    sono.current = false;
+    setAhora(Date.now());
+    setActivo((d) => d && alargar(d, segundos, Date.now()));
   }, []);
 
+  // Negativo cuando ya se cumplió: es el tiempo que se lleva de más.
   const restante = activo ? (activo.fin - ahora) / 1000 : 0;
-  return { activo, restante, empezar, parar, ajustar };
+  return { activo, restante, empezar, parar, agregar };
 }

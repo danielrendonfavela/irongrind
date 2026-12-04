@@ -14,6 +14,8 @@ export interface Descanso {
   segundos: number;
   /** Qué sigue después del descanso, para mostrarlo en el temporizador. */
   siguiente: string;
+  /** Terminó el ejercicio y toca moverse a otro. */
+  cambiaEjercicio: boolean;
 }
 
 /**
@@ -33,6 +35,7 @@ export function descansoTras(sesion: Sesion, ejercicioId: string): Descanso | nu
     return {
       segundos: ejercicio.descansoSeg,
       siguiente: `${nombreEnUso(ejercicio, registro)} · serie ${etiqueta}`,
+      cambiaEjercicio: false,
     };
   }
 
@@ -44,5 +47,6 @@ export function descansoTras(sesion: Sesion, ejercicioId: string): Descanso | nu
   return {
     segundos: ejercicio.descansoSeg,
     siguiente: `${proximo.bloque}. ${nombreEnUso(proximo, registroProximo)}`,
+    cambiaEjercicio: true,
   };
 }
