@@ -1,0 +1,127 @@
+import {
+  assertFails,
+  assertSucceeds,
+  initializeTestEnvironment,
+  type RulesTestEnvironment,
+} from '@firebase/rules-unit-testing';
+import {
+  alternarSerieHecha,
+  crearRegistro,
+  documentoDeSesion,
+  type PlanSesion,
+  type SesionesGuardadas,
+  type SesionRepository,
+} from '@irongrind/core';
+import { deleteDoc, doc, getDoc, setDoc, type Firestore } from 'firebase/firestore';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import reglas from '../../../../../firestore.rules?raw';
+import { crearSesionRepository } from './sesionRepository';
+
+const plan: PlanSesion = {
+  fecha: '2026-12-04',
+  titulo: 'Pierna',
+  calentamiento: [],
+  ejercicios: [
+    {
+      id: 'a',
+      bloque: 'A',
+      nombre: 'Prensa',
+      medida: 'reps',
+      unidad: 'lb',
+      porMano: false,
+      porLado: false,
+      descansoSeg: 90,
+      series: [{ aproximacion: false, peso: 180, cantidad: 10 }],
+    },
+  ],
+  cierre: [],
+};
+const nueva = { plan, registro: crearRegistro(plan) };
+const documento = documentoDeSesion(nueva);
+
+let entorno: RulesTestEnvironment;
+
+beforeAll(async () => {
+  entorno = await initializeTestEnvironment({
+    projectId: 'demo-irongrind',
+    firestore: { rules: reglas },
+  });
+});
+beforeEach(() => entorno.clearFirestore());
+afterAll(() => entorno.cleanup());
+
+// El contexto de pruebas entrega una instancia compat, que la API modular acepta.
+const como = (uid: string) => entorno.authenticatedContext(uid).firestore() as unknown as Firestore;
+const anonimo = () => entorno.unauthenticatedContext().firestore() as unknown as Firestore;
+const ruta = (db: Firestore) => doc(db, 'users', 'ana', 'sesiones', 's1');
+
+describe('reglas de seguridad', () => {
+  it('el dueño puede crear y leer su sesión', async () => {
+    await assertSucceeds(setDoc(ruta(como('ana')), documento));
+    await assertSucceeds(getDoc(ruta(como('ana'))));
+  });
+
+  it('otro usuario no puede leer ni escribir', async () => {
+    await assertSucceeds(setDoc(ruta(como('ana')), documento));
+    await assertFails(getDoc(ruta(como('beto'))));
+    await assertFails(setDoc(ruta(como('beto')), documento));
+  });
+
+  it('sin iniciar sesión no se puede nada', async () => {
+    await assertFails(getDoc(ruta(anonimo())));
+    await assertFails(setDoc(ruta(anonimo()), documento));
+  });
+
+  it('rechaza documentos con otra forma', async () => {
+    const db = como('ana');
+    await assertFails(setDoc(ruta(db), { ...documento, extra: true }));
+    await assertFails(setDoc(ruta(db), { ...documento, schemaVersion: 2 }));
+    await assertFails(setDoc(ruta(db), { ...documento, plan: { ...plan, fecha: 'hoy' } }));
+    await assertFails(setDoc(ruta(db), { schemaVersion: 1, plan }));
+  });
+
+  it('nadie puede borrar sesiones', async () => {
+    await assertSucceeds(setDoc(ruta(como('ana')), documento));
+    await assertFails(deleteDoc(ruta(como('ana'))));
+  });
+
+  it('fuera de las sesiones todo está negado', async () => {
+    await assertFails(setDoc(doc(como('ana'), 'users', 'ana'), { nombre: 'Ana' }));
+  });
+});
+
+/** La primera lista que entrega el repositorio; luego deja de observar. */
+function primeraEntrega(repositorio: SesionRepository): Promise<SesionesGuardadas> {
+  return new Promise((resolve, reject) => {
+    const dejar = repositorio.observar((guardadas) => {
+      resolve(guardadas);
+      queueMicrotask(() => {
+        dejar();
+      });
+    }, reject);
+  });
+}
+
+describe('repositorio de sesiones', () => {
+  it('crea, guarda el registro y entrega lo guardado', async () => {
+    const repositorio = crearSesionRepository(como('ana'), 'ana');
+    const id = await repositorio.crear(nueva);
+    const registro = alternarSerieHecha(nueva.registro, 'a', 0, new Date('2026-12-04T01:00:00Z'));
+    await repositorio.guardarRegistro(id, registro);
+
+    const guardadas = await primeraEntrega(repositorio);
+    expect(guardadas).toEqual({ sesiones: [{ id, plan, registro }], ilegibles: [] });
+  });
+
+  it('informa los documentos ilegibles sin esconder los demás', async () => {
+    await entorno.withSecurityRulesDisabled(async (contexto) => {
+      const db = contexto.firestore() as unknown as Firestore;
+      await setDoc(doc(db, 'users', 'ana', 'sesiones', 'rota'), { schemaVersion: 1 });
+      await setDoc(ruta(db), documento);
+    });
+    const repositorio = crearSesionRepository(como('ana'), 'ana');
+    const guardadas = await primeraEntrega(repositorio);
+    expect(guardadas.ilegibles).toEqual(['rota']);
+    expect(guardadas.sesiones.map((s) => s.id)).toEqual(['s1']);
+  });
+});

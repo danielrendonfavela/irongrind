@@ -10,7 +10,7 @@ export type ResultadoImportacion = { ok: true; id: string } | { ok: false; error
  */
 export async function importarSesion(
   datos: unknown,
-  repositorio: SesionRepository,
+  repositorio: Pick<SesionRepository, 'crear'>,
 ): Promise<ResultadoImportacion> {
   const validacion = validar(planSesionSchema, datos);
   if (!validacion.ok) return validacion;

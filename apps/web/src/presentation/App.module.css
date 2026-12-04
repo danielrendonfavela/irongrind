@@ -1,4 +1,4 @@
-.vacio {
+.pagina {
   max-width: var(--ancho-max);
   margin: 0 auto;
   padding: var(--esp-10) var(--esp-4);
@@ -22,4 +22,34 @@
   font-weight: 600;
   line-height: 1.1;
   color: var(--fg);
+}
+
+.boton {
+  min-height: var(--toque-min);
+  margin-top: var(--esp-4);
+  padding: var(--esp-2) var(--esp-4);
+  font-weight: 600;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radio-lg);
+  cursor: pointer;
+}
+
+.primario {
+  color: var(--accent-fg);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aviso {
+  padding: var(--esp-2);
+  color: var(--warn);
+  background: var(--warn-soft);
+  border-radius: var(--radio-sm);
 }

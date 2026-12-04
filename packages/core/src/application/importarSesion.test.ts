@@ -6,7 +6,7 @@ import type { SesionRepository } from './puertos';
 
 function repositorioEnMemoria() {
   const guardadas: Omit<Sesion, 'id'>[] = [];
-  const repositorio: SesionRepository = {
+  const repositorio: Pick<SesionRepository, 'crear'> = {
     crear: (sesion) => {
       guardadas.push(sesion);
       return Promise.resolve(`id-${String(guardadas.length)}`);
