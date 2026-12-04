@@ -17,7 +17,7 @@ packages/core/src/pruebas/      Fábricas de datos para las pruebas
 apps/web/src/infrastructure/    Adaptadores: Firestore, Auth, Wake Lock, audio
 apps/web/src/presentation/      Componentes React
 apps/web/src/main.tsx           Raíz de composición: el único lugar que conecta infraestructura y UI
-apps/mcp/                       Servidor MCP (paso 7, aún no existe)
+apps/mcp/                       Servidor MCP: herramientas para que una IA lea y gestione rutinas
 legacy/Rack.html                Versión original (se llamaba Rack); referencia de comportamiento hasta terminar la migración
 ```
 

@@ -1,6 +1,20 @@
-export { importarSesion, type ResultadoImportacion } from './application/importarSesion';
+export {
+  borrarSesion,
+  corregirRegistro,
+  crearRutina,
+  editarRutina,
+  restaurarRespaldo,
+} from './application/cambios';
+export {
+  historialEjercicio,
+  resumirSesiones,
+  type ResumenSesion,
+  type VezAnterior,
+} from './application/consultas';
 export type {
   Alarma,
+  ArchivoSesiones,
+  Respaldo,
   Autenticacion,
   Pantalla,
   SesionCreada,

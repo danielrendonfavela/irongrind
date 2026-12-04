@@ -62,3 +62,24 @@ export interface Preferencias {
 export interface Portapapeles {
   copiar(texto: string): Promise<void>;
 }
+
+/** Copia de una sesión tomada antes de cambiarla o borrarla. */
+export interface Respaldo {
+  id: string;
+  sesion: Sesion;
+  motivo: string;
+  /** Cuándo se tomó (ISO 8601). */
+  creado: string;
+}
+
+/** Las sesiones de un usuario vistas desde el servidor, para las herramientas de la IA. */
+export interface ArchivoSesiones {
+  listar(): Promise<Sesion[]>;
+  obtener(id: string): Promise<Sesion | null>;
+  crear(sesion: Omit<Sesion, 'id'>): Promise<string>;
+  /** Guarda con su mismo id; si no existe, la vuelve a crear. */
+  escribir(sesion: Sesion): Promise<void>;
+  borrar(id: string): Promise<void>;
+  respaldar(sesion: Sesion, motivo: string): Promise<string>;
+  respaldos(): Promise<Respaldo[]>;
+}

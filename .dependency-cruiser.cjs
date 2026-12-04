@@ -41,6 +41,13 @@ module.exports = {
       to: { path: '^apps/[^/]+/src/infrastructure/' },
     },
     {
+      name: 'mcp-no-usa-web',
+      comment: 'El servidor comparte reglas con la app solo a través de core.',
+      severity: 'error',
+      from: { path: '^apps/mcp/' },
+      to: { path: '^apps/web/' },
+    },
+    {
       name: 'sin-ciclos',
       severity: 'error',
       from: {},
