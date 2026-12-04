@@ -11,14 +11,18 @@ function elegidaHoy(preferencias: Preferencias): string | null {
 }
 
 export function useSesionAbierta(sesiones: Sesion[], preferencias: Preferencias) {
-  const [abiertaId, setAbiertaId] = useState(() => elegidaHoy(preferencias));
-  const abierta = sesiones.find((s) => s.id === abiertaId) ?? sesionPorDefecto(sesiones, hoy());
-  // Queda fija: terminar la sesión no debe saltar a otra pendiente.
-  if (abierta && abierta.id !== abiertaId) setAbiertaId(abierta.id);
+  const [elegidaId, setElegidaId] = useState(() => elegidaHoy(preferencias));
+  const [fijadaId, setFijadaId] = useState<string | null>(null);
+  const buscar = (id: string | null) => sesiones.find((s) => s.id === id);
+  const elegida = buscar(elegidaId);
+  const abierta = elegida ?? buscar(fijadaId) ?? sesionPorDefecto(sesiones, hoy());
+  // Queda fija: terminar la sesión no debe saltar a otra pendiente. La elegida se conserva aparte
+  // porque una recién importada puede tardar un instante en llegar.
+  if (abierta && abierta.id !== fijadaId) setFijadaId(abierta.id);
 
   function elegir(id: string) {
     preferencias.guardar(CLAVE, `${hoy()}|${id}`);
-    setAbiertaId(id);
+    setElegidaId(id);
   }
 
   return { abierta, elegir };

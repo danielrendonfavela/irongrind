@@ -95,7 +95,7 @@ export function crearRepositorioDemo(): SesionRepository {
     crear(sesion) {
       const id = `demo-${String(guardadas.sesiones.length)}`;
       publicar([...guardadas.sesiones, { ...sesion, id }]);
-      return Promise.resolve(id);
+      return { id, confirmada: Promise.resolve() };
     },
     guardarRegistro(id, registro) {
       publicar(guardadas.sesiones.map((s) => (s.id === id ? { ...s, registro } : s)));

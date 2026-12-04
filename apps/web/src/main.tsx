@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { crearAlarma } from './infrastructure/dispositivo/alarma';
 import { pantalla } from './infrastructure/dispositivo/pantalla';
+import { portapapeles } from './infrastructure/dispositivo/portapapeles';
 import { preferencias } from './infrastructure/dispositivo/preferencias';
 import { App, type Servicios } from './presentation/App';
 import './presentation/styles/tokens.css';
@@ -29,7 +30,13 @@ async function datos(): Promise<Pick<Servicios, 'autenticacion' | 'repositorioDe
 async function arrancar() {
   const root = document.getElementById('root');
   if (!root) throw new Error('Falta el elemento #root en index.html');
-  const servicios = { ...(await datos()), alarma: crearAlarma(), pantalla, preferencias };
+  const servicios = {
+    ...(await datos()),
+    alarma: crearAlarma(),
+    pantalla,
+    portapapeles,
+    preferencias,
+  };
   createRoot(root).render(
     <StrictMode>
       <App servicios={servicios} />

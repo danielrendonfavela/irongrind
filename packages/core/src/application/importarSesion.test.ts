@@ -9,7 +9,7 @@ function repositorioEnMemoria() {
   const repositorio: Pick<SesionRepository, 'crear'> = {
     crear: (sesion) => {
       guardadas.push(sesion);
-      return Promise.resolve(`id-${String(guardadas.length)}`);
+      return { id: `id-${String(guardadas.length)}`, confirmada: Promise.resolve() };
     },
   };
   return { repositorio, guardadas };

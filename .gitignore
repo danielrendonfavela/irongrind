@@ -13,3 +13,6 @@ firestore-debug.log
 
 .claude/settings.local.json
 .DS_Store
+
+# Historial personal para importar: nunca al repo.
+/migracion-rack.json

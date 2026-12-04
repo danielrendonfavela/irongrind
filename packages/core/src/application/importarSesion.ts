@@ -15,6 +15,7 @@ export async function importarSesion(
   const validacion = validar(planSesionSchema, datos);
   if (!validacion.ok) return validacion;
   const plan = validacion.valor;
-  const id = await repositorio.crear({ plan, registro: crearRegistro(plan) });
+  const { id, confirmada } = repositorio.crear({ plan, registro: crearRegistro(plan) });
+  await confirmada;
   return { ok: true, id };
 }
