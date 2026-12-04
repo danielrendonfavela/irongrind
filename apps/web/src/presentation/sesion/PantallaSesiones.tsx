@@ -10,6 +10,7 @@ import styles from './Sesion.module.css';
 import { useSesionAbierta } from './useSesionAbierta';
 
 interface Props {
+  usuarioId: string;
   repositorio: SesionRepository;
   dispositivo: DispositivoServicios & { portapapeles: Portapapeles };
 }
@@ -27,13 +28,13 @@ function useSesiones(repositorio: SesionRepository) {
   return { guardadas, fallo };
 }
 
-export function PantallaSesiones({ repositorio, dispositivo }: Props) {
+export function PantallaSesiones({ usuarioId, repositorio, dispositivo }: Props) {
   const { guardadas, fallo } = useSesiones(repositorio);
   const sesiones = guardadas?.sesiones ?? [];
   const { abierta, elegir } = useSesionAbierta(sesiones, dispositivo.preferencias);
   const importacion = useImportar(repositorio, elegir);
 
-  if (fallo) return <p role="alert">No se pudieron cargar tus sesiones. Recarga más tarde.</p>;
+  if (fallo) return <SinAcceso usuarioId={usuarioId} />;
   if (!guardadas) return <p>Cargando sesiones…</p>;
 
   if (importacion.importando) {
@@ -107,5 +108,17 @@ function Selector(props: { sesiones: Sesion[]; actualId: string; alElegir: (id: 
         </option>
       ))}
     </select>
+  );
+}
+
+/** Una cuenta fuera de la lista de permitidos llega aquí: el ID es lo que hay que agregar. */
+function SinAcceso({ usuarioId }: { usuarioId: string }) {
+  return (
+    <div role="alert" className={ui.aviso}>
+      <p>No se pudieron cargar tus sesiones. Puede que esta cuenta no tenga acceso todavía.</p>
+      <p>
+        ID de la cuenta: <b>{usuarioId}</b>
+      </p>
+    </div>
   );
 }

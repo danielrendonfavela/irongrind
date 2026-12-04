@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "irongrind-dev",
+    "dev": "irongrind-dev"
+  }
+}

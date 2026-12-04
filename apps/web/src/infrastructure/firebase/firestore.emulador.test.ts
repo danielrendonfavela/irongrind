@@ -47,7 +47,12 @@ beforeAll(async () => {
     firestore: { rules: reglas },
   });
 });
-beforeEach(() => entorno.clearFirestore());
+beforeEach(async () => {
+  await entorno.clearFirestore();
+  await entorno.withSecurityRulesDisabled(async (contexto) => {
+    await setDoc(doc(contexto.firestore() as unknown as Firestore, 'permitidos', 'ana'), {});
+  });
+});
 afterAll(() => entorno.cleanup());
 
 // El contexto de pruebas entrega una instancia compat, que la API modular acepta.
@@ -65,6 +70,17 @@ describe('reglas de seguridad', () => {
     await assertSucceeds(setDoc(ruta(como('ana')), documento));
     await assertFails(getDoc(ruta(como('beto'))));
     await assertFails(setDoc(ruta(como('beto')), documento));
+  });
+
+  it('una cuenta que no está en la lista no puede ni con sus propias sesiones', async () => {
+    const propia = doc(como('caro'), 'users', 'caro', 'sesiones', 's1');
+    await assertFails(setDoc(propia, documento));
+    await assertFails(getDoc(propia));
+  });
+
+  it('nadie puede agregarse a la lista ni leerla', async () => {
+    await assertFails(setDoc(doc(como('caro'), 'permitidos', 'caro'), {}));
+    await assertFails(getDoc(doc(como('ana'), 'permitidos', 'ana')));
   });
 
   it('sin iniciar sesión no se puede nada', async () => {

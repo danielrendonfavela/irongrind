@@ -30,7 +30,11 @@ export function App({ servicios }: { servicios: Servicios }) {
       {usuario === null && <Entrada autenticacion={autenticacion} />}
       {usuario && repositorio && (
         <>
-          <PantallaSesiones repositorio={repositorio} dispositivo={servicios} />
+          <PantallaSesiones
+            usuarioId={usuario.id}
+            repositorio={repositorio}
+            dispositivo={servicios}
+          />
           <button
             className={[ui.boton, ui.chico].join(' ')}
             onClick={() => void autenticacion.salir()}

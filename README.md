@@ -14,6 +14,14 @@ npm run emuladores  # Firebase local (necesita Java 21), en otra terminal
 npm run check   # todo lo que valida el CI
 ```
 
+## Publicar
+
+Se publica solo desde GitHub Actions: cada merge a `develop`, `uat` o `prod` despliega la app y
+las reglas en el proyecto de ese ambiente. Cada ambiente de GitHub (`dev`, `uat`, `prod`) necesita las
+variables `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN` y `FIREBASE_APP_ID`, y el
+secreto `FIREBASE_SERVICE_ACCOUNT`. Para dar acceso a una cuenta: crear el documento
+`permitidos/{UID}` en Firestore.
+
 ## Instalar en el iPhone
 
 Abrir la app publicada en Safari y usar Compartir → "Añadir a pantalla de inicio". Una versión nueva
