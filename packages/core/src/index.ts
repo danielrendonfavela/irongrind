@@ -1,6 +1,9 @@
 export { importarSesion, type ResultadoImportacion } from './application/importarSesion';
 export type {
+  Alarma,
   Autenticacion,
+  Pantalla,
+  Preferencias,
   SesionesGuardadas,
   SesionRepository,
   Usuario,
@@ -48,7 +51,7 @@ export {
   type Sesion,
 } from './domain/sesion';
 export { descansoTras, etiquetasSeries, type Descanso } from './domain/siguientePaso';
-export { convertirPeso, pesoParaMostrar, type Unidad } from './domain/unidades';
+export { convertirPeso, convertirTexto, pesoParaMostrar, type Unidad } from './domain/unidades';
 export {
   documentoDeSesion,
   sesionDesdeDocumento,

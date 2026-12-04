@@ -32,3 +32,22 @@ export interface Autenticacion {
   entrarConGoogle(): Promise<void>;
   salir(): Promise<void>;
 }
+
+/** Evita que el teléfono se bloquee entre series. */
+export interface Pantalla {
+  /** Devuelve la función para soltarla; falla si el navegador no lo permite. */
+  mantenerEncendida(): Promise<() => void>;
+}
+
+/** Aviso sonoro del fin del descanso. */
+export interface Alarma {
+  /** Debe llamarse desde un toque: iOS no deja sonar nada sin él. */
+  preparar(): void;
+  sonar(): void;
+}
+
+/** Preferencias de este dispositivo, no del usuario en la nube. */
+export interface Preferencias {
+  leer(clave: string): string | null;
+  guardar(clave: string, valor: string): void;
+}

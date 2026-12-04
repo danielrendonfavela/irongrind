@@ -31,6 +31,7 @@ deterministas.
 
 - `npm run check`: todo lo que corre el CI. Debe pasar antes de dar algo por terminado.
 - `npm run dev`, `npm test`, `npm run test:watch`.
+- `npm run dev:demo`: la app con datos en memoria, sin Firebase. Para revisar la UI.
 - `npm run test:emulador`: reglas de Firestore y repositorio. Necesita Java 21; si no lo hay, las corre
   el CI.
 
