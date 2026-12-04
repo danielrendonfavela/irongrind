@@ -4,6 +4,7 @@ import {
   agregarSerie,
   alternarPaso,
   alternarSerieHecha,
+  anotarCierre,
   editarSerie,
   obtenerRegistroEjercicio,
   quitarSerie,
@@ -65,7 +66,7 @@ describe('alternarSerieHecha', () => {
 
 describe('editarSerie', () => {
   it('cambia solo los campos indicados', () => {
-    const r = editarSerie(sesion().registro, 'a', 1, { peso: 42.5, rir: 4 });
+    const r = editarSerie(sesion().registro, 'a', 1, { peso: 42.5, unidad: 'lb', rir: 4 });
     expect(r.ejercicios.a?.series[1]).toMatchObject({ peso: 42.5, reps: 10, rir: 4 });
   });
 });
@@ -109,6 +110,16 @@ describe('terminar y reabrir', () => {
     const r = reabrir(terminar(sesion().registro, AHORA));
     expect(r).not.toHaveProperty('fin');
     expect(r.inicio).toBe(AHORA.toISOString());
+  });
+});
+
+describe('anotarCierre', () => {
+  it('null borra el RPE o la energía elegidos; omitirlos los conserva', () => {
+    const conRpe = anotarCierre(sesion().registro, { rpe: 8, energia: 'Alta' });
+    const sinRpe = anotarCierre(conRpe, { rpe: null, notas: 'Gimnasio lleno' });
+    expect(sinRpe).not.toHaveProperty('rpe');
+    expect(sinRpe.energia).toBe('Alta');
+    expect(sinRpe.notas).toBe('Gimnasio lleno');
   });
 });
 

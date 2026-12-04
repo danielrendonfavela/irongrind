@@ -47,6 +47,23 @@ describe('ultimaVez', () => {
     );
   });
 
+  it('del mismo día solo cuenta una sesión que empezó antes que la actual', () => {
+    const empezada = (s: Sesion, hora: string): Sesion => ({
+      ...s,
+      registro: { ...s.registro, inicio: `2026-12-10T${hora}:00.000Z` },
+    });
+    const manana = conMarcas(
+      empezada(sesion('manana', { fecha: '2026-12-10' }), '08:00'),
+      'a',
+      [1],
+    );
+    const tarde = conMarcas(empezada(sesion('tarde', { fecha: '2026-12-10' }), '18:00'), 'a', [1]);
+    const actualManana = empezada(actual, '09:00');
+    const nombre = 'Peso muerto rumano con mancuernas';
+    expect(ultimaVez([manana, tarde], actualManana, nombre)?.fecha).toBe('2026-12-10');
+    expect(ultimaVez([tarde], actualManana, nombre)).toBeNull();
+  });
+
   it('cuenta la alternativa con su propio nombre', () => {
     let anterior = sesion('anterior', { fecha: '2026-12-01' });
     anterior = { ...anterior, registro: alternarAlternativa(anterior.registro, 'b') };

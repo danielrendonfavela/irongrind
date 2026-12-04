@@ -7,6 +7,15 @@ describe('planSesionSchema', () => {
     expect(validar(planSesionSchema, plan()).ok).toBe(true);
   });
 
+  it('acepta peso 0 para ejercicios con peso corporal', () => {
+    const p = plan();
+    const corporal = {
+      ...p,
+      ejercicios: [{ ...p.ejercicios[0], series: [{ aproximacion: false, peso: 0, reps: 10 }] }],
+    };
+    expect(validar(planSesionSchema, corporal).ok).toBe(true);
+  });
+
   it('rechaza fechas que no son AAAA-MM-DD', () => {
     const r = validar(planSesionSchema, plan({ fecha: '3/12/2026' }));
     expect(r).toEqual({

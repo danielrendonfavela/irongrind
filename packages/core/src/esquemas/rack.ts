@@ -26,6 +26,16 @@ const numeroOVacio = z
     return Number.isFinite(n) ? n : null;
   });
 
+/** Rack mostraba las reps del plan como texto ("8–10", "30 s"): como él, se toma el primer entero. */
+const repsOVacio = z
+  .union([z.number(), z.string(), z.null()])
+  .optional()
+  .transform((v) => {
+    if (typeof v === 'number') return Math.round(v);
+    const entero = v?.match(/\d+/)?.[0];
+    return entero === undefined ? null : Number(entero);
+  });
+
 const texto = z
   .union([z.string(), z.number()])
   .optional()
@@ -34,7 +44,7 @@ const texto = z
 const rackSerie = z.object({
   aprox: z.boolean().optional(),
   peso: numeroOVacio,
-  reps: numeroOVacio,
+  reps: repsOVacio,
 });
 
 const rackEjercicio = z.object({
@@ -58,7 +68,7 @@ const rackSet = z.object({
   aprox: z.boolean().optional(),
   extra: z.boolean().optional(),
   peso: numeroOVacio,
-  reps: numeroOVacio,
+  reps: repsOVacio,
   rir: texto,
   hecho: z.boolean().default(false),
   hora: z.string().optional(),
@@ -120,11 +130,12 @@ function aEjercicio(e: z.infer<typeof rackEjercicio>): EjercicioPlan {
     ...opcional('rirObjetivo', e.rir_obj),
     ...opcional('tempo', e.tempo),
     ...opcional('cargaTexto', e.peso_txt),
-    series: e.series.map((s) => ({
-      aproximacion: s.aprox ?? false,
-      peso: s.peso,
-      reps: s.reps ?? 1,
-    })),
+    series: e.series.map((s, i) => {
+      if (s.reps === null) {
+        throw new Error(`Ejercicio "${e.id}", serie ${String(i + 1)}: no se entienden las reps`);
+      }
+      return { aproximacion: s.aprox ?? false, peso: s.peso, reps: s.reps };
+    }),
   };
 }
 

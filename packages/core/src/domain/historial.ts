@@ -14,6 +14,18 @@ export function claveEjercicio(nombre: string): string {
     .trim();
 }
 
+/** Fecha y hora de inicio, si la hay, para ordenar varias sesiones del mismo día. */
+function momento(s: Sesion): string {
+  return `${s.plan.fecha} ${s.registro.inicio ?? ''}`;
+}
+
+/** Del mismo día solo cuentan las que empezaron antes; si la actual no ha empezado, todas. */
+function esAnterior(s: Sesion, actual: Sesion): boolean {
+  if (s.plan.fecha !== actual.plan.fecha) return s.plan.fecha < actual.plan.fecha;
+  if (!actual.registro.inicio) return true;
+  return s.registro.inicio !== undefined && s.registro.inicio < actual.registro.inicio;
+}
+
 export interface SerieAnterior {
   peso: number | null;
   unidad: Unidad;
@@ -33,8 +45,8 @@ export interface UltimaVez {
 export function ultimaVez(sesiones: Sesion[], actual: Sesion, nombre: string): UltimaVez | null {
   const clave = claveEjercicio(nombre);
   const anteriores = sesiones
-    .filter((s) => s.id !== actual.id && s.plan.fecha <= actual.plan.fecha)
-    .sort((a, b) => b.plan.fecha.localeCompare(a.plan.fecha));
+    .filter((s) => s.id !== actual.id && esAnterior(s, actual))
+    .sort((a, b) => momento(b).localeCompare(momento(a)));
 
   for (const sesion of anteriores) {
     for (const ejercicio of sesion.plan.ejercicios) {

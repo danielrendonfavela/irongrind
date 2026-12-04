@@ -138,6 +138,24 @@ describe('sesionDesdeRack', () => {
     expect(planeada.registro.ejercicios.a?.series).toHaveLength(2);
   });
 
+  it('toma el primer entero de las reps escritas como texto, como hacía Rack', () => {
+    const conTexto = {
+      ...documentoRack,
+      registro: undefined,
+      ejercicios: [{ ...documentoRack.ejercicios[1], series: [{ peso: 50, reps: '30 s' }] }],
+    };
+    expect(sesionDesdeRack('x', conTexto).plan.ejercicios[0]?.series[0]?.reps).toBe(30);
+  });
+
+  it('si las reps del plan no tienen número, falla diciendo dónde', () => {
+    const sinNumero = {
+      ...documentoRack,
+      registro: undefined,
+      ejercicios: [{ ...documentoRack.ejercicios[1], series: [{ peso: 50, reps: 'al fallo' }] }],
+    };
+    expect(() => sesionDesdeRack('x', sinNumero)).toThrow('Ejercicio "b", serie 1');
+  });
+
   it('lanza un error si el documento no tiene la forma de Rack', () => {
     expect(() => sesionDesdeRack('x', { titulo: 'sin ejercicios' })).toThrow();
   });

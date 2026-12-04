@@ -21,7 +21,8 @@ const fecha = z.iso.date({ error: 'La fecha debe tener el formato AAAA-MM-DD' })
 
 const seriePlan = z.object({
   aproximacion: z.boolean(),
-  peso: z.number().positive().nullable(),
+  /** 0 para peso corporal; `null` cuando la carga la elige el usuario en la máquina. */
+  peso: z.number().nonnegative().nullable(),
   reps: z.number().int().positive(),
 }) satisfies z.ZodType<SeriePlan>;
 

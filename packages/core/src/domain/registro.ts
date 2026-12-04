@@ -87,13 +87,13 @@ export function alternarSerieHecha(
   return marco && !actualizado.inicio ? { ...actualizado, inicio: momento } : actualizado;
 }
 
-export interface CambioSerie {
-  /** El peso se guarda en la unidad en que se capturó, para no acumular redondeos. */
-  peso?: number | null;
-  unidad?: Unidad;
-  reps?: number | null;
-  rir?: Rir | null;
-}
+/**
+ * El peso siempre viaja con su unidad: se guarda tal como se capturó, para no acumular
+ * redondeos, y así no se puede interpretar en la unidad que tenía antes la serie.
+ */
+export type CambioSerie = { reps?: number | null; rir?: Rir | null } & (
+  { peso?: never; unidad?: never } | { peso: number | null; unidad: Unidad }
+);
 
 export function editarSerie(
   registro: RegistroSesion,
@@ -172,13 +172,23 @@ export function reabrir(registro: RegistroSesion): RegistroSesion {
   return abierto;
 }
 
+/** `null` en `rpe` o `energia` borra lo que se había elegido. */
 export interface CierreSesion {
-  rpe?: number;
-  energia?: Energia;
+  rpe?: number | null;
+  energia?: Energia | null;
   molestias?: string;
   notas?: string;
 }
 
 export function anotarCierre(registro: RegistroSesion, cierre: CierreSesion): RegistroSesion {
-  return { ...registro, ...cierre };
+  const { rpe, energia, ...textos } = cierre;
+  const { rpe: rpeAnterior, energia: energiaAnterior, ...resto } = registro;
+  const rpeFinal = (rpe === undefined ? rpeAnterior : rpe) ?? null;
+  const energiaFinal = (energia === undefined ? energiaAnterior : energia) ?? null;
+  return {
+    ...resto,
+    ...textos,
+    ...(rpeFinal === null ? {} : { rpe: rpeFinal }),
+    ...(energiaFinal === null ? {} : { energia: energiaFinal }),
+  };
 }
