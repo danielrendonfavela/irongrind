@@ -8,7 +8,7 @@
       "project": ["src/**/*.{ts,tsx}"]
     },
     "apps/mcp": {
-      "entry": ["src/servidor.ts"],
+      "entry": ["src/index.ts"],
       "project": ["src/**/*.ts"]
     }
   }
