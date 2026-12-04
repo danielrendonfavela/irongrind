@@ -17,7 +17,15 @@ module.exports = {
       comment: 'Los casos de uso dependen de contratos propios, nunca de librerías externas.',
       severity: 'error',
       from: { path: '^packages/core/src/application/', pathNot: '\\.test\\.ts$' },
-      to: { pathNot: '^packages/core/src/(application|domain)/' },
+      to: { pathNot: '^packages/core/src/(application|domain|esquemas)/' },
+    },
+    {
+      name: 'esquemas-solo-usan-domain',
+      comment:
+        'Los esquemas validan datos de afuera contra el dominio, con zod como única librería.',
+      severity: 'error',
+      from: { path: '^packages/core/src/esquemas/', pathNot: '\\.test\\.ts$' },
+      to: { pathNot: '^(packages/core/src/(esquemas|domain)/|node_modules/zod/)' },
     },
     {
       name: 'core-no-conoce-apps',

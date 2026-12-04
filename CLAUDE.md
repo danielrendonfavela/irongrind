@@ -11,7 +11,9 @@ Vitest. Monorepo con npm workspaces.
 
 ```
 packages/core/src/domain/       Reglas del gym puras: sin React, Firebase ni navegador
+packages/core/src/esquemas/     Validación con zod de datos de afuera (IA, Firestore, Rack) contra el dominio
 packages/core/src/application/  Casos de uso y contratos (puertos) que la infraestructura implementa
+packages/core/src/pruebas/      Fábricas de datos para las pruebas
 apps/web/src/infrastructure/    Adaptadores: Firestore, Auth, Wake Lock, audio
 apps/web/src/presentation/      Componentes React
 apps/web/src/main.tsx           Raíz de composición: el único lugar que conecta infraestructura y UI
@@ -20,6 +22,10 @@ legacy/Rack.html                Versión original (se llamaba Rack); referencia 
 ```
 
 Las dependencias solo apuntan hacia adentro. `npm run deps:check` lo verifica.
+
+El dominio es inmutable: cada función recibe el estado y devuelve uno nuevo. El tiempo entra como
+parámetro (`ahora: Date`), nunca con `new Date()` dentro del dominio, para que las pruebas sean
+deterministas.
 
 ## Comandos
 
