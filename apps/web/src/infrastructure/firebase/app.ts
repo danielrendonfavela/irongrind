@@ -15,15 +15,15 @@ const CONFIG_EMULADOR: FirebaseOptions = {
 };
 
 function leerConfig(env: ImportMetaEnv): { opciones: FirebaseOptions; emulador: boolean } {
-  const { VITE_FIREBASE_API_KEY: apiKey, VITE_FIREBASE_PROJECT_ID: projectId } = env;
-  if (apiKey && projectId) {
-    const opciones = {
-      apiKey,
-      projectId,
-      authDomain: env.VITE_FIREBASE_AUTH_DOMAIN,
-      appId: env.VITE_FIREBASE_APP_ID,
-    };
-    return { opciones: opciones as FirebaseOptions, emulador: false };
+  const {
+    VITE_FIREBASE_API_KEY: apiKey,
+    VITE_FIREBASE_PROJECT_ID: projectId,
+    VITE_FIREBASE_AUTH_DOMAIN: authDomain,
+    VITE_FIREBASE_APP_ID: appId,
+  } = env;
+  // Sin authDomain la app carga, pero el login con Google falla siempre.
+  if (apiKey && projectId && authDomain && appId) {
+    return { opciones: { apiKey, projectId, authDomain, appId }, emulador: false };
   }
   // Sin configuración solo se permite el desarrollo local, nunca una versión publicada.
   if (!env.DEV) throw new Error('Falta la configuración de Firebase (variables VITE_FIREBASE_*)');

@@ -11,6 +11,7 @@
   },
   "scripts": {
     "dev": "npm run dev -w @irongrind/web",
+    "emuladores": "npx --yes firebase-tools@15.38.1 emulators:start --project demo-irongrind",
     "build": "npm run build -w @irongrind/web",
     "typecheck": "tsc -b",
     "lint": "eslint . --max-warnings 0",
