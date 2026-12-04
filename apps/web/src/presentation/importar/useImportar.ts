@@ -12,15 +12,13 @@ export function useImportar(repositorio: SesionRepository, alAbrir: (id: string)
   function guardar(nuevas: SesionNueva[]) {
     setImportando(false);
     setFallo(false);
-    Promise.all(nuevas.map((nueva) => repositorio.crear(nueva))).then(
-      (ids) => {
-        const ultima = ids.at(-1);
-        if (ultima) alAbrir(ultima);
-      },
-      () => {
-        setFallo(true);
-      },
-    );
+    const creadas = nuevas.map((nueva) => repositorio.crear(nueva));
+    const ultima = creadas.at(-1);
+    // Se abre ya: esperar la confirmación haría saltar de sesión al volver la señal.
+    if (ultima) alAbrir(ultima.id);
+    Promise.all(creadas.map((c) => c.confirmada)).catch(() => {
+      setFallo(true);
+    });
   }
 
   return {

@@ -6,13 +6,20 @@ export interface SesionesGuardadas {
   ilegibles: string[];
 }
 
+export interface SesionCreada {
+  /** Disponible de inmediato, también sin conexión. */
+  id: string;
+  /** Se resuelve cuando el servidor confirma. */
+  confirmada: Promise<void>;
+}
+
 /**
  * Sesiones de un usuario. Las escrituras se aplican de inmediato en el dispositivo; la promesa
  * se resuelve cuando el servidor las confirma, así que sin conexión queda pendiente.
  */
 export interface SesionRepository {
-  /** Guarda una sesión nueva y devuelve el id que se le asignó. */
-  crear(sesion: Omit<Sesion, 'id'>): Promise<string>;
+  /** Guarda una sesión nueva. */
+  crear(sesion: Omit<Sesion, 'id'>): SesionCreada;
   guardarRegistro(id: string, registro: RegistroSesion): Promise<void>;
   /** Entrega las sesiones ahora y en cada cambio. Devuelve la función para dejar de observar. */
   observar(

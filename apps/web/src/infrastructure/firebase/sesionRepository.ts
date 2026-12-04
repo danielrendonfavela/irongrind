@@ -6,10 +6,10 @@ import {
   type SesionRepository,
 } from '@irongrind/core';
 import {
-  addDoc,
   collection,
   doc,
   onSnapshot,
+  setDoc,
   updateDoc,
   type Firestore,
   type QueryDocumentSnapshot,
@@ -29,9 +29,9 @@ function leer(documentos: QueryDocumentSnapshot[]): SesionesGuardadas {
 export function crearSesionRepository(db: Firestore, usuarioId: string): SesionRepository {
   const sesiones = collection(db, 'users', usuarioId, 'sesiones');
   return {
-    async crear(sesion) {
-      const referencia = await addDoc(sesiones, documentoDeSesion(sesion));
-      return referencia.id;
+    crear(sesion) {
+      const referencia = doc(sesiones);
+      return { id: referencia.id, confirmada: setDoc(referencia, documentoDeSesion(sesion)) };
     },
     guardarRegistro: (id, registro) => updateDoc(doc(sesiones, id), { registro }),
     observar(alCambiar, alFallar) {

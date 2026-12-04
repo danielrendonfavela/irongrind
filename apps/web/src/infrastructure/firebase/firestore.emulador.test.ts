@@ -105,7 +105,8 @@ function primeraEntrega(repositorio: SesionRepository): Promise<SesionesGuardada
 describe('repositorio de sesiones', () => {
   it('crea, guarda el registro y entrega lo guardado', async () => {
     const repositorio = crearSesionRepository(como('ana'), 'ana');
-    const id = await repositorio.crear(nueva);
+    const { id, confirmada } = repositorio.crear(nueva);
+    await confirmada;
     const registro = alternarSerieHecha(nueva.registro, 'a', 0, new Date('2026-12-04T01:00:00Z'));
     await repositorio.guardarRegistro(id, registro);
 

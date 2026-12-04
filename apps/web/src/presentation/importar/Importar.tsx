@@ -84,8 +84,8 @@ function Errores({ errores }: { errores: string[] }) {
     <div role="alert" className={ui.aviso}>
       <b>No se importó nada. Pásale esto a tu IA para que lo corrija:</b>
       <ul className={styles.lista}>
-        {errores.slice(0, 8).map((error) => (
-          <li key={error}>{error}</li>
+        {errores.slice(0, 8).map((error, i) => (
+          <li key={i}>{error}</li>
         ))}
       </ul>
     </div>

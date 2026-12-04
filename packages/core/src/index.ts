@@ -3,6 +3,7 @@ export type {
   Alarma,
   Autenticacion,
   Pantalla,
+  SesionCreada,
   Portapapeles,
   Preferencias,
   SesionesGuardadas,
