@@ -31,7 +31,7 @@ export function registrarRutinas(servidor: McpServer, archivo: ArchivoSesiones):
   servidor.registerTool(
     'editar_rutina',
     {
-      description: 'Reemplaza el plan de una sesión que todavía no se ha empezado.',
+      description: 'Reemplaza el plan de una sesión en la que el usuario aún no ha anotado nada.',
       inputSchema: z.object({ id: z.string(), plan: planSesionSchema }),
       annotations: segura,
     },

@@ -1,5 +1,5 @@
-import { crearRegistro } from '../domain/registro';
-import { estadoDeSesion, type Sesion } from '../domain/sesion';
+import { crearRegistro, sinAnotaciones } from '../domain/registro';
+import type { Sesion } from '../domain/sesion';
 import {
   planSesionSchema,
   sesionSchema,
@@ -26,7 +26,7 @@ export async function crearRutina(archivo: ArchivoSesiones, datos: unknown): Pro
   return listo(await archivo.crear({ plan: plan.valor, registro }));
 }
 
-/** Reemplaza el plan de una sesión que todavía no se ha empezado. */
+/** Reemplaza el plan de una sesión en la que el usuario todavía no ha anotado nada. */
 export async function editarRutina(
   archivo: ArchivoSesiones,
   id: string,
@@ -34,8 +34,11 @@ export async function editarRutina(
 ): Promise<Resultado> {
   const actual = await archivo.obtener(id);
   if (!actual) return noExiste(id);
-  if (estadoDeSesion(actual.registro) !== 'planeada') {
-    return fallo('La sesión ya se empezó: su plan no se puede reemplazar.');
+  if (!sinAnotaciones(actual.plan, actual.registro)) {
+    return fallo(
+      'El usuario ya anotó algo en esta sesión, así que su plan no se puede reemplazar. ' +
+        'Crea una nueva o corrige su registro con permiso.',
+    );
   }
   const plan = validar(planSesionSchema, datos);
   if (!plan.ok) return plan;

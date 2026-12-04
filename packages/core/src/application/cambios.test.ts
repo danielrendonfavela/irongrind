@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { alternarSerieHecha } from '../domain/registro';
+import {
+  alternarOmitido,
+  alternarSerieHecha,
+  anotarEjercicio,
+  editarSerie,
+} from '../domain/registro';
+import type { RegistroSesion } from '../domain/sesion';
 import { archivoEnMemoria } from '../pruebas/archivoEnMemoria';
 import { plan, sesion } from '../pruebas/fabricas';
 import {
@@ -38,6 +44,24 @@ describe('editarRutina', () => {
     expect(r.ok).toBe(true);
     expect(sesiones.get('s1')?.plan.titulo).toBe('Otro día');
     expect(copias[0]?.sesion.plan.titulo).toBe('Bisagra, jalón vertical y prensa');
+  });
+
+  it.each([
+    ['una nota', (r: RegistroSesion) => anotarEjercicio(r, 'a', 'Hombro raro')],
+    ['un peso cambiado', (r: RegistroSesion) => editarSerie(r, 'a', 1, { peso: 55, unidad: 'lb' })],
+    ['un ejercicio omitido', (r: RegistroSesion) => alternarOmitido(r, 'b')],
+  ])('no pisa %s aunque la sesión siga sin empezar', async (_caso, anotar) => {
+    const s = sesion('s1');
+    const { archivo, copias } = archivoEnMemoria([{ ...s, registro: anotar(s.registro) }]);
+    expect((await editarRutina(archivo, 's1', plan({ titulo: 'Otro' }))).ok).toBe(false);
+    expect(copias).toHaveLength(0);
+  });
+
+  it('reconoce un registro en blanco aunque la base cambie el orden de sus claves', async () => {
+    const s = sesion('s1');
+    const revuelto = Object.fromEntries(Object.entries(s.registro).reverse()) as RegistroSesion;
+    const { archivo } = archivoEnMemoria([{ ...s, registro: revuelto }]);
+    expect((await editarRutina(archivo, 's1', plan())).ok).toBe(true);
   });
 
   it('no toca una sesión que ya se empezó', async () => {
