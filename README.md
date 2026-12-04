@@ -24,8 +24,9 @@ secreto `FIREBASE_SERVICE_ACCOUNT`. Para dar acceso a una cuenta: crear el docum
 
 ### Servidor MCP
 
-Se publica junto con la app cuando el ambiente de GitHub tiene la variable `AUTHKIT_DOMAIN`. Además
-requiere el plan Blaze y el secreto `WORKOS_API_KEY` en Firebase. La URL del conector es
+Se publica junto con la app cuando el ambiente de GitHub tiene la variable `AUTHKIT_DOMAIN`. Esa
+variable va **al final**: antes hacen falta Blaze, el secreto y los permisos, o el despliegue falla.
+Requiere el plan Blaze y el secreto `WORKOS_API_KEY` en Firebase. La URL del conector es
 `https://<proyecto>.firebaseapp.com/mcp`.
 
 ## Instalar en el iPhone
