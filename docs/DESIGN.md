@@ -55,8 +55,8 @@ Una sola familia, Archivo, en dos anchos:
 Se usa con una mano, sudado y entre series:
 
 - Todo lo tocable mide al menos `--toque-min` (44 px).
-- Las rutinas se eligen en una semana que se desliza; el mes y el año se abren en una hoja. Días
-  hechos en verde, pendientes marcados sin color y vacíos apagados.
+- Las rutinas se eligen en una semana que se desliza; el mes y el año se abren en una hoja. Hoy en
+  lima, días cumplidos en verde, la rutina que se está viendo con contorno y los vacíos apagados.
 - La sesión es una lista: cada renglón abre su pantalla, y abajo quedan fijas las acciones, al
   alcance del pulgar. Nada se busca haciendo scroll por los demás ejercicios.
 - La información de la serie actual (peso, reps, descanso) se lee sin hacer zoom.

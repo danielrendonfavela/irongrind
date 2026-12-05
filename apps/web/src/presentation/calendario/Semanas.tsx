@@ -1,5 +1,6 @@
 import type { Sesion } from '@irongrind/core';
 import { useLayoutEffect, useRef } from 'react';
+import { hoy } from '../formato';
 import { clases } from '../ui/clases';
 import { estadoDelDia, etiquetaDelDia } from './dias';
 import { diasDeSemana } from './fechas';
@@ -70,7 +71,8 @@ function Dia({ dia, porDia, elegido, alTocar }: { dia: string } & Omit<Props, Ti
     <button
       className={clases(styles.dia, styles[estado])}
       disabled={estado === 'libre'}
-      aria-current={dia === elegido ? 'date' : undefined}
+      aria-current={dia === hoy() ? 'date' : undefined}
+      data-elegido={dia === elegido || undefined}
       aria-label={etiquetaDelDia(dia, rutinas)}
       onClick={() => {
         alTocar(dia);

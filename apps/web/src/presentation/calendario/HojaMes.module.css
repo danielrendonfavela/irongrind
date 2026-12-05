@@ -107,10 +107,15 @@
   border: 2px dashed var(--muted);
 }
 
+.dia[data-elegido] {
+  border: 2px solid var(--fg);
+}
+
 .dia[aria-current='date'] {
   color: var(--accent-fg);
   background: var(--accent);
-  border-color: var(--accent);
+  border: 2px solid var(--accent);
+  opacity: 1;
 }
 
 .meses {

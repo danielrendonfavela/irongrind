@@ -37,7 +37,7 @@
   padding: var(--esp-1) 0;
   line-height: 1;
   background: none;
-  border: 0;
+  border: 2px solid transparent;
   border-radius: var(--radio-lg);
   cursor: pointer;
 }
@@ -70,9 +70,13 @@
   border-radius: 50%;
 }
 
-.hecho,
 .pendiente {
   color: var(--fg);
+}
+
+.hecho {
+  color: var(--done);
+  background: var(--done-soft);
 }
 
 .libre {
@@ -81,9 +85,17 @@
   cursor: default;
 }
 
+/* La rutina que se está viendo, cuando no es la de hoy. */
+.dia[data-elegido] {
+  border-color: var(--fg);
+}
+
+/* Hoy se ve aunque no toque entrenar. */
 .dia[aria-current='date'] {
   color: var(--accent-fg);
   background: var(--accent);
+  border-color: var(--accent);
+  opacity: 1;
 }
 
 .dia[aria-current='date'] .marca {
