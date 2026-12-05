@@ -6,8 +6,10 @@ import {
   type EjercicioPlan,
   type Sesion,
 } from '@irongrind/core';
+import type { ReactNode } from 'react';
 import { clases } from '../ui/clases';
 import ui from '../ui/controles.module.css';
+import { Anillo } from './Anillo';
 import styles from './PlanDelDia.module.css';
 import type { Vista } from './useVista';
 
@@ -28,7 +30,7 @@ export function PlanDelDia({ sesion, ultimoAbierto, alAbrir }: Props) {
       {pasos > 0 && (
         <Renglon
           nombre="Calentamiento"
-          cuenta={`${String(calentados)}/${String(pasos)}`}
+          cuenta={<Anillo hechas={calentados} totales={pasos} />}
           hecho={calentados === pasos}
           alTocar={() => {
             alAbrir({ en: 'calentamiento' });
@@ -68,7 +70,7 @@ function RenglonEjercicio(props: {
     <Renglon
       marca={ejercicio.bloque}
       nombre={nombreEnUso(ejercicio, registro)}
-      cuenta={registro.omitido ? 'omitido' : `${String(hechas)}/${String(totales)}`}
+      cuenta={registro.omitido ? 'omitido' : <Anillo hechas={hechas} totales={totales} />}
       hecho={completo && !registro.omitido}
       actual={props.actual}
       alTocar={() => {
@@ -81,7 +83,7 @@ function RenglonEjercicio(props: {
 function Renglon(props: {
   marca?: string;
   nombre: string;
-  cuenta?: string;
+  cuenta?: ReactNode;
   hecho: boolean;
   actual?: boolean;
   alTocar: () => void;
