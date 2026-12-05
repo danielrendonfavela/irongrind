@@ -123,12 +123,17 @@ export function agregarSerie(registro: RegistroSesion, ejercicioId: string): Reg
   });
 }
 
+/** La que se va al quitar una: la última pendiente, para no perder lo ya registrado. */
+export function indiceAQuitar(series: SerieRegistrada[]): number {
+  const pendiente = series.findLastIndex((s) => !s.hecha);
+  return pendiente >= 0 ? pendiente : series.length - 1;
+}
+
 /** Quita la última serie pendiente; si todas están hechas, la última. Siempre deja una. */
 export function quitarSerie(registro: RegistroSesion, ejercicioId: string): RegistroSesion {
   return conEjercicio(registro, ejercicioId, (e) => {
     if (e.series.length <= 1) return e;
-    const pendiente = e.series.findLastIndex((s) => !s.hecha);
-    const quitar = pendiente >= 0 ? pendiente : e.series.length - 1;
+    const quitar = indiceAQuitar(e.series);
     return { ...e, series: e.series.filter((_, i) => i !== quitar) };
   });
 }

@@ -55,7 +55,56 @@
   background: var(--done-soft);
 }
 
+.linea {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-2);
+}
+
+/* Un solo control partido: se queda arriba aunque las series crezcan. */
+.control {
+  display: flex;
+  flex: none;
+  margin-left: auto;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radio-lg);
+}
+
+.control button {
+  width: 56px;
+  height: var(--toque-min);
+  font-size: var(--texto-xl);
+  font-weight: 700;
+  background: var(--surface);
+  border: 0;
+  cursor: pointer;
+}
+
+.control button + button {
+  border-left: 1px solid var(--line);
+}
+
+.control button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.omitir {
+  align-self: center;
+  min-height: var(--toque-min);
+  padding: 0 var(--esp-3);
+  font-size: var(--texto-xs);
+  text-decoration: underline;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
 .etiquetas {
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   gap: var(--esp-2);
@@ -80,7 +129,8 @@
 
 .tabla {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0 var(--esp-1);
 }
 
 .tabla th {

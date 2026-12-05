@@ -73,7 +73,8 @@ Se usa con una mano, sudado y entre series:
 
 Solo para retroalimentación: la barra de progreso avanza, la serie se marca y la tarjeta de
 descanso
-las hojas suben, y cada pantalla de la sesión entra por el lado al que se va. Nada se anima para
+las hojas suben, cada pantalla de la sesión entra por el lado al que se va, y una serie entra o sale al agregarla o
+quitarla. Nada se anima para
 decorar, y todo se desactiva con `prefers-reduced-motion`.
 
 ## Íconos

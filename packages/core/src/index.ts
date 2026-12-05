@@ -46,6 +46,7 @@ export {
   crearRegistro,
   editarSerie,
   empezar,
+  indiceAQuitar,
   obtenerRegistroEjercicio,
   quitarSerie,
   reabrir,

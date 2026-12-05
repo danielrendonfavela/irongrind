@@ -9,7 +9,7 @@ import {
 } from '@irongrind/core';
 import { clases } from '../ui/clases';
 import ui from '../ui/controles.module.css';
-import { AccionesEjercicio } from './AccionesEjercicio';
+import { BotonAlternativa, ControlSeries, EnlaceOmitir } from './AccionesEjercicio';
 import styles from './Ejercicio.module.css';
 import { Prescripcion } from './Prescripcion';
 import { TablaSeries } from './TablaSeries';
@@ -38,14 +38,17 @@ export function TarjetaEjercicio(props: Props) {
       )}
     >
       <Titulo {...props} nombre={nombre} />
-      <Prescripcion ejercicio={ejercicio} unidad={unidad} />
+      <div className={styles.linea}>
+        <Prescripcion ejercicio={ejercicio} unidad={unidad} />
+        {!registro.omitido && <ControlSeries {...props} />}
+      </div>
       {nombre !== ejercicio.nombre && (
         <p className={ui.aviso}>Cambiado por la alternativa. Original: {ejercicio.nombre}.</p>
       )}
       {ejercicio.indicaciones && <p className={ui.tenue}>{ejercicio.indicaciones}</p>}
+      <BotonAlternativa {...props} />
       {ultima && <p className={styles.ultima}>{textoUltimaVez(ultima, unidad)}</p>}
       {!registro.omitido && <TablaSeries {...props} />}
-      <AccionesEjercicio ejercicio={ejercicio} registro={registro} cambiar={cambiar} />
       <textarea
         className={ui.area}
         aria-label={`Nota de ${nombre}`}
@@ -56,6 +59,7 @@ export function TarjetaEjercicio(props: Props) {
           cambiar((r) => anotarEjercicio(r, ejercicio.id, nota));
         }}
       />
+      <EnlaceOmitir {...props} />
     </section>
   );
 }
