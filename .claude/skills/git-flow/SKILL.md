@@ -7,11 +7,11 @@ description: Ramas, commits, PRs y promoción entre ambientes (develop, uat, pro
 
 ## Ramas
 
-| Rama      | Ambiente                                 | Se despliega a                    |
-| --------- | ---------------------------------------- | --------------------------------- |
-| `develop` | dev                                      | proyecto Firebase `irongrind-dev` |
-| `uat`     | pruebas en el iPhone antes de producción | `irongrind-uat`                   |
-| `prod`    | la app que se usa en el gym              | `irongrind-prod`                  |
+| Rama      | Ambiente                               | Se despliega a                    |
+| --------- | -------------------------------------- | --------------------------------- |
+| `develop` | dev                                    | proyecto Firebase `irongrind-dev` |
+| `uat`     | la app que se usa en el gym (ADR 0011) | `irongrind-uat`                   |
+| `prod`    | en pausa, no se promueve nada          | `irongrind-prod`                  |
 
 Las tres están protegidas: sin push directo, sin force push, sin borrarlas.
 
@@ -26,13 +26,14 @@ Conventional Commits en español: `feat(core): calcular volumen por sesión`,
 ## Promoción
 
 1. `feat/*` o `fix/*` → PR a `develop`. El CI tiene que pasar y el usuario hace el merge.
-2. `develop` → PR a `uat` cuando hay algo que probar en el iPhone.
-3. `uat` → PR a `prod` cuando se probó en uat.
+2. `develop` → PR a `uat` cuando está probado y listo para usarse en el gym.
+3. `uat` → PR a `prod` solo cuando el usuario decida reactivarlo.
 
-Se promueve con PRs de rama completa, no con cherry-pick: así las tres ramas nunca divergen.
+Se promueve con PRs de rama completa y merge commit, no con squash ni cherry-pick: así las ramas
+nunca divergen.
 
-Hotfix urgente: `fix/*` desde `prod` → PR a `prod`, y después PR de `prod` a `develop` para no
-perder el arreglo.
+Hotfix urgente: `fix/*` desde `uat` → PR a `uat`, y después PR de `uat` a `develop` para no perder
+el arreglo.
 
 ## Nunca
 

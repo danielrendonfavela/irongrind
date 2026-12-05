@@ -1,6 +1,6 @@
 # 0004. Tres ambientes y promoción por PR
 
-Fecha: 2026-12-04 · Estado: Aceptado
+Fecha: 2026-12-04 · Estado: Reemplazado por 0011
 
 ## Contexto
 

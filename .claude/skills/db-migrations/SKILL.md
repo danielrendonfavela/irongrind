@@ -24,11 +24,12 @@ Solo si la app necesita consultar por el campo nuevo (un `where` u `orderBy`) y 
 deben tenerlo ya. En ese caso, un script en `scripts/migraciones/` que:
 
 - Sea idempotente: correrlo dos veces no cambia nada la segunda vez.
-- Corra primero en `irongrind-dev`, luego en `irongrind-uat` y al final en `irongrind-prod`.
+- Corra primero en `irongrind-dev` y después en `irongrind-uat`, que tiene los datos reales.
 - Tenga modo de prueba (`--dry-run`) que solo reporte qué cambiaría.
 
 ## Nunca
 
 - Borrar o renombrar un campo en el mismo PR que deja de leerlo. Primero se deja de usar, y se
   borra en un PR posterior.
-- Correr un script contra `irongrind-prod` sin que el usuario lo apruebe en ese momento.
+- Correr un script contra `irongrind-uat` o `irongrind-prod` sin que el usuario lo apruebe en ese
+  momento.
