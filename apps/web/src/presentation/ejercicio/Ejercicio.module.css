@@ -40,30 +40,7 @@
   min-width: 0;
 }
 
-.unidades {
-  display: inline-flex;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radio-lg);
-}
-
-.unidades button {
-  min-width: var(--toque-min);
-  min-height: var(--toque-min);
-  font-size: var(--texto-xs);
-  font-weight: 600;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-}
-
-.unidades button[aria-pressed='true'] {
-  color: var(--accent-fg);
-  background: var(--accent);
-}
-
 .pildora {
-  margin-left: auto;
   padding: var(--esp-1) var(--esp-2);
   font-size: var(--texto-xs);
   font-weight: 600;

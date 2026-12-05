@@ -1,12 +1,19 @@
 import { useEffect, useState } from 'react';
 import { reloj } from '../formato';
+import { clases } from '../ui/clases';
 import styles from './Sesion.module.css';
 
 export function duracion(inicio: string, fin: string | undefined, ahora: number): number {
   return ((fin ? Date.parse(fin) : ahora) - Date.parse(inicio)) / 1000;
 }
 
-export function Reloj({ inicio, fin }: { inicio: string; fin?: string | undefined }) {
+interface Props {
+  inicio: string;
+  fin?: string | undefined;
+  className?: string | undefined;
+}
+
+export function Reloj({ inicio, fin, className }: Props) {
   const [ahora, setAhora] = useState(() => Date.now());
   useEffect(() => {
     if (fin) return;
@@ -17,5 +24,7 @@ export function Reloj({ inicio, fin }: { inicio: string; fin?: string | undefine
       clearInterval(tic);
     };
   }, [fin]);
-  return <span className={styles.reloj}>{reloj(duracion(inicio, fin, ahora))}</span>;
+  return (
+    <span className={clases(styles.reloj, className)}>{reloj(duracion(inicio, fin, ahora))}</span>
+  );
 }

@@ -1,0 +1,51 @@
+.barra {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  padding-top: var(--esp-2);
+  border-top: 1px solid var(--line);
+}
+
+.controles {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-2);
+}
+
+.principal {
+  flex: 1;
+  min-width: 0;
+}
+
+.conIcono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+}
+
+.recortado {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Con las dos clases gana al tamaño base del reloj. */
+.controles .reloj {
+  font-size: var(--texto-3xl);
+}
+
+.progreso {
+  height: 6px;
+  overflow: hidden;
+  background: var(--sunk);
+  border-radius: var(--radio-sm);
+}
+
+.progreso > i {
+  display: block;
+  height: 100%;
+  background: var(--done);
+  transition: width 0.3s;
+}

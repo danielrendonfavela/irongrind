@@ -55,6 +55,8 @@ Una sola familia, Archivo, en dos anchos:
 Se usa con una mano, sudado y entre series:
 
 - Todo lo tocable mide al menos `--toque-min` (44 px).
+- La sesión es una lista: cada renglón abre su pantalla, y abajo quedan fijas las acciones, al
+  alcance del pulgar. Nada se busca haciendo scroll por los demás ejercicios.
 - La información de la serie actual (peso, reps, descanso) se lee sin hacer zoom.
 - El descanso sale como tarjeta flotante abajo y su tiempo es lo más grande de la pantalla. Sin
   texto, salvo cuando toca cambiar de ejercicio.

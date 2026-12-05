@@ -1,0 +1,71 @@
+.lista {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radio-xl);
+}
+
+.lista > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.renglon {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  width: 100%;
+  min-height: var(--toque-min);
+  padding: var(--esp-2) var(--esp-3);
+  text-align: left;
+  background: none;
+  border: 0;
+  border-left: 4px solid transparent;
+  cursor: pointer;
+}
+
+.renglon[aria-current='step'] {
+  font-weight: 600;
+  border-left-color: var(--accent);
+}
+
+.marca {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  width: 20px;
+  font-family: var(--display);
+  font-stretch: var(--display-ancho);
+  font-size: var(--texto-lg);
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.nombre {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cuenta {
+  font-size: var(--texto-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.hecho .nombre {
+  color: var(--muted);
+}
+
+.hecho .marca,
+.hecho .cuenta {
+  color: var(--done);
+}
+
+/* El actual nunca está hecho: no compiten. */
+.renglon[aria-current='step'] .marca {
+  color: var(--accent);
+}
