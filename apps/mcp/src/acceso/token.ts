@@ -10,7 +10,7 @@ export interface ConfiguracionToken {
   alRechazar?: (motivo: Rechazo) => void;
 }
 
-export interface Rechazo {
+interface Rechazo {
   motivo: string;
   /** Lo que decía el token, sin verificar: sirve para ver qué no coincidió. */
   emisor?: string | undefined;
