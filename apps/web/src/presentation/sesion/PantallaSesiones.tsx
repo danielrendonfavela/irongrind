@@ -1,10 +1,10 @@
-import type { Portapapeles, Sesion, SesionesGuardadas, SesionRepository } from '@irongrind/core';
+import type { Portapapeles, SesionesGuardadas, SesionRepository } from '@irongrind/core';
 import { useEffect, useState } from 'react';
-import { fechaLarga } from '../formato';
 import { Importar } from '../importar/Importar';
 import { useImportar } from '../importar/useImportar';
 import { clases } from '../ui/clases';
 import ui from '../ui/controles.module.css';
+import { SelectorRutina } from './SelectorRutina';
 import { SesionActiva, type DispositivoServicios } from './SesionActiva';
 import styles from './Sesion.module.css';
 import { useSesionAbierta } from './useSesionAbierta';
@@ -13,6 +13,7 @@ interface Props {
   usuarioId: string;
   repositorio: SesionRepository;
   dispositivo: DispositivoServicios & { portapapeles: Portapapeles };
+  alSalir: () => void;
 }
 
 function useSesiones(repositorio: SesionRepository) {
@@ -28,14 +29,20 @@ function useSesiones(repositorio: SesionRepository) {
   return { guardadas, fallo };
 }
 
-export function PantallaSesiones({ usuarioId, repositorio, dispositivo }: Props) {
+export function PantallaSesiones({ usuarioId, repositorio, dispositivo, alSalir }: Props) {
   const { guardadas, fallo } = useSesiones(repositorio);
   const sesiones = guardadas?.sesiones ?? [];
   const { abierta, elegir } = useSesionAbierta(sesiones, dispositivo.preferencias);
   const importacion = useImportar(repositorio, elegir);
 
-  if (fallo) return <SinAcceso usuarioId={usuarioId} />;
-  if (!guardadas) return <p>Cargando sesiones…</p>;
+  if (fallo || !guardadas) {
+    return (
+      <>
+        {fallo ? <SinAcceso usuarioId={usuarioId} /> : <p>Cargando sesiones…</p>}
+        <BotonSalir alSalir={alSalir} />
+      </>
+    );
+  }
 
   if (importacion.importando) {
     return (
@@ -53,7 +60,13 @@ export function PantallaSesiones({ usuarioId, repositorio, dispositivo }: Props)
       <Avisos ilegibles={guardadas.ilegibles.length} noImportada={importacion.fallo} />
       {abierta ? (
         <div className={styles.sesion}>
-          <Selector sesiones={sesiones} actualId={abierta.id} alElegir={elegir} />
+          <SelectorRutina
+            sesiones={sesiones}
+            actualId={abierta.id}
+            alElegir={elegir}
+            alImportar={importacion.abrir}
+            alSalir={alSalir}
+          />
           <SesionActiva
             key={abierta.id}
             sesion={abierta}
@@ -63,11 +76,28 @@ export function PantallaSesiones({ usuarioId, repositorio, dispositivo }: Props)
           />
         </div>
       ) : (
-        <p className={ui.tenue}>Todavía no hay sesiones. Importa tu primera rutina.</p>
+        <SinSesiones alImportar={importacion.abrir} alSalir={alSalir} />
       )}
-      <button className={clases(ui.boton, !abierta && ui.primario)} onClick={importacion.abrir}>
+    </>
+  );
+}
+
+function BotonSalir({ alSalir }: { alSalir: () => void }) {
+  return (
+    <button className={clases(ui.boton, ui.chico)} onClick={alSalir}>
+      Salir de la cuenta
+    </button>
+  );
+}
+
+function SinSesiones(props: { alImportar: () => void; alSalir: () => void }) {
+  return (
+    <>
+      <p className={ui.tenue}>Todavía no hay sesiones. Importa tu primera rutina.</p>
+      <button className={clases(ui.boton, ui.primario)} onClick={props.alImportar}>
         Importar rutina
       </button>
+      <BotonSalir alSalir={props.alSalir} />
     </>
   );
 }
@@ -86,28 +116,6 @@ function Avisos({ ilegibles, noImportada }: { ilegibles: number; noImportada: bo
         </p>
       )}
     </>
-  );
-}
-
-function Selector(props: { sesiones: Sesion[]; actualId: string; alElegir: (id: string) => void }) {
-  const recientes = [...props.sesiones].sort((a, b) => b.plan.fecha.localeCompare(a.plan.fecha));
-  return (
-    <select
-      className={clases(ui.boton, styles.selector)}
-      aria-label="Elegir sesión"
-      value={props.actualId}
-      onChange={(e) => {
-        props.alElegir(e.target.value);
-        window.scrollTo(0, 0);
-      }}
-    >
-      {recientes.map((s) => (
-        <option key={s.id} value={s.id}>
-          {fechaLarga(s.plan.fecha)} · {s.plan.titulo}
-          {s.registro.fin ? ' (completada)' : ''}
-        </option>
-      ))}
-    </select>
   );
 }
 
