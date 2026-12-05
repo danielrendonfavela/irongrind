@@ -10,6 +10,7 @@ export interface Dependencias extends DependenciasAcceso {
   recurso: string;
   verificarToken: VerificarToken;
   archivoDe: (uid: string) => ArchivoSesiones;
+  avisar: (mensaje: string) => void;
 }
 
 const METADATOS = '/.well-known/oauth-protected-resource';
@@ -32,7 +33,10 @@ async function atenderMcp(peticion: Request, deps: Dependencias): Promise<Respon
   const uid = token ? await deps.verificarToken(token) : null;
   if (!uid) return sinAutorizacion(deps.recurso);
   // El token puede seguir vigente después de quitar a alguien de la lista.
-  if (!(await deps.permitido(uid))) return json(403, { error: 'Esta cuenta no tiene acceso.' });
+  if (!(await deps.permitido(uid))) {
+    deps.avisar(`Cuenta fuera de la lista de permitidos: ${uid}`);
+    return json(403, { error: 'Esta cuenta no tiene acceso.' });
+  }
   return createMcpHandler(() => crearServidor(deps.archivoDe(uid))).fetch(peticion);
 }
 

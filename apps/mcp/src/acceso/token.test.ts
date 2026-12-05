@@ -49,6 +49,23 @@ describe('verificación del token', () => {
     expect(await verificar(await firmar(cambios))).toBeNull();
   });
 
+  it('al rechazar dice por qué, sin entregar el token', async () => {
+    const motivos: unknown[] = [];
+    const claves = createLocalJWKSet({ keys: [] });
+    const conRegistro = crearVerificador({
+      emisor,
+      recurso,
+      claves,
+      alRechazar: (r) => {
+        motivos.push(r);
+      },
+    });
+    const token = await firmar({ aud: 'https://otro.example/mcp' });
+    await conRegistro(token);
+    expect(motivos).toMatchObject([{ emisor, destinatario: 'https://otro.example/mcp' }]);
+    expect(JSON.stringify(motivos)).not.toContain(token);
+  });
+
   it('rechaza una firma ajena y texto que no es un token', async () => {
     expect(await verificar(await firmar({ clave: ajena }))).toBeNull();
     expect(await verificar('no-es-un-token')).toBeNull();
