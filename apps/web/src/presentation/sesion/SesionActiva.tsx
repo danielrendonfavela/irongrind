@@ -9,6 +9,7 @@ import {
 } from '@irongrind/core';
 import { TarjetaDescanso } from '../descanso/TarjetaDescanso';
 import type { ReactNode } from 'react';
+import { clases } from '../ui/clases';
 import ui from '../ui/controles.module.css';
 import { BarraLista, BarraPasos } from './Barras';
 import { Cierre } from './Cierre';
@@ -36,10 +37,15 @@ type Navegacion = ReturnType<typeof useVista>;
 
 export function SesionActiva(props: Props) {
   const s = useSesionActiva(props);
-  const nav = useVista();
+  const nav = useVista(props.sesion.plan.ejercicios.map((e) => e.id));
   return (
     <div className={styles.pantallaSesion}>
-      <Contenido {...props} activa={s} nav={nav} />
+      <div
+        key={nav.clave}
+        className={clases(styles.vista, nav.sentido ? styles[nav.sentido] : false)}
+      >
+        <Contenido {...props} activa={s} nav={nav} />
+      </div>
       <p className={ui.tenue} role="status">
         {textoGuardado(s.guardado)}
       </p>
