@@ -19,8 +19,9 @@
 .titulo {
   margin: 0;
   font-family: var(--display);
+  font-stretch: var(--display-ancho);
   font-size: var(--texto-xl);
-  font-weight: 600;
+  font-weight: 800;
   line-height: 1.1;
   color: var(--fg);
 }

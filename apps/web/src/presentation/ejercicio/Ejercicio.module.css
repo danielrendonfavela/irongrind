@@ -19,8 +19,9 @@
   width: 30px;
   height: 30px;
   font-family: var(--display);
+  font-stretch: var(--display-ancho);
   font-size: var(--texto-lg);
-  font-weight: 700;
+  font-weight: 800;
   color: var(--bg);
   background: var(--fg);
   border-radius: var(--radio-md);
@@ -151,6 +152,7 @@
 .numero {
   width: 28px;
   font-family: var(--display);
+  font-stretch: var(--display-ancho);
   font-size: var(--texto-lg);
   font-weight: 600;
   text-align: center;
