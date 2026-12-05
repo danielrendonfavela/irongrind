@@ -1,6 +1,6 @@
 # 0005. Servidor MCP remoto en Cloud Functions
 
-Fecha: 2026-12-04 · Estado: Aceptado (se implementa en el paso 7)
+Fecha: 2026-12-04 · Estado: Reemplazado por 0010
 
 ## Contexto
 

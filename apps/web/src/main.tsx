@@ -1,14 +1,67 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from './presentation/App';
+import { mantenerAlDia } from './infrastructure/dispositivo/actualizacion';
+import { crearAlarma } from './infrastructure/dispositivo/alarma';
+import { pantalla } from './infrastructure/dispositivo/pantalla';
+import { portapapeles } from './infrastructure/dispositivo/portapapeles';
+import { preferencias } from './infrastructure/dispositivo/preferencias';
+import { App, type Servicios } from './presentation/App';
 import './presentation/styles/tokens.css';
 import './presentation/styles/base.css';
 
-const root = document.getElementById('root');
-if (!root) throw new Error('Falta el elemento #root en index.html');
+type Datos = Pick<Servicios, 'autenticacion' | 'repositorioDe' | 'conexionAsistente'>;
 
-createRoot(root).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+async function datos(): Promise<Datos> {
+  if (import.meta.env.DEV && import.meta.env.MODE === 'demo') {
+    const demo = await import('./infrastructure/demo/adaptadores');
+    const repositorio = demo.crearRepositorioDemo();
+    return {
+      autenticacion: demo.autenticacionDemo,
+      repositorioDe: () => repositorio,
+      conexionAsistente: demo.conexionDemo,
+    };
+  }
+  const [
+    { iniciarFirebase },
+    { crearAutenticacion },
+    { crearSesionRepository },
+    { crearConexionAsistente },
+  ] = await Promise.all([
+    import('./infrastructure/firebase/app'),
+    import('./infrastructure/firebase/autenticacion'),
+    import('./infrastructure/firebase/sesionRepository'),
+    import('./infrastructure/firebase/conexionAsistente'),
+  ]);
+  const { auth, db } = iniciarFirebase(import.meta.env);
+  return {
+    autenticacion: crearAutenticacion(auth),
+    repositorioDe: (usuarioId) => crearSesionRepository(db, usuarioId),
+    conexionAsistente: crearConexionAsistente(auth),
+  };
+}
+
+/** WorkOS envía a /conectar?external_auth_id=… para que el usuario autorice. */
+function solicitudDeAcceso({ pathname, search }: Location): string | null {
+  return pathname === '/conectar' ? new URLSearchParams(search).get('external_auth_id') : null;
+}
+
+async function arrancar() {
+  const root = document.getElementById('root');
+  if (!root) throw new Error('Falta el elemento #root en index.html');
+  const servicios = {
+    ...(await datos()),
+    alarma: crearAlarma(),
+    pantalla,
+    portapapeles,
+    preferencias,
+    solicitudDeAcceso: solicitudDeAcceso(window.location),
+  };
+  createRoot(root).render(
+    <StrictMode>
+      <App servicios={servicios} />
+    </StrictMode>,
+  );
+}
+
+mantenerAlDia();
+void arrancar();

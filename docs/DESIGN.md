@@ -6,21 +6,26 @@ documento explica para qué sirve cada uno. Origen: `legacy/Rack.html`.
 
 ## Color: cada uno tiene un significado
 
-| Token                    | Significa                             | Se usa en                                                        |
-| ------------------------ | ------------------------------------- | ---------------------------------------------------------------- |
-| `--bg`                   | fondo de la página                    | detrás de todo                                                   |
-| `--surface`              | una tarjeta o control                 | tarjetas de ejercicio, botones secundarios                       |
-| `--sunk`                 | algo hundido o de solo lectura        | etiquetas de prescripción, "última vez", barra de progreso vacía |
-| `--fg`                   | texto principal                       | títulos, números                                                 |
-| `--muted`                | texto secundario                      | indicaciones, encabezados de tabla                               |
-| `--line`                 | bordes                                | tarjetas, inputs                                                 |
-| `--accent`               | la acción principal o lo seleccionado | "Empezar sesión", opción elegida                                 |
-| `--done` / `--done-soft` | hecho                                 | series marcadas, ejercicio completo, descanso cumplido           |
-| `--warn` / `--warn-soft` | aviso, algo distinto a lo planeado    | ejercicio cambiado por la alternativa                            |
+| Token                    | Significa                             | Se usa en                                                                           |
+| ------------------------ | ------------------------------------- | ----------------------------------------------------------------------------------- |
+| `--bg`                   | fondo de la página                    | detrás de todo                                                                      |
+| `--surface`              | una tarjeta o control                 | tarjetas de ejercicio, botones secundarios                                          |
+| `--sunk`                 | algo hundido o de solo lectura        | etiquetas de prescripción, "última vez", barra de progreso vacía                    |
+| `--fg`                   | texto principal                       | títulos, números                                                                    |
+| `--muted`                | texto secundario                      | indicaciones, encabezados de tabla                                                  |
+| `--line`                 | bordes                                | tarjetas, inputs                                                                    |
+| `--accent`               | la acción principal o lo seleccionado | "Empezar sesión", opción elegida                                                    |
+| `--done` / `--done-soft` | hecho                                 | series marcadas, ejercicio completo, descanso cumplido                              |
+| `--warn` / `--warn-soft` | aviso, algo distinto a lo planeado    | ejercicio cambiado por la alternativa                                               |
+| `--danger`               | cancelar o cerrar                     | la ✕ que salta el descanso, y nada más                                              |
+| `--timer-*`              | la tarjeta de descanso                | oscura en los dos modos: avance lima; naranja y contando el tiempo extra al pasarse |
+
+El acento es oliva en claro y lima en oscuro (el lima no se lee sobre fondo claro). Lima es para lo
+que se toca o se elige; verde, para lo que ya se hizo.
 
 Reglas:
 
-- El acento aparece una o dos veces por pantalla. Si todo es azul, nada destaca.
+- El acento aparece una o dos veces por pantalla. Si todo es lima, nada destaca.
 - El verde nunca decora: solo dice "hecho".
 - No se agregan colores. Si hace falta uno nuevo, primero se define aquí qué significa.
 - El modo oscuro redefine los mismos tokens; los componentes no saben en qué modo están.
@@ -47,12 +52,15 @@ Se usa con una mano, sudado y entre series:
 
 - Todo lo tocable mide al menos `--toque-min` (44 px).
 - La información de la serie actual (peso, reps, descanso) se lee sin hacer zoom.
-- El temporizador de descanso está siempre visible abajo y es lo más grande de la pantalla.
+- El descanso sale como tarjeta flotante abajo y su tiempo es lo más grande de la pantalla. Sin
+  texto, salvo cuando toca cambiar de ejercicio.
+- Una serie hecha pierde los cuadros de sus campos; siguen siendo editables.
 - Respetar las zonas seguras del iPhone (`env(safe-area-inset-*)`).
 
 ## Movimiento
 
-Solo para retroalimentación: la barra de progreso avanza y la serie se marca. Nada se anima para
+Solo para retroalimentación: la barra de progreso avanza, la serie se marca y la tarjeta de
+descanso sube. Nada se anima para
 decorar, y todo se desactiva con `prefers-reduced-motion`.
 
 ## Íconos

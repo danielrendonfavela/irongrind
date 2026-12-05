@@ -17,7 +17,15 @@ module.exports = {
       comment: 'Los casos de uso dependen de contratos propios, nunca de librerías externas.',
       severity: 'error',
       from: { path: '^packages/core/src/application/', pathNot: '\\.test\\.ts$' },
-      to: { pathNot: '^packages/core/src/(application|domain)/' },
+      to: { pathNot: '^packages/core/src/(application|domain|esquemas)/' },
+    },
+    {
+      name: 'esquemas-solo-usan-domain',
+      comment:
+        'Los esquemas validan datos de afuera contra el dominio, con zod como única librería.',
+      severity: 'error',
+      from: { path: '^packages/core/src/esquemas/', pathNot: '\\.test\\.ts$' },
+      to: { pathNot: '^(packages/core/src/(esquemas|domain)/|node_modules/zod/)' },
     },
     {
       name: 'core-no-conoce-apps',
@@ -33,6 +41,13 @@ module.exports = {
       to: { path: '^apps/[^/]+/src/infrastructure/' },
     },
     {
+      name: 'mcp-no-usa-web',
+      comment: 'El servidor comparte reglas con la app solo a través de core.',
+      severity: 'error',
+      from: { path: '^apps/mcp/' },
+      to: { path: '^apps/web/' },
+    },
+    {
       name: 'sin-ciclos',
       severity: 'error',
       from: {},
@@ -42,7 +57,8 @@ module.exports = {
       name: 'sin-imports-rotos',
       severity: 'error',
       from: {},
-      to: { couldNotResolve: true },
+      // `virtual:` son módulos que genera Vite al compilar.
+      to: { couldNotResolve: true, pathNot: '^virtual:' },
     },
   ],
   options: {

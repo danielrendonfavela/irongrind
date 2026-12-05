@@ -1,1 +1,87 @@
-export { convertirPeso, type Unidad } from './domain/unidades';
+export {
+  ajustarSesion,
+  borrarSesion,
+  corregirRegistro,
+  crearRutina,
+  editarRutina,
+  restaurarRespaldo,
+} from './application/cambios';
+export {
+  historialEjercicio,
+  resumirSesiones,
+  type ResumenSesion,
+  type VezAnterior,
+} from './application/consultas';
+export type {
+  Alarma,
+  ArchivoSesiones,
+  Respaldo,
+  Autenticacion,
+  ConexionAsistente,
+  Pantalla,
+  SesionCreada,
+  Portapapeles,
+  Preferencias,
+  SesionesGuardadas,
+  SesionRepository,
+  Usuario,
+} from './application/puertos';
+export { calcularEstadisticas, type Estadisticas } from './domain/estadisticas';
+export {
+  claveEjercicio,
+  sesionPorDefecto,
+  ultimaVez,
+  type SerieAnterior,
+  type UltimaVez,
+} from './domain/historial';
+export {
+  agregarSerie,
+  alternarAlternativa,
+  alternarOmitido,
+  alternarPaso,
+  alternarSerieHecha,
+  anotarCierre,
+  anotarEjercicio,
+  crearRegistro,
+  editarSerie,
+  empezar,
+  obtenerRegistroEjercicio,
+  quitarSerie,
+  reabrir,
+  terminar,
+  type CambioSerie,
+  type CierreSesion,
+  type Lista,
+} from './domain/registro';
+export {
+  estadoDeSesion,
+  nombreEnUso,
+  type EjercicioPlan,
+  type Energia,
+  type EstadoSesion,
+  type Medida,
+  type PlanSesion,
+  type RegistroEjercicio,
+  type RegistroSesion,
+  type Rir,
+  type SeriePlan,
+  type SerieRegistrada,
+  type Sesion,
+} from './domain/sesion';
+export { descansoTras, etiquetasSeries, type Descanso } from './domain/siguientePaso';
+export { convertirPeso, convertirTexto, pesoParaMostrar, type Unidad } from './domain/unidades';
+export {
+  documentoDeSesion,
+  sesionDesdeDocumento,
+  type DocumentoSesion,
+} from './esquemas/documento';
+export { sesionDesdeRack } from './esquemas/rack';
+export {
+  VERSION_ESQUEMA_SESION,
+  planSesionSchema,
+  sesionSchema,
+  validar,
+  type ResultadoValidacion,
+} from './esquemas/sesion';
+export { leerImportacion, type SesionNueva } from './application/leerImportacion';
+export { instruccionesParaIA } from './esquemas/formatoParaIA';

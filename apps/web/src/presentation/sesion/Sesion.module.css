@@ -1,0 +1,110 @@
+.sesion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+
+  /* Hueco para la barra de descanso fija. */
+  padding-bottom: calc(var(--esp-10) * 3);
+}
+
+.encabezado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+
+.titulo {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--texto-3xl);
+  font-weight: 700;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-1) var(--esp-3);
+  font-size: var(--texto-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.progreso {
+  height: 6px;
+  overflow: hidden;
+  background: var(--sunk);
+  border-radius: var(--radio-sm);
+}
+
+.progreso > i {
+  display: block;
+  height: 100%;
+  background: var(--done);
+  transition: width 0.3s;
+}
+
+.reloj {
+  min-width: 80px;
+  font-family: var(--display);
+  font-size: var(--texto-2xl);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pasos {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pasos label {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  min-height: var(--toque-min);
+}
+
+.pasos input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--done);
+}
+
+.resumen {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--esp-2);
+  margin: 0;
+}
+
+.resumen > div {
+  display: flex;
+  flex-direction: column-reverse;
+  padding: var(--esp-3);
+  background: var(--sunk);
+  border-radius: var(--radio-lg);
+}
+
+.resumen dt {
+  font-size: var(--texto-xs);
+  color: var(--muted);
+}
+
+.resumen dd {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--texto-2xl);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Con menos de 16px, Safari hace zoom al tocarlo. */
+.selector {
+  font-size: var(--texto-lg);
+}

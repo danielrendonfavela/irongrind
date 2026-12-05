@@ -8,12 +8,15 @@ reemplace y se marca el viejo como "Reemplazado por NNNN".
 
 Plantilla: copiar el más reciente y numerar con el siguiente.
 
-| #                                           | Decisión                                           | Estado    |
-| ------------------------------------------- | -------------------------------------------------- | --------- |
-| [0001](0001-firebase.md)                    | Firebase como plataforma de datos, login y hosting | Aceptado  |
-| [0002](0002-react-typescript-vite.md)       | React + TypeScript + Vite                          | Aceptado  |
-| [0003](0003-clean-architecture-monorepo.md) | Clean architecture en un monorepo                  | Aceptado  |
-| [0004](0004-ambientes-y-ramas.md)           | Tres ambientes y promoción por PR                  | Aceptado  |
-| [0005](0005-servidor-mcp.md)                | Servidor MCP remoto en Cloud Functions             | Aceptado  |
-| [0006](0006-css-propio-con-tokens.md)       | CSS Modules con tokens, sin Tailwind               | Aceptado  |
-| [0007](0007-sin-pruebas-visuales.md)        | Sin pruebas de regresión visual por ahora          | Pospuesto |
+| #                                           | Decisión                                           | Estado               |
+| ------------------------------------------- | -------------------------------------------------- | -------------------- |
+| [0001](0001-firebase.md)                    | Firebase como plataforma de datos, login y hosting | Aceptado             |
+| [0002](0002-react-typescript-vite.md)       | React + TypeScript + Vite                          | Aceptado             |
+| [0003](0003-clean-architecture-monorepo.md) | Clean architecture en un monorepo                  | Aceptado             |
+| [0004](0004-ambientes-y-ramas.md)           | Tres ambientes y promoción por PR                  | Aceptado             |
+| [0005](0005-servidor-mcp.md)                | Servidor MCP remoto en Cloud Functions             | Reemplazado por 0010 |
+| [0006](0006-css-propio-con-tokens.md)       | CSS Modules con tokens, sin Tailwind               | Aceptado             |
+| [0007](0007-sin-pruebas-visuales.md)        | Sin pruebas de regresión visual por ahora          | Pospuesto            |
+| [0008](0008-modelo-de-datos.md)             | Un documento por sesión, sin catálogo por ahora    | Aceptado             |
+| [0009](0009-lista-de-permitidos.md)         | Solo cuentas de una lista pueden usar la base      | Aceptado             |
+| [0010](0010-mcp-control-completo-oauth.md)  | Servidor MCP con control completo y OAuth          | Aceptado             |
