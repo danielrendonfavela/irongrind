@@ -19,6 +19,9 @@
   --danger: #d33f36;
   --danger-fg: #fff;
 
+  /* Oscurece la página detrás de una hoja abierta. */
+  --velo: #0009;
+
   /* La tarjeta de descanso: borde grueso en claro para separarla sin sombras. */
   --timer-bg: var(--surface);
   --timer-border: var(--fg);

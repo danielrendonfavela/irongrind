@@ -1,0 +1,113 @@
+.tira {
+  display: flex;
+  gap: var(--esp-2);
+}
+
+.dia {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 64px;
+  padding: var(--esp-1);
+  line-height: 1.1;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radio-lg);
+  cursor: pointer;
+}
+
+.dia[aria-current='true'] {
+  color: var(--accent-fg);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.mes {
+  font-size: var(--texto-2xs);
+  color: var(--muted);
+}
+
+.numero {
+  font-family: var(--display);
+  font-stretch: var(--display-ancho);
+  font-size: var(--texto-xl);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* El hueco se conserva sin palomita para que los números queden alineados. */
+.marca {
+  display: flex;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  color: var(--done);
+}
+
+.dia[aria-current='true'] .mes,
+.dia[aria-current='true'] .marca {
+  color: inherit;
+}
+
+.hoja {
+  inset: auto 0 0;
+  width: 100%;
+  max-width: var(--ancho-max);
+  max-height: 80dvh;
+  margin: 0 auto;
+  padding: 0;
+  color: var(--fg);
+  background: var(--surface);
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: var(--radio-xl) var(--radio-xl) 0 0;
+}
+
+.hoja::backdrop {
+  background: var(--velo);
+}
+
+.contenido {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  padding: var(--esp-4) var(--esp-4) calc(var(--esp-4) + env(safe-area-inset-bottom));
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.opcion {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  width: 100%;
+  min-height: var(--toque-min);
+  padding: var(--esp-3) 0;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.opcion[aria-current='true'] {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.fecha {
+  flex: none;
+  width: 80px;
+  font-variant-numeric: tabular-nums;
+}
+
+.nombre {
+  flex: 1;
+}

@@ -19,6 +19,7 @@ documento explica para qué sirve cada uno. Origen: `legacy/Rack.html`.
 | `--warn` / `--warn-soft` | aviso, algo distinto a lo planeado    | ejercicio cambiado por la alternativa                                  |
 | `--danger`               | cancelar o cerrar                     | la ✕ que salta el descanso, y nada más                                 |
 | `--timer-*`              | la tarjeta de descanso                | blanca con borde grueso en claro, oscura en oscuro; naranja al pasarse |
+| `--velo`                 | lo que queda detrás                   | el fondo oscurecido de la hoja de rutinas                              |
 
 El acento es oliva en claro y lima en oscuro (el lima no se lee sobre fondo claro). Lima es para lo
 que se toca o se elige; verde, para lo que ya se hizo.

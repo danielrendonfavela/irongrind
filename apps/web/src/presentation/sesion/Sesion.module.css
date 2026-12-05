@@ -23,13 +23,36 @@
   text-wrap: balance;
 }
 
-.meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--esp-1) var(--esp-3);
+.resumenPlan {
+  margin: 0;
   font-size: var(--texto-sm);
   font-variant-numeric: tabular-nums;
   color: var(--muted);
+}
+
+/* El relleno da al toque el alto mínimo sin ocupar más cuando está cerrado. */
+.objetivo summary {
+  padding: var(--esp-3) 0;
+  font-size: var(--texto-sm);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.controles {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-2);
+}
+
+.empezar {
+  flex: 1;
+}
+
+.pantalla {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
 }
 
 .progreso {
@@ -105,9 +128,4 @@
   font-size: var(--texto-2xl);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-}
-
-/* Con menos de 16px, Safari hace zoom al tocarlo. */
-.selector {
-  font-size: var(--texto-lg);
 }
