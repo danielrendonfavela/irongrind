@@ -19,13 +19,15 @@
   --danger: #d33f36;
   --danger-fg: #fff;
 
-  /* La tarjeta de descanso es oscura en los dos modos, para resaltar sobre la app. */
-  --timer-bg: #23282d;
-  --timer-line: #3a4148;
-  --timer-fg: #ecefea;
-  --timer-accent: #c8e64a;
-  --timer-over: #f09a61;
-  --timer-over-bg: #3a271b;
+  /* La tarjeta de descanso: borde grueso en claro para separarla sin sombras. */
+  --timer-bg: var(--surface);
+  --timer-border: var(--fg);
+  --timer-border-width: 2px;
+  --timer-line: var(--sunk);
+  --timer-fg: var(--fg);
+  --timer-accent: var(--accent);
+  --timer-over: var(--warn);
+  --timer-over-bg: var(--warn-soft);
 
   --display: 'Archivo', 'Arial Narrow', arial, sans-serif;
   --display-ancho: 80%;
@@ -74,6 +76,10 @@
     --done-soft: #1b3328;
     --warn: #f09a61;
     --warn-soft: #3a271b;
+    --timer-bg: var(--sunk);
+    --timer-border: #3a4148;
+    --timer-border-width: 1px;
+    --timer-line: #3a4148;
 
     color-scheme: dark;
   }
@@ -92,6 +98,10 @@
   --done-soft: #1b3328;
   --warn: #f09a61;
   --warn-soft: #3a271b;
+  --timer-bg: var(--sunk);
+  --timer-border: #3a4148;
+  --timer-border-width: 1px;
+  --timer-line: #3a4148;
 
   color-scheme: dark;
 }

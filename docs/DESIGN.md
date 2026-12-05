@@ -6,19 +6,19 @@ documento explica para qué sirve cada uno. Origen: `legacy/Rack.html`.
 
 ## Color: cada uno tiene un significado
 
-| Token                    | Significa                             | Se usa en                                                                           |
-| ------------------------ | ------------------------------------- | ----------------------------------------------------------------------------------- |
-| `--bg`                   | fondo de la página                    | detrás de todo                                                                      |
-| `--surface`              | una tarjeta o control                 | tarjetas de ejercicio, botones secundarios                                          |
-| `--sunk`                 | algo hundido o de solo lectura        | etiquetas de prescripción, "última vez", barra de progreso vacía                    |
-| `--fg`                   | texto principal                       | títulos, números                                                                    |
-| `--muted`                | texto secundario                      | indicaciones, encabezados de tabla                                                  |
-| `--line`                 | bordes                                | tarjetas, inputs                                                                    |
-| `--accent`               | la acción principal o lo seleccionado | "Empezar sesión", opción elegida                                                    |
-| `--done` / `--done-soft` | hecho                                 | series marcadas, ejercicio completo, descanso cumplido                              |
-| `--warn` / `--warn-soft` | aviso, algo distinto a lo planeado    | ejercicio cambiado por la alternativa                                               |
-| `--danger`               | cancelar o cerrar                     | la ✕ que salta el descanso, y nada más                                              |
-| `--timer-*`              | la tarjeta de descanso                | oscura en los dos modos: avance lima; naranja y contando el tiempo extra al pasarse |
+| Token                    | Significa                             | Se usa en                                                              |
+| ------------------------ | ------------------------------------- | ---------------------------------------------------------------------- |
+| `--bg`                   | fondo de la página                    | detrás de todo                                                         |
+| `--surface`              | una tarjeta o control                 | tarjetas de ejercicio, botones secundarios                             |
+| `--sunk`                 | algo hundido o de solo lectura        | etiquetas de prescripción, "última vez", barra de progreso vacía       |
+| `--fg`                   | texto principal                       | títulos, números                                                       |
+| `--muted`                | texto secundario                      | indicaciones, encabezados de tabla                                     |
+| `--line`                 | bordes                                | tarjetas, inputs                                                       |
+| `--accent`               | la acción principal o lo seleccionado | "Empezar sesión", opción elegida                                       |
+| `--done` / `--done-soft` | hecho                                 | series marcadas, ejercicio completo, descanso cumplido                 |
+| `--warn` / `--warn-soft` | aviso, algo distinto a lo planeado    | ejercicio cambiado por la alternativa                                  |
+| `--danger`               | cancelar o cerrar                     | la ✕ que salta el descanso, y nada más                                 |
+| `--timer-*`              | la tarjeta de descanso                | blanca con borde grueso en claro, oscura en oscuro; naranja al pasarse |
 
 El acento es oliva en claro y lima en oscuro (el lima no se lee sobre fondo claro). Lima es para lo
 que se toca o se elige; verde, para lo que ya se hizo.
