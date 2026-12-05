@@ -1,145 +1,187 @@
 import {
-  alternarPaso,
-  alternarSerieHecha,
   calcularEstadisticas,
-  descansoTras,
-  empezar,
   nombreEnUso,
   obtenerRegistroEjercicio,
-  ultimaVez,
-  type Alarma,
   type EjercicioPlan,
-  type Lista,
-  type Pantalla,
-  type Preferencias,
+  type Estadisticas,
   type Sesion,
   type SesionRepository,
 } from '@irongrind/core';
 import { TarjetaDescanso } from '../descanso/TarjetaDescanso';
-import { useDescanso } from '../descanso/useDescanso';
-import { TarjetaEjercicio } from '../ejercicio/TarjetaEjercicio';
+import type { ReactNode } from 'react';
+import { clases } from '../ui/clases';
 import ui from '../ui/controles.module.css';
+import { BarraLista, BarraPasos } from './Barras';
 import { Cierre } from './Cierre';
 import { Encabezado } from './Encabezado';
 import { ListaPasos } from './ListaPasos';
+import { PlanDelDia } from './PlanDelDia';
+import { Regreso } from './Regreso';
 import styles from './Sesion.module.css';
 import { textoGuardado } from './textoGuardado';
-import { usePantalla } from './usePantalla';
-import { useRegistro } from './useRegistro';
-import { useUnidades } from './useUnidades';
-
-export interface DispositivoServicios {
-  alarma: Alarma;
-  pantalla: Pantalla;
-  preferencias: Preferencias;
-}
+import { useSesionActiva, type DispositivoServicios } from './useSesionActiva';
+import { useVista } from './useVista';
+import { VistaEjercicio } from './VistaEjercicio';
 
 interface Props {
   sesion: Sesion;
   sesiones: Sesion[];
   repositorio: SesionRepository;
   dispositivo: DispositivoServicios;
+  /** La tira de rutinas: solo se ve en la lista. */
+  selector: ReactNode;
 }
 
-/** Estado y acciones de la sesión abierta. */
-function useSesionActiva({ sesion, repositorio, dispositivo }: Omit<Props, 'sesiones'>) {
-  const { registro, cambiar, guardado } = useRegistro(sesion, repositorio);
-  const descanso = useDescanso(dispositivo.alarma);
-  const pantalla = usePantalla(dispositivo.pantalla);
-
-  function comenzar() {
-    cambiar((r) => empezar(r, new Date()));
-    void pantalla.encender();
-  }
-
-  function marcar(ejercicio: EjercicioPlan, indice: number) {
-    dispositivo.alarma.preparar();
-    const siguiente = alternarSerieHecha(registro, ejercicio.id, indice, new Date());
-    cambiar(() => siguiente);
-    if (!obtenerRegistroEjercicio(siguiente, ejercicio.id).series[indice]?.hecha) return;
-    if (!registro.inicio) void pantalla.encender();
-    const toca = descansoTras({ ...sesion, registro: siguiente }, ejercicio.id);
-    if (toca) descanso.empezar(toca);
-    else descanso.parar();
-  }
-
-  const alternar = (lista: Lista) => (indice: number) => {
-    cambiar((r) => alternarPaso(r, lista, indice));
-  };
-
-  return { registro, cambiar, guardado, descanso, pantalla, comenzar, marcar, alternar };
-}
+type Activa = ReturnType<typeof useSesionActiva>;
+type Navegacion = ReturnType<typeof useVista>;
 
 export function SesionActiva(props: Props) {
-  const { sesion } = props;
   const s = useSesionActiva(props);
-  const estadisticas = calcularEstadisticas({ ...sesion, registro: s.registro }, 'lb');
-  const { plan } = sesion;
-
+  const nav = useVista(props.sesion.plan.ejercicios.map((e) => e.id));
   return (
-    <div className={styles.sesion}>
-      <Encabezado
-        sesion={sesion}
-        registro={s.registro}
-        estadisticas={estadisticas}
-        pantallaEncendida={s.pantalla.encendida}
-        alEmpezar={s.comenzar}
-        alAlternarPantalla={() => {
-          if (s.pantalla.encendida) s.pantalla.apagar();
-          else void s.pantalla.encender();
-        }}
-      />
-      <ListaPasos
-        titulo="Calentamiento"
-        pasos={plan.calentamiento}
-        hechos={s.registro.calentamiento}
-        alAlternar={s.alternar('calentamiento')}
-      />
-      <Ejercicios {...props} activa={s} />
-      <ListaPasos
-        titulo="Para cerrar"
-        pasos={plan.cierre}
-        hechos={s.registro.cierre}
-        alAlternar={s.alternar('cierre')}
-      />
-      <Cierre
-        registro={s.registro}
-        estadisticas={estadisticas}
-        cambiar={s.cambiar}
-        alTerminar={s.descanso.parar}
-      />
+    <div className={styles.pantallaSesion}>
+      <div
+        key={nav.clave}
+        className={clases(styles.vista, nav.sentido ? styles[nav.sentido] : false)}
+      >
+        <Contenido {...props} activa={s} nav={nav} />
+      </div>
       <p className={ui.tenue} role="status">
         {textoGuardado(s.guardado)}
       </p>
-      <TarjetaDescanso descanso={s.descanso} />
+      {/* Un solo pie para todas las vistas: así el descanso no se reinicia al navegar. */}
+      <div className={styles.pie}>
+        <TarjetaDescanso descanso={s.descanso} />
+        <Barra {...props} activa={s} nav={nav} />
+      </div>
     </div>
   );
 }
 
-function Ejercicios({
-  sesion,
-  sesiones,
-  dispositivo,
-  activa,
-}: Props & { activa: ReturnType<typeof useSesionActiva> }) {
-  const unidades = useUnidades(dispositivo.preferencias);
-  return sesion.plan.ejercicios.map((ejercicio) => {
-    const registro = obtenerRegistroEjercicio(activa.registro, ejercicio.id);
+type PropsVista = Props & { activa: Activa; nav: Navegacion };
+
+/** El ejercicio abierto, si la vista es de uno y el plan todavía lo tiene. */
+function ejercicioAbierto({ sesion, nav }: PropsVista) {
+  const { vista } = nav;
+  if (vista.en !== 'ejercicio') return undefined;
+  return sesion.plan.ejercicios.find((e) => e.id === vista.id);
+}
+
+function Contenido(props: PropsVista) {
+  const { sesion, activa, nav } = props;
+  const actual = { ...sesion, registro: activa.registro };
+  const estadisticas = calcularEstadisticas(actual, 'lb');
+  const volver = () => {
+    nav.abrir({ en: 'lista' });
+  };
+  const ejercicio = ejercicioAbierto(props);
+
+  if (ejercicio) {
     return (
-      <TarjetaEjercicio
-        key={ejercicio.id}
+      <VistaEjercicio
+        sesion={sesion}
+        sesiones={props.sesiones}
+        registro={activa.registro}
         ejercicio={ejercicio}
-        registro={registro}
-        unidad={unidades.unidadDe(ejercicio)}
-        ultima={ultimaVez(sesiones, sesion, nombreEnUso(ejercicio, registro))}
+        preferencias={props.dispositivo.preferencias}
         cambiar={activa.cambiar}
-        alElegirUnidad={(unidad) => {
-          unidades.elegir(ejercicio, unidad);
-        }}
         alMarcar={(indice) => {
           activa.marcar(ejercicio, indice);
         }}
+        alVolver={volver}
       />
     );
-  });
+  }
+  if (nav.vista.en === 'calentamiento') {
+    return (
+      <>
+        <Regreso alVolver={volver} />
+        <ListaPasos
+          titulo="Calentamiento"
+          pasos={sesion.plan.calentamiento}
+          hechos={activa.registro.calentamiento}
+          alAlternar={activa.alternar('calentamiento')}
+        />
+      </>
+    );
+  }
+  if (nav.vista.en === 'cierre') {
+    return <VistaCierre {...props} estadisticas={estadisticas} alVolver={volver} />;
+  }
+  return (
+    <>
+      {props.selector}
+      <Encabezado sesion={actual} estadisticas={estadisticas} />
+      <PlanDelDia sesion={actual} ultimoAbierto={nav.ultimoAbierto} alAbrir={nav.abrir} />
+    </>
+  );
+}
+
+function VistaCierre(props: PropsVista & { estadisticas: Estadisticas; alVolver: () => void }) {
+  const { activa } = props;
+  return (
+    <>
+      <Regreso alVolver={props.alVolver} />
+      <ListaPasos
+        titulo="Para cerrar"
+        pasos={props.sesion.plan.cierre}
+        hechos={activa.registro.cierre}
+        alAlternar={activa.alternar('cierre')}
+      />
+      <Cierre
+        registro={activa.registro}
+        estadisticas={props.estadisticas}
+        cambiar={activa.cambiar}
+        alTerminar={activa.descanso.parar}
+      />
+    </>
+  );
+}
+
+function Barra(props: PropsVista) {
+  const { sesion, activa, nav } = props;
+  const { vista } = nav;
+  const { ejercicios } = sesion.plan;
+  const destino = (e: EjercicioPlan | undefined, texto: (e: EjercicioPlan) => string) =>
+    e && {
+      texto: texto(e),
+      ir: () => {
+        nav.abrir({ en: 'ejercicio', id: e.id });
+      },
+    };
+  const largo = (e: EjercicioPlan) =>
+    `${e.bloque} · ${nombreEnUso(e, obtenerRegistroEjercicio(activa.registro, e.id))}`;
+  const cierre = {
+    texto: 'Cierre',
+    ir: () => {
+      nav.abrir({ en: 'cierre' });
+    },
+  };
+
+  const abierto = ejercicioAbierto(props);
+  if (abierto) {
+    const i = ejercicios.indexOf(abierto);
+    return (
+      <BarraPasos
+        anterior={destino(ejercicios[i - 1], (e) => e.bloque)}
+        siguiente={destino(ejercicios[i + 1], largo) ?? cierre}
+      />
+    );
+  }
+  if (vista.en === 'calentamiento') {
+    return <BarraPasos siguiente={destino(ejercicios[0], largo) ?? cierre} />;
+  }
+  if (vista.en === 'cierre') return null;
+  return (
+    <BarraLista
+      registro={activa.registro}
+      estadisticas={calcularEstadisticas({ ...sesion, registro: activa.registro }, 'lb')}
+      pantallaEncendida={activa.pantalla.encendida}
+      alEmpezar={activa.comenzar}
+      alAlternarPantalla={() => {
+        if (activa.pantalla.encendida) activa.pantalla.apagar();
+        else void activa.pantalla.encender();
+      }}
+    />
+  );
 }

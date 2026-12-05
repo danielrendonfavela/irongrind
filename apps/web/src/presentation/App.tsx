@@ -10,7 +10,7 @@ import styles from './App.module.css';
 import { ConectarAsistente } from './conectar/ConectarAsistente';
 import { Entrada } from './Entrada';
 import { PantallaSesiones } from './sesion/PantallaSesiones';
-import type { DispositivoServicios } from './sesion/SesionActiva';
+import type { DispositivoServicios } from './sesion/useSesionActiva';
 import ui from './ui/controles.module.css';
 
 export interface Servicios extends DispositivoServicios {

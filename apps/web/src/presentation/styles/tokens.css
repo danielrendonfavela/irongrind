@@ -19,6 +19,15 @@
   --danger: #d33f36;
   --danger-fg: #fff;
 
+  /*
+   * Calendario: iguales en los dos modos. Hoy es muy claro y lo cumplido muy oscuro, para que se
+   * distingan por brillo y no solo por tono (daltonismo).
+   */
+  --hoy: #c8e64a;
+  --hoy-fg: #111417;
+  --cumplido: #1e7a4f;
+  --cumplido-fg: #fff;
+
   /* Oscurece la página detrás de una hoja abierta. */
   --velo: #0009;
 

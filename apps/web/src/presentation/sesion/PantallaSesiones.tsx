@@ -4,10 +4,10 @@ import { Importar } from '../importar/Importar';
 import { useImportar } from '../importar/useImportar';
 import { clases } from '../ui/clases';
 import ui from '../ui/controles.module.css';
-import { SelectorRutina } from './SelectorRutina';
-import { SesionActiva, type DispositivoServicios } from './SesionActiva';
-import styles from './Sesion.module.css';
+import { SelectorRutina } from '../calendario/SelectorRutina';
+import { SesionActiva } from './SesionActiva';
 import { useSesionAbierta } from './useSesionAbierta';
+import type { DispositivoServicios } from './useSesionActiva';
 
 interface Props {
   usuarioId: string;
@@ -59,22 +59,22 @@ export function PantallaSesiones({ usuarioId, repositorio, dispositivo, alSalir 
     <>
       <Avisos ilegibles={guardadas.ilegibles.length} noImportada={importacion.fallo} />
       {abierta ? (
-        <div className={styles.sesion}>
-          <SelectorRutina
-            sesiones={sesiones}
-            actualId={abierta.id}
-            alElegir={elegir}
-            alImportar={importacion.abrir}
-            alSalir={alSalir}
-          />
-          <SesionActiva
-            key={abierta.id}
-            sesion={abierta}
-            sesiones={sesiones}
-            repositorio={repositorio}
-            dispositivo={dispositivo}
-          />
-        </div>
+        <SesionActiva
+          key={abierta.id}
+          sesion={abierta}
+          sesiones={sesiones}
+          repositorio={repositorio}
+          dispositivo={dispositivo}
+          selector={
+            <SelectorRutina
+              sesiones={sesiones}
+              actualId={abierta.id}
+              alElegir={elegir}
+              alImportar={importacion.abrir}
+              alSalir={alSalir}
+            />
+          }
+        />
       ) : (
         <SinSesiones alImportar={importacion.abrir} alSalir={alSalir} />
       )}

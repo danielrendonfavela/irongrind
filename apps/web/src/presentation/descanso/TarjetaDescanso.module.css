@@ -1,11 +1,4 @@
 .tarjeta {
-  position: fixed;
-  right: max(var(--esp-3), env(safe-area-inset-right));
-  bottom: calc(var(--esp-3) + env(safe-area-inset-bottom));
-  left: max(var(--esp-3), env(safe-area-inset-left));
-  z-index: 20;
-  max-width: var(--ancho-max);
-  margin: 0 auto;
   overflow: hidden;
   color: var(--timer-fg);
   background: var(--timer-bg);

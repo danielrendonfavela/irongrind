@@ -1,0 +1,163 @@
+.cabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-2);
+}
+
+.titulo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: var(--toque-min);
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.grande {
+  font-family: var(--display);
+  font-stretch: var(--display-ancho);
+  font-size: var(--texto-4xl);
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.chico {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-1);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.flechas {
+  display: flex;
+  gap: var(--esp-2);
+}
+
+.flecha {
+  display: grid;
+  place-items: center;
+  width: var(--toque-min);
+  height: var(--toque-min);
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radio-lg);
+  cursor: pointer;
+}
+
+.flecha:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Altura de un mes de seis semanas: la hoja no brinca al cambiar. */
+.cuerpo {
+  display: flex;
+  flex-direction: column;
+  min-height: 304px;
+  touch-action: pan-y;
+}
+
+.dias {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
+  row-gap: var(--esp-1);
+}
+
+.letra {
+  font-size: var(--texto-2xs);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.dia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  width: var(--toque-min);
+  height: var(--toque-min);
+  padding: 0;
+  font-family: var(--display);
+  font-stretch: var(--display-ancho);
+  font-size: var(--texto-lg);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  background: none;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.libre {
+  font-weight: 500;
+  color: var(--muted);
+  opacity: 0.5;
+  cursor: default;
+}
+
+.hecho {
+  color: var(--cumplido-fg);
+  background: var(--cumplido);
+}
+
+.pendiente {
+  border: 2px dashed var(--muted);
+}
+
+.dia[data-elegido] {
+  border: 2px solid var(--fg);
+}
+
+.dia[aria-current='date'] {
+  font-weight: 800;
+  color: var(--hoy-fg);
+  background: var(--hoy);
+  border: 2px solid var(--hoy);
+  opacity: 1;
+}
+
+.dia svg {
+  width: 12px;
+  height: 12px;
+}
+
+.meses {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(4, 1fr);
+  align-content: center;
+  gap: var(--esp-3);
+}
+
+.mes {
+  height: 64px;
+  font-family: var(--display);
+  font-stretch: var(--display-ancho);
+  font-size: var(--texto-xl);
+  font-weight: 800;
+  text-transform: uppercase;
+  background: none;
+  border: 0;
+  border-radius: calc(var(--radio-xl) * 3);
+  cursor: pointer;
+}
+
+.mes:disabled {
+  font-weight: 500;
+  color: var(--muted);
+  opacity: 0.4;
+  cursor: default;
+}
+
+.mes[aria-current='date'] {
+  color: var(--accent-fg);
+  background: var(--accent);
+}
