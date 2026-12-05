@@ -68,7 +68,8 @@ Se usa con una mano, sudado y entre series:
 ## Movimiento
 
 Solo para retroalimentación: la barra de progreso avanza, la serie se marca y la tarjeta de
-descanso sube. Nada se anima para
+descanso
+y las hojas suben. Nada se anima para
 decorar, y todo se desactiva con `prefers-reduced-motion`.
 
 ## Íconos

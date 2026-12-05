@@ -22,3 +22,31 @@
   gap: var(--esp-3);
   padding: var(--esp-4) var(--esp-4) calc(var(--esp-4) + env(safe-area-inset-bottom));
 }
+
+/* Sube desde donde está el pulgar, como la tarjeta de descanso. */
+.hoja[open] {
+  animation: subir 0.3s ease-out;
+}
+
+.hoja[open]::backdrop {
+  animation: aparecer 0.3s ease-out;
+}
+
+@keyframes subir {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hoja[open],
+  .hoja[open]::backdrop {
+    animation: none;
+  }
+}
