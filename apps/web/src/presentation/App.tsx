@@ -10,7 +10,7 @@ import styles from './App.module.css';
 import { ConectarAsistente } from './conectar/ConectarAsistente';
 import { Entrada } from './Entrada';
 import { PantallaSesiones } from './sesion/PantallaSesiones';
-import type { DispositivoServicios } from './sesion/SesionActiva';
+import type { DispositivoServicios } from './sesion/useSesionActiva';
 import ui from './ui/controles.module.css';
 
 export interface Servicios extends DispositivoServicios {
@@ -35,19 +35,17 @@ export function App({ servicios }: { servicios: Servicios }) {
 
   return (
     <main className={styles.pagina}>
-      <p className={ui.eyebrow}>IronGrind</p>
+      {/* En la sesión el espacio es para la rutina. */}
+      {(!usuario || servicios.solicitudDeAcceso) && <p className={ui.eyebrow}>IronGrind</p>}
       {usuario === undefined && <p>Cargando…</p>}
       {usuario === null && <Entrada autenticacion={autenticacion} />}
       {usuario && repositorio && (
-        <>
-          <Contenido servicios={servicios} usuario={usuario} repositorio={repositorio} />
-          <button
-            className={[ui.boton, ui.chico].join(' ')}
-            onClick={() => void autenticacion.salir()}
-          >
-            Salir de {usuario.nombre}
-          </button>
-        </>
+        <Contenido
+          servicios={servicios}
+          usuario={usuario}
+          repositorio={repositorio}
+          alSalir={() => void autenticacion.salir()}
+        />
       )}
     </main>
   );
@@ -57,18 +55,29 @@ function Contenido(props: {
   servicios: Servicios;
   usuario: Usuario;
   repositorio: SesionRepository;
+  alSalir: () => void;
 }) {
-  const { servicios, usuario, repositorio } = props;
+  const { servicios, usuario, repositorio, alSalir } = props;
   if (servicios.solicitudDeAcceso) {
     return (
-      <ConectarAsistente
-        solicitud={servicios.solicitudDeAcceso}
-        nombre={usuario.nombre}
-        conexion={servicios.conexionAsistente}
-      />
+      <>
+        <ConectarAsistente
+          solicitud={servicios.solicitudDeAcceso}
+          nombre={usuario.nombre}
+          conexion={servicios.conexionAsistente}
+        />
+        <button className={[ui.boton, ui.chico].join(' ')} onClick={alSalir}>
+          Salir de {usuario.nombre}
+        </button>
+      </>
     );
   }
   return (
-    <PantallaSesiones usuarioId={usuario.id} repositorio={repositorio} dispositivo={servicios} />
+    <PantallaSesiones
+      usuarioId={usuario.id}
+      repositorio={repositorio}
+      dispositivo={servicios}
+      alSalir={alSalir}
+    />
   );
 }

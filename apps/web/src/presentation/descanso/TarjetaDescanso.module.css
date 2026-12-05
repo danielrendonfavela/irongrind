@@ -1,15 +1,8 @@
 .tarjeta {
-  position: fixed;
-  right: max(var(--esp-3), env(safe-area-inset-right));
-  bottom: calc(var(--esp-3) + env(safe-area-inset-bottom));
-  left: max(var(--esp-3), env(safe-area-inset-left));
-  z-index: 20;
-  max-width: var(--ancho-max);
-  margin: 0 auto;
   overflow: hidden;
   color: var(--timer-fg);
   background: var(--timer-bg);
-  border: 1px solid var(--timer-line);
+  border: var(--timer-border-width) solid var(--timer-border);
   border-radius: calc(var(--radio-xl) * 2);
   animation: subir 0.35s ease-out;
 }
@@ -79,8 +72,9 @@
 
 .tiempo {
   font-family: var(--display);
+  font-stretch: var(--display-ancho);
   font-size: calc(var(--texto-4xl) * 1.6);
-  font-weight: 700;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }

@@ -1,10 +1,111 @@
-.sesion {
+/*
+ * Ocupa al menos la pantalla para que el pie quede abajo aunque haya poco contenido. El pie va en
+ * el flujo (sticky), así nunca tapa lo último.
+ */
+.pantallaSesion {
+  display: flex;
+  overflow-x: clip;
+  flex-direction: column;
+  gap: var(--esp-3);
+  min-height: calc(
+    100dvh - max(var(--esp-4), env(safe-area-inset-top)) - var(--esp-4) -
+      env(safe-area-inset-bottom)
+  );
+}
+
+/* La pantalla entra por el lado al que se va. El pie no se mueve. */
+.vista {
   display: flex;
   flex-direction: column;
   gap: var(--esp-3);
+}
 
-  /* Hueco para la barra de descanso fija. */
-  padding-bottom: calc(var(--esp-10) * 3);
+.adelante {
+  animation: desde-derecha 0.2s ease-out;
+}
+
+.atras {
+  animation: desde-izquierda 0.2s ease-out;
+}
+
+@keyframes desde-derecha {
+  from {
+    opacity: 0;
+    transform: translateX(25%);
+  }
+}
+
+@keyframes desde-izquierda {
+  from {
+    opacity: 0;
+    transform: translateX(-25%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adelante,
+  .atras {
+    animation: none;
+  }
+}
+
+.pie {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  margin-top: auto;
+  margin-bottom: calc(-1 * (var(--esp-4) + env(safe-area-inset-bottom)));
+  padding-bottom: calc(var(--esp-4) + env(safe-area-inset-bottom));
+  background: var(--bg);
+}
+
+.regreso {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-2);
+}
+
+.volver {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+.posicion {
+  font-size: var(--texto-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.posicion > span {
+  min-width: 0;
+  font: inherit;
+}
+
+.unidades {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radio-lg);
+}
+
+.unidades button {
+  min-width: var(--toque-min);
+  min-height: var(--toque-min);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.unidades button[aria-pressed='true'] {
+  color: var(--accent-fg);
+  background: var(--accent);
 }
 
 .encabezado {
@@ -16,40 +117,34 @@
 .titulo {
   margin: 0;
   font-family: var(--display);
+  font-stretch: var(--display-ancho);
   font-size: var(--texto-3xl);
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.02;
   text-wrap: balance;
 }
 
-.meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--esp-1) var(--esp-3);
+.resumenPlan {
+  margin: 0;
   font-size: var(--texto-sm);
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
 
-.progreso {
-  height: 6px;
-  overflow: hidden;
-  background: var(--sunk);
-  border-radius: var(--radio-sm);
-}
-
-.progreso > i {
-  display: block;
-  height: 100%;
-  background: var(--done);
-  transition: width 0.3s;
+/* El relleno da al toque el alto mínimo sin ocupar más cuando está cerrado. */
+.objetivo summary {
+  padding: var(--esp-3) 0;
+  font-size: var(--texto-sm);
+  color: var(--muted);
+  cursor: pointer;
 }
 
 .reloj {
   min-width: 80px;
   font-family: var(--display);
+  font-stretch: var(--display-ancho);
   font-size: var(--texto-2xl);
-  font-weight: 600;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
@@ -99,12 +194,8 @@
 .resumen dd {
   margin: 0;
   font-family: var(--display);
+  font-stretch: var(--display-ancho);
   font-size: var(--texto-2xl);
-  font-weight: 600;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
-}
-
-/* Con menos de 16px, Safari hace zoom al tocarlo. */
-.selector {
-  font-size: var(--texto-lg);
 }

@@ -1,0 +1,98 @@
+.selector {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+}
+
+.cabeza {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+.mes,
+.hoy,
+.menu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+  min-height: var(--toque-min);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.mes {
+  margin-right: auto;
+  padding: 0;
+  font-family: var(--display);
+  font-stretch: var(--display-ancho);
+  font-size: var(--texto-xl);
+  font-weight: 800;
+}
+
+/* Igual que el título de la hoja: el mes en mayúsculas y el año en segundo plano. */
+.nombreMes {
+  text-transform: uppercase;
+}
+
+.anio {
+  font-family: var(--body);
+  font-stretch: normal;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.hoy {
+  min-width: var(--toque-min);
+  padding: 0 var(--esp-3);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  border: 1px solid var(--line);
+  border-radius: var(--radio-lg);
+}
+
+.menu {
+  min-width: var(--toque-min);
+  padding: 0;
+}
+
+.menu svg {
+  width: 28px;
+  height: 28px;
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.opcion {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  width: 100%;
+  min-height: var(--toque-min);
+  padding: var(--esp-3) 0;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.opcion[aria-current='true'] {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.nombre {
+  flex: 1;
+}
+
+.hecha {
+  color: var(--done);
+}

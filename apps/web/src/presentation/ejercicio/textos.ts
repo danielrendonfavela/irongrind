@@ -1,7 +1,7 @@
 import { pesoParaMostrar, type Medida, type UltimaVez, type Unidad } from '@irongrind/core';
 import { fechaCorta } from '../formato';
 
-export const SUFIJO: Record<Medida, string> = { reps: '', segundos: ' s', metros: ' m' };
+const SUFIJO: Record<Medida, string> = { reps: '', segundos: ' s', metros: ' m' };
 
 export const ENCABEZADO: Record<Medida, string> = {
   reps: 'Reps',

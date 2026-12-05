@@ -26,6 +26,7 @@ export type {
   SesionRepository,
   Usuario,
 } from './application/puertos';
+export { avanceEjercicio, ejercicioActual, type AvanceEjercicio } from './domain/avance';
 export { calcularEstadisticas, type Estadisticas } from './domain/estadisticas';
 export {
   claveEjercicio,
@@ -45,6 +46,7 @@ export {
   crearRegistro,
   editarSerie,
   empezar,
+  indiceAQuitar,
   obtenerRegistroEjercicio,
   quitarSerie,
   reabrir,
