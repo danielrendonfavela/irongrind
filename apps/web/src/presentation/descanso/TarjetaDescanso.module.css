@@ -9,7 +9,7 @@
   overflow: hidden;
   color: var(--timer-fg);
   background: var(--timer-bg);
-  border: 1px solid var(--timer-line);
+  border: var(--timer-border-width) solid var(--timer-border);
   border-radius: calc(var(--radio-xl) * 2);
   animation: subir 0.35s ease-out;
 }
