@@ -1,0 +1,225 @@
+.completo {
+  border-color: var(--done);
+}
+
+.omitido {
+  opacity: 0.6;
+}
+
+.cabeza {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-3);
+}
+
+.bloque {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  font-family: var(--display);
+  font-size: var(--texto-lg);
+  font-weight: 700;
+  color: var(--bg);
+  background: var(--fg);
+  border-radius: var(--radio-md);
+}
+
+.completo .bloque {
+  color: var(--surface);
+  background: var(--done);
+}
+
+.nombre {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--esp-2);
+  min-width: 0;
+}
+
+.unidades {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radio-lg);
+}
+
+.unidades button {
+  min-width: var(--toque-min);
+  min-height: var(--toque-min);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.unidades button[aria-pressed='true'] {
+  color: var(--accent-fg);
+  background: var(--accent);
+}
+
+.pildora {
+  margin-left: auto;
+  padding: var(--esp-1) var(--esp-2);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  background: var(--sunk);
+  border-radius: var(--radio-xl);
+}
+
+.completo .pildora {
+  color: var(--done);
+  background: var(--done-soft);
+}
+
+.etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  font-size: var(--texto-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.etiquetas > span {
+  padding: var(--esp-1) var(--esp-2);
+  background: var(--sunk);
+  border-radius: var(--radio-sm);
+}
+
+.ultima {
+  margin: 0;
+  padding: var(--esp-2) var(--esp-3);
+  font-size: var(--texto-xs);
+  font-variant-numeric: tabular-nums;
+  background: var(--sunk);
+  border-left: 3px solid var(--accent);
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabla th {
+  padding: 0 var(--esp-1) var(--esp-1);
+  font-size: var(--texto-2xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.tabla td {
+  padding: var(--esp-1);
+}
+
+.tabla input,
+.tabla select {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--toque-min);
+  padding: var(--esp-2) var(--esp-1);
+
+  /* Con menos de 16px, Safari hace zoom al tocar el campo. */
+  font-size: var(--texto-lg);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radio-md);
+}
+
+.hecha td {
+  background: var(--done-soft);
+}
+
+.hecha td:first-child {
+  color: var(--done);
+  border-radius: var(--radio-lg) 0 0 var(--radio-lg);
+}
+
+.hecha td:last-child {
+  border-radius: 0 var(--radio-lg) var(--radio-lg) 0;
+}
+
+.numero {
+  width: 28px;
+  font-family: var(--display);
+  font-size: var(--texto-lg);
+  font-weight: 600;
+  text-align: center;
+}
+
+.aproximacion .numero {
+  font-size: var(--texto-sm);
+  color: var(--muted);
+}
+
+.aproximacion input,
+.aproximacion select {
+  border-style: dashed;
+}
+
+.nota {
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--muted);
+}
+
+.palomita {
+  display: grid;
+  place-items: center;
+  width: var(--toque-min);
+  height: var(--toque-min);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radio-lg);
+  cursor: pointer;
+}
+
+.palomita svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+}
+
+.palomita[aria-pressed='true'] {
+  background: var(--done);
+  border-color: var(--done);
+}
+
+.palomita[aria-pressed='true'] svg {
+  stroke: var(--surface);
+}
+
+.tabla th:nth-child(2) {
+  width: 31%;
+}
+
+.tabla th:nth-child(3),
+.tabla th:nth-child(4) {
+  width: 23%;
+}
+
+/* Sin la flecha nativa, que en una columna angosta tapa el valor. */
+.tabla select {
+  appearance: none;
+  text-align-last: center;
+}
+
+/* Una serie hecha se ve cerrada, sin cuadros; el cuadro vuelve al editarla. */
+.hecha input:not(:focus),
+.hecha select:not(:focus) {
+  background: transparent;
+  border-color: transparent;
+}
