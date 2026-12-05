@@ -22,12 +22,15 @@ variables `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN` y `F
 secreto `FIREBASE_SERVICE_ACCOUNT`. Para dar acceso a una cuenta: crear el documento
 `permitidos/{UID}` en Firestore.
 
+La app de diario es la de `uat`; `dev` es para probar y `prod` está en pausa (ADR 0011).
+
 ### Servidor MCP
 
 Se publica junto con la app cuando el ambiente de GitHub tiene la variable `AUTHKIT_DOMAIN`. Esa
 variable va **al final**: antes hacen falta Blaze, el secreto y los permisos, o el despliegue falla.
 Requiere el plan Blaze y el secreto `WORKOS_API_KEY` en Firebase. La URL del conector es
-`https://<proyecto>.firebaseapp.com/mcp`.
+`https://<proyecto>.firebaseapp.com/mcp`. WorkOS atiende a un ambiente a la vez: normalmente `uat`
+(skill `mcp-ambientes`).
 
 ## Instalar en el iPhone
 
