@@ -75,8 +75,12 @@
 }
 
 .hecho {
-  color: var(--done);
-  background: var(--done-soft);
+  color: var(--cumplido-fg);
+  background: var(--cumplido);
+}
+
+.hecho .marca {
+  color: inherit;
 }
 
 .libre {
@@ -92,9 +96,9 @@
 
 /* Hoy se ve aunque no toque entrenar. */
 .dia[aria-current='date'] {
-  color: var(--accent-fg);
-  background: var(--accent);
-  border-color: var(--accent);
+  color: var(--hoy-fg);
+  background: var(--hoy);
+  border-color: var(--hoy);
   opacity: 1;
 }
 

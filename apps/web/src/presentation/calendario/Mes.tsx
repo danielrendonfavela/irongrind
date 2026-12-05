@@ -4,6 +4,7 @@ import { clases } from '../ui/clases';
 import { estadoDelDia, etiquetaDelDia } from './dias';
 import { casillasDelMes, MESES_LARGOS, mesDe } from './fechas';
 import styles from './HojaMes.module.css';
+import { Icono } from './Icono';
 
 const LETRAS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
@@ -39,6 +40,7 @@ export function Mes({ mes, porDia, elegido, alTocar }: Props) {
             }}
           >
             {Number(dia.slice(8))}
+            {estado === 'hecho' && <Icono nombre="palomita" />}
           </button>
         );
       })}
