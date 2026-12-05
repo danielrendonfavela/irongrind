@@ -19,7 +19,7 @@ documento explica para qué sirve cada uno. Origen: `legacy/Rack.html`.
 | `--warn` / `--warn-soft` | aviso, algo distinto a lo planeado    | ejercicio cambiado por la alternativa                                  |
 | `--danger`               | cancelar o cerrar                     | la ✕ que salta el descanso, y nada más                                 |
 | `--timer-*`              | la tarjeta de descanso                | blanca con borde grueso en claro, oscura en oscuro; naranja al pasarse |
-| `--velo`                 | lo que queda detrás                   | el fondo oscurecido de la hoja de rutinas                              |
+| `--velo`                 | lo que queda detrás                   | el fondo oscurecido de las hojas                                       |
 
 El acento es oliva en claro y lima en oscuro (el lima no se lee sobre fondo claro). Lima es para lo
 que se toca o se elige; verde, para lo que ya se hizo.
@@ -55,6 +55,8 @@ Una sola familia, Archivo, en dos anchos:
 Se usa con una mano, sudado y entre series:
 
 - Todo lo tocable mide al menos `--toque-min` (44 px).
+- Las rutinas se eligen en una semana que se desliza; el mes y el año se abren en una hoja. Días
+  hechos en verde, pendientes marcados sin color y vacíos apagados.
 - La sesión es una lista: cada renglón abre su pantalla, y abajo quedan fijas las acciones, al
   alcance del pulgar. Nada se busca haciendo scroll por los demás ejercicios.
 - La información de la serie actual (peso, reps, descanso) se lee sin hacer zoom.

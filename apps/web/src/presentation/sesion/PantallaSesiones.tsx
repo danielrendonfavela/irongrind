@@ -4,7 +4,7 @@ import { Importar } from '../importar/Importar';
 import { useImportar } from '../importar/useImportar';
 import { clases } from '../ui/clases';
 import ui from '../ui/controles.module.css';
-import { SelectorRutina } from './SelectorRutina';
+import { SelectorRutina } from '../calendario/SelectorRutina';
 import { SesionActiva } from './SesionActiva';
 import { useSesionAbierta } from './useSesionAbierta';
 import type { DispositivoServicios } from './useSesionActiva';

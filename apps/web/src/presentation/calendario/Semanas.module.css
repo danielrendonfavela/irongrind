@@ -1,0 +1,95 @@
+.semana {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--esp-1);
+}
+
+.letra {
+  font-size: var(--texto-2xs);
+  text-align: center;
+  color: var(--muted);
+}
+
+.tira {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.tira::-webkit-scrollbar {
+  display: none;
+}
+
+.pagina {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.dia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-1);
+  min-height: 48px;
+  padding: var(--esp-1) 0;
+  line-height: 1;
+  background: none;
+  border: 0;
+  border-radius: var(--radio-lg);
+  cursor: pointer;
+}
+
+.numero {
+  font-family: var(--display);
+  font-stretch: var(--display-ancho);
+  font-size: var(--texto-lg);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 12px;
+  color: var(--done);
+}
+
+.marca svg {
+  width: 12px;
+  height: 12px;
+}
+
+.marca i {
+  width: 6px;
+  height: 6px;
+  background: var(--fg);
+  border-radius: 50%;
+}
+
+.hecho,
+.pendiente {
+  color: var(--fg);
+}
+
+.libre {
+  color: var(--muted);
+  opacity: 0.5;
+  cursor: default;
+}
+
+.dia[aria-current='date'] {
+  color: var(--accent-fg);
+  background: var(--accent);
+}
+
+.dia[aria-current='date'] .marca {
+  color: inherit;
+}
+
+.dia[aria-current='date'] .marca i {
+  background: currentcolor;
+}
