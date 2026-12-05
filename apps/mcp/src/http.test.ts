@@ -16,6 +16,7 @@ function preparar(cambios: Partial<Dependencias> = {}) {
     verificarToken: (t) => Promise.resolve(t === 'token-de-ana' ? 'ana' : null),
     permitido: (uid) => Promise.resolve(uid === 'ana'),
     archivoDe: () => datos.archivo,
+    avisar: () => undefined,
     verificarFirebase: (t) =>
       Promise.resolve(t === 'firebase-de-ana' ? { uid: 'ana', correo: 'ana@example.com' } : null),
     claveWorkos: () => 'clave-de-prueba',

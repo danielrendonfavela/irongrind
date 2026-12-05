@@ -26,10 +26,20 @@ function crear() {
   return crearManejador({
     emisor,
     recurso,
-    verificarToken: crearVerificador({ emisor, recurso, claves }),
+    verificarToken: crearVerificador({
+      emisor,
+      recurso,
+      claves,
+      alRechazar: (rechazo) => {
+        logger.warn('Token rechazado', { ...rechazo, esperado: recurso });
+      },
+    }),
     verificarFirebase: crearVerificadorFirebase(getAuth()),
     permitido: async (uid) => (await db.collection('permitidos').doc(uid).get()).exists,
     archivoDe: (uid) => crearArchivo(db, uid),
+    avisar: (mensaje) => {
+      logger.warn(mensaje);
+    },
     claveWorkos: () => claveWorkos.value(),
     pedir: fetch,
   });
