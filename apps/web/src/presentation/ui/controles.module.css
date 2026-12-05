@@ -1,6 +1,7 @@
 .eyebrow {
   margin: 0;
   font-family: var(--display);
+  font-stretch: var(--display-ancho);
   font-size: var(--texto-xs);
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -11,6 +12,7 @@
 .titulo2 {
   margin: 0;
   font-family: var(--display);
+  font-stretch: var(--display-ancho);
   font-size: var(--texto-xl);
   font-weight: 600;
   line-height: 1.1;

@@ -27,8 +27,9 @@
   --timer-over: #f09a61;
   --timer-over-bg: #3a271b;
 
-  --display: 'Barlow Condensed', 'Arial Narrow', arial, sans-serif;
-  --body: inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --display: 'Archivo', 'Arial Narrow', arial, sans-serif;
+  --display-ancho: 80%;
+  --body: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --texto-2xs: 11px;
   --texto-xs: 13px;

@@ -16,8 +16,9 @@
 .titulo {
   margin: 0;
   font-family: var(--display);
+  font-stretch: var(--display-ancho);
   font-size: var(--texto-3xl);
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.02;
   text-wrap: balance;
 }
@@ -48,8 +49,9 @@
 .reloj {
   min-width: 80px;
   font-family: var(--display);
+  font-stretch: var(--display-ancho);
   font-size: var(--texto-2xl);
-  font-weight: 600;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
@@ -99,8 +101,9 @@
 .resumen dd {
   margin: 0;
   font-family: var(--display);
+  font-stretch: var(--display-ancho);
   font-size: var(--texto-2xl);
-  font-weight: 600;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 

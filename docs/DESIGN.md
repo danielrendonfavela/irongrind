@@ -32,9 +32,12 @@ Reglas:
 
 ## Tipografía
 
-- `--display` (Barlow Condensed): títulos, números grandes (temporizador, reloj) y etiquetas en
-  mayúsculas. Condensada para que los números quepan grandes en un iPhone.
-- `--body` (Inter): todo lo demás.
+Una sola familia, Archivo, en dos anchos:
+
+- `--display` con `font-stretch: var(--display-ancho)` (80 %): títulos, números grandes
+  (temporizador, reloj) en peso 800 y etiquetas en mayúsculas. Angosta para que los números quepan
+  grandes en un iPhone.
+- `--body` (ancho normal): todo lo demás.
 - Números con `font-variant-numeric: tabular-nums`, para que no "bailen" al cambiar.
 - Escala: `--texto-2xs` (11) a `--texto-4xl` (40). No hay tamaños fuera de la escala.
 

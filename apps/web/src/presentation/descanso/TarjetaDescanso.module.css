@@ -79,8 +79,9 @@
 
 .tiempo {
   font-family: var(--display);
+  font-stretch: var(--display-ancho);
   font-size: calc(var(--texto-4xl) * 1.6);
-  font-weight: 700;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
