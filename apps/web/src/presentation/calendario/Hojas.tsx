@@ -2,6 +2,7 @@ import type { Sesion } from '@irongrind/core';
 import { fechaLarga } from '../formato';
 import { clases } from '../ui/clases';
 import ui from '../ui/controles.module.css';
+import { bajar } from './bajar';
 import { Hoja } from './Hoja';
 import { Icono } from './Icono';
 import styles from './SelectorRutina.module.css';
@@ -14,10 +15,20 @@ export function HojaMenu(props: {
 }) {
   return (
     <Hoja etiqueta="Más opciones" alCerrar={props.alCerrar}>
-      <button className={ui.boton} onClick={props.alImportar}>
+      <button
+        className={ui.boton}
+        onClick={(e) => {
+          bajar(e.currentTarget, props.alImportar);
+        }}
+      >
         Importar rutina
       </button>
-      <button className={clases(ui.boton, ui.chico)} onClick={props.alSalir}>
+      <button
+        className={clases(ui.boton, ui.chico)}
+        onClick={(e) => {
+          bajar(e.currentTarget, props.alSalir);
+        }}
+      >
         Salir de la cuenta
       </button>
     </Hoja>
@@ -41,8 +52,10 @@ export function HojaDia(props: {
             <button
               className={styles.opcion}
               aria-current={s.id === props.actualId}
-              onClick={() => {
-                props.alElegir(s.id);
+              onClick={(e) => {
+                bajar(e.currentTarget, () => {
+                  props.alElegir(s.id);
+                });
               }}
             >
               <span className={styles.nombre}>{s.plan.titulo}</span>

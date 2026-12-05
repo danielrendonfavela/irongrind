@@ -1,5 +1,6 @@
 import type { Sesion } from '@irongrind/core';
 import { useRef, useState } from 'react';
+import { bajar } from './bajar';
 import { Hoja } from './Hoja';
 import styles from './HojaMes.module.css';
 import { MESES_LARGOS, sumarMeses } from './fechas';
@@ -68,21 +69,42 @@ export function HojaMes({ inicial, primero, ultimo, alCerrar, ...dias }: Props) 
         <Flechas eligiendo={eligiendo} puede={puede} mover={mover} />
       </div>
       <Deslizable alDeslizar={mover}>
-        {eligiendo ? (
-          <Meses
-            anio={anio}
-            actual={mes}
-            porDia={dias.porDia}
-            alElegir={(elegido) => {
-              setMes(elegido);
-              setEligiendo(false);
-            }}
-          />
-        ) : (
-          <Mes mes={mes} {...dias} />
-        )}
+        <Cuerpo
+          {...dias}
+          mes={mes}
+          eligiendo={eligiendo}
+          alElegirMes={(elegido) => {
+            setMes(elegido);
+            setEligiendo(false);
+          }}
+        />
       </Deslizable>
     </Hoja>
+  );
+}
+
+type PropsCuerpo = Pick<Props, 'porDia' | 'elegido' | 'alTocar'> & {
+  mes: string;
+  eligiendo: boolean;
+  alElegirMes: (mes: string) => void;
+};
+
+function Cuerpo({ mes, eligiendo, alElegirMes, ...dias }: PropsCuerpo) {
+  if (eligiendo) {
+    return (
+      <Meses anio={mes.slice(0, 4)} actual={mes} porDia={dias.porDia} alElegir={alElegirMes} />
+    );
+  }
+  return (
+    <Mes
+      mes={mes}
+      {...dias}
+      alTocar={(dia, origen) => {
+        bajar(origen, () => {
+          dias.alTocar(dia);
+        });
+      }}
+    />
   );
 }
 

@@ -10,7 +10,7 @@ interface Props {
   mes: string;
   porDia: Map<string, Sesion[]>;
   elegido: string;
-  alTocar: (dia: string) => void;
+  alTocar: (dia: string, origen: Element) => void;
 }
 
 export function Mes({ mes, porDia, elegido, alTocar }: Props) {
@@ -32,8 +32,8 @@ export function Mes({ mes, porDia, elegido, alTocar }: Props) {
             disabled={estado === 'libre'}
             aria-current={dia === elegido ? 'date' : undefined}
             aria-label={etiquetaDelDia(dia, rutinas)}
-            onClick={() => {
-              alTocar(dia);
+            onClick={(e) => {
+              alTocar(dia, e.currentTarget);
             }}
           >
             {Number(dia.slice(8))}

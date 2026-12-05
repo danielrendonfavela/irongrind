@@ -32,6 +32,26 @@
   animation: aparecer 0.3s ease-out;
 }
 
+.hoja[open][data-saliendo] {
+  animation: bajar 0.2s ease-in forwards;
+}
+
+.hoja[open][data-saliendo]::backdrop {
+  animation: desvanecer 0.2s ease-in forwards;
+}
+
+@keyframes bajar {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes desvanecer {
+  to {
+    opacity: 0;
+  }
+}
+
 @keyframes subir {
   from {
     transform: translateY(100%);
@@ -46,7 +66,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hoja[open],
-  .hoja[open]::backdrop {
+  .hoja[open]::backdrop,
+  .hoja[open][data-saliendo],
+  .hoja[open][data-saliendo]::backdrop {
     animation: none;
   }
 }
