@@ -91,7 +91,8 @@ function Cabeza(props: {
           props.alAbrir({ hoja: 'mes' });
         }}
       >
-        {MESES_LARGOS[Number(props.mes.slice(5)) - 1]} {props.mes.slice(0, 4)}
+        <span className={styles.nombreMes}>{MESES_LARGOS[Number(props.mes.slice(5)) - 1]}</span>{' '}
+        <span className={styles.anio}>{props.mes.slice(0, 4)}</span>
         <Icono nombre="abajo" />
       </button>
       {props.lejosDeHoy && (

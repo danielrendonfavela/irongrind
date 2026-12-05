@@ -32,6 +32,19 @@
   font-weight: 800;
 }
 
+/* Igual que el título de la hoja: el mes en mayúsculas y el año en segundo plano. */
+.nombreMes {
+  text-transform: uppercase;
+}
+
+.anio {
+  font-family: var(--body);
+  font-stretch: normal;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  color: var(--muted);
+}
+
 .hoy {
   min-width: var(--toque-min);
   padding: 0 var(--esp-3);
