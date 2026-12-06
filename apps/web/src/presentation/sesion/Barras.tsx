@@ -7,9 +7,7 @@ import { Reloj } from './Reloj';
 interface PropsLista {
   registro: RegistroSesion;
   estadisticas: Estadisticas;
-  pantallaEncendida: boolean;
   alEmpezar: () => void;
-  alAlternarPantalla: () => void;
 }
 
 /** Lo de toda la sesión, al alcance del pulgar bajo la lista. */
@@ -34,28 +32,8 @@ export function BarraLista({ registro, estadisticas, ...acciones }: PropsLista) 
             Empezar sesión
           </button>
         )}
-        <BotonPantalla
-          encendida={acciones.pantallaEncendida}
-          alTocar={acciones.alAlternarPantalla}
-        />
       </div>
     </div>
-  );
-}
-
-function BotonPantalla({ encendida, alTocar }: { encendida: boolean; alTocar: () => void }) {
-  return (
-    <button
-      className={clases(ui.boton, ui.chico, styles.conIcono)}
-      aria-pressed={encendida}
-      onClick={alTocar}
-    >
-      <svg className={ui.icono} viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="4" />
-        <path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19" />
-      </svg>
-      Pantalla: {encendida ? 'sí' : 'no'}
-    </button>
   );
 }
 
