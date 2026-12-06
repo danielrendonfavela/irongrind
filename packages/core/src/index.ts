@@ -30,10 +30,10 @@ export { avanceEjercicio, ejercicioActual, type AvanceEjercicio } from './domain
 export { calcularEstadisticas, type Estadisticas } from './domain/estadisticas';
 export {
   claveEjercicio,
+  maximoPrevio,
+  seriesPrevias,
   sesionPorDefecto,
-  ultimaVez,
   type SerieAnterior,
-  type UltimaVez,
 } from './domain/historial';
 export {
   agregarSerie,

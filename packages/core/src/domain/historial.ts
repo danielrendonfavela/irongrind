@@ -1,5 +1,5 @@
-import { estadoDeSesion, nombreEnUso, type Medida, type Rir, type Sesion } from './sesion';
-import type { Unidad } from './unidades';
+import { estadoDeSesion, nombreEnUso, type Rir, type Sesion } from './sesion';
+import { convertirPeso, type Unidad } from './unidades';
 
 /**
  * Identidad de un ejercicio a través de las sesiones. La IA escribe el nombre cada vez, así que
@@ -12,11 +12,6 @@ export function claveEjercicio(nombre: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
-}
-
-/** Fecha y hora de inicio, si la hay, para ordenar varias sesiones del mismo día. */
-function momento(s: Sesion): string {
-  return `${s.plan.fecha} ${s.registro.inicio ?? ''}`;
 }
 
 /** Del mismo día solo cuentan las que empezaron antes; si la actual no ha empezado, todas. */
@@ -33,36 +28,51 @@ export interface SerieAnterior {
   rir: Rir | null;
 }
 
-export interface UltimaVez {
-  fecha: string;
-  medida: Medida;
-  series: SerieAnterior[];
+/**
+ * Las series efectivas (hechas y sin contar aproximaciones) de `nombre` en todas las sesiones
+ * anteriores a `actual`. Vacío si nunca se ha hecho.
+ */
+export function seriesPrevias(sesiones: Sesion[], actual: Sesion, nombre: string): SerieAnterior[] {
+  const clave = claveEjercicio(nombre);
+  return sesiones
+    .filter((s) => s.id !== actual.id && esAnterior(s, actual))
+    .flatMap((sesion) =>
+      sesion.plan.ejercicios.flatMap((ejercicio) => {
+        const registro = sesion.registro.ejercicios[ejercicio.id];
+        if (!registro || claveEjercicio(nombreEnUso(ejercicio, registro)) !== clave) return [];
+        return registro.series
+          .filter((s) => s.hecha && !s.aproximacion)
+          .map(({ peso, unidad, cantidad, rir }) => ({ peso, unidad, cantidad, rir }));
+      }),
+    );
+}
+
+/** Dos pesos escritos en lb y en kg son el mismo si coinciden al redondear a una décima de kg. */
+const TOLERANCIA_KG = 0.05;
+
+function mismoPeso(a: Pick<SerieAnterior, 'peso' | 'unidad'>, b: typeof a): boolean {
+  if (a.peso === null || b.peso === null) return a.peso === b.peso;
+  return (
+    Math.abs(convertirPeso(a.peso, a.unidad, 'kg') - convertirPeso(b.peso, b.unidad, 'kg')) <
+    TOLERANCIA_KG
+  );
 }
 
 /**
- * Las series efectivas hechas la última vez que se hizo `nombre`, en una sesión anterior a
- * `actual` (por fecha). `null` si nunca se ha hecho.
+ * El récord de un renglón: lo más que se ha hecho con ese mismo peso, siempre que sea al menos lo
+ * del renglón. `null` si no hay. El RIR no entra: cuenta lo que sí se hizo.
  */
-export function ultimaVez(sesiones: Sesion[], actual: Sesion, nombre: string): UltimaVez | null {
-  const clave = claveEjercicio(nombre);
-  const anteriores = sesiones
-    .filter((s) => s.id !== actual.id && esAnterior(s, actual))
-    .sort((a, b) => momento(b).localeCompare(momento(a)));
-
-  for (const sesion of anteriores) {
-    for (const ejercicio of sesion.plan.ejercicios) {
-      const registro = sesion.registro.ejercicios[ejercicio.id];
-      if (!registro || claveEjercicio(nombreEnUso(ejercicio, registro)) !== clave) continue;
-      const hechas = registro.series.filter((s) => s.hecha && !s.aproximacion);
-      if (hechas.length === 0) continue;
-      return {
-        fecha: sesion.plan.fecha,
-        medida: ejercicio.medida,
-        series: hechas.map(({ peso, unidad, cantidad, rir }) => ({ peso, unidad, cantidad, rir })),
-      };
-    }
-  }
-  return null;
+export function maximoPrevio(
+  previas: SerieAnterior[],
+  renglon: Pick<SerieAnterior, 'peso' | 'unidad' | 'cantidad'>,
+): number | null {
+  const piso = renglon.cantidad ?? 0;
+  const cantidades = previas
+    .filter((previa) => mismoPeso(previa, renglon))
+    .flatMap((previa) =>
+      previa.cantidad !== null && previa.cantidad >= piso ? [previa.cantidad] : [],
+    );
+  return cantidades.length > 0 ? Math.max(...cantidades) : null;
 }
 
 /**

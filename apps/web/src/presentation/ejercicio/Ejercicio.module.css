@@ -118,15 +118,6 @@
   border-radius: var(--radio-sm);
 }
 
-.ultima {
-  margin: 0;
-  padding: var(--esp-2) var(--esp-3);
-  font-size: var(--texto-xs);
-  font-variant-numeric: tabular-nums;
-  background: var(--sunk);
-  border-left: 3px solid var(--accent);
-}
-
 .tabla {
   width: 100%;
   border-collapse: separate;
@@ -163,6 +154,11 @@
   border-radius: var(--radio-md);
 }
 
+/* Sin un mínimo, la tabla lo encoge hasta que el RIR no se puede tocar. */
+.tabla select {
+  min-width: var(--toque-min);
+}
+
 .hecha td {
   background: var(--done-soft);
 }
@@ -183,6 +179,15 @@
   font-size: var(--texto-lg);
   font-weight: 600;
   text-align: center;
+}
+
+.maximo {
+  width: 36px;
+  padding-inline: 0;
+  font-size: var(--texto-lg);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--muted);
 }
 
 .aproximacion .numero {

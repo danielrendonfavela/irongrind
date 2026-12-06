@@ -19,12 +19,13 @@ interface Props {
   indice: number;
   ejercicioId: string;
   unidad: Unidad;
+  maximo: number | null;
   cambiar: Cambiar;
   alMarcar: (indice: number) => void;
 }
 
 export function FilaSerie({ serie, etiqueta, indice, ...resto }: Props) {
-  const { ejercicioId, unidad, cambiar, alMarcar } = resto;
+  const { ejercicioId, unidad, maximo, cambiar, alMarcar } = resto;
   const peso = serie.peso === null ? null : pesoParaMostrar(serie.peso, serie.unidad, unidad);
   return (
     <tr className={clases(serie.hecha && styles.hecha, serie.aproximacion && styles.aproximacion)}>
@@ -48,6 +49,7 @@ export function FilaSerie({ serie, etiqueta, indice, ...resto }: Props) {
           }}
         />
       </td>
+      <td className={styles.maximo}>{maximo ?? '—'}</td>
       <td>
         <SelectorRir
           etiqueta={etiqueta}

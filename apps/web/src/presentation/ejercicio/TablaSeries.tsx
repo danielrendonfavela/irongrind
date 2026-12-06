@@ -1,7 +1,9 @@
 import {
   etiquetasSeries,
+  maximoPrevio,
   type EjercicioPlan,
   type RegistroEjercicio,
+  type SerieAnterior,
   type Unidad,
 } from '@irongrind/core';
 import styles from './Ejercicio.module.css';
@@ -13,11 +15,12 @@ interface Props {
   ejercicio: EjercicioPlan;
   registro: RegistroEjercicio;
   unidad: Unidad;
+  previas: SerieAnterior[];
   cambiar: Cambiar;
   alMarcar: (indice: number) => void;
 }
 
-export function TablaSeries({ ejercicio, registro, unidad, cambiar, alMarcar }: Props) {
+export function TablaSeries({ ejercicio, registro, unidad, previas, cambiar, alMarcar }: Props) {
   const etiquetas = etiquetasSeries(registro.series);
   return (
     <>
@@ -30,6 +33,7 @@ export function TablaSeries({ ejercicio, registro, unidad, cambiar, alMarcar }: 
               {ejercicio.porMano && ' /mano'}
             </th>
             <th>{ENCABEZADO[ejercicio.medida]}</th>
+            <th>Máx</th>
             <th>RIR</th>
             <th aria-label="Hecha" />
           </tr>
@@ -44,6 +48,7 @@ export function TablaSeries({ ejercicio, registro, unidad, cambiar, alMarcar }: 
               indice={indice}
               ejercicioId={ejercicio.id}
               unidad={unidad}
+              maximo={serie.aproximacion ? null : maximoPrevio(previas, serie)}
               cambiar={cambiar}
               alMarcar={alMarcar}
             />

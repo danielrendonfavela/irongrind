@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { sesion } from '../pruebas/fabricas';
-import { claveEjercicio, sesionPorDefecto, ultimaVez } from './historial';
-import { alternarAlternativa, alternarSerieHecha, editarSerie, terminar } from './registro';
+import { claveEjercicio, maximoPrevio, seriesPrevias, sesionPorDefecto } from './historial';
+import { alternarAlternativa, alternarSerieHecha, terminar } from './registro';
 import type { Sesion } from './sesion';
 
 const AHORA = new Date('2026-12-04T01:30:00.000Z');
@@ -20,32 +20,26 @@ describe('claveEjercicio', () => {
   });
 });
 
-describe('ultimaVez', () => {
+describe('seriesPrevias', () => {
   const actual = sesion('hoy', { fecha: '2026-12-10' });
+  const nombre = 'Peso muerto rumano con mancuernas';
 
-  it('devuelve las series efectivas hechas en la sesión anterior más reciente', () => {
+  it('junta las series efectivas de todas las sesiones anteriores', () => {
     const vieja = conMarcas(sesion('vieja', { fecha: '2026-11-22' }), 'a', [1]);
-    let reciente = conMarcas(sesion('reciente', { fecha: '2026-12-03' }), 'a', [0, 1, 2]);
-    reciente = { ...reciente, registro: editarSerie(reciente.registro, 'a', 2, { rir: 3 }) };
+    const reciente = conMarcas(sesion('reciente', { fecha: '2026-12-03' }), 'a', [0, 1, 2]);
 
-    expect(
-      ultimaVez([vieja, reciente, actual], actual, 'Peso muerto rumano con mancuernas'),
-    ).toEqual({
-      fecha: '2026-12-03',
-      medida: 'reps',
-      series: [
-        { peso: 40, unidad: 'lb', cantidad: 10, rir: null },
-        { peso: 45, unidad: 'lb', cantidad: 10, rir: 3 },
-      ],
-    });
+    // La aproximación (índice 0) no cuenta: quedan 1 de la vieja y 2 de la reciente.
+    expect(seriesPrevias([vieja, reciente, actual], actual, nombre)).toEqual([
+      { peso: 40, unidad: 'lb', cantidad: 10, rir: null },
+      { peso: 40, unidad: 'lb', cantidad: 10, rir: null },
+      { peso: 45, unidad: 'lb', cantidad: 10, rir: null },
+    ]);
   });
 
-  it('ignora sesiones posteriores y sesiones donde no se hizo ninguna serie', () => {
+  it('ignora sesiones posteriores y series sin marcar como hechas', () => {
     const futura = conMarcas(sesion('futura', { fecha: '2026-12-20' }), 'a', [1]);
     const sinHacer = sesion('sin-hacer', { fecha: '2026-12-05' });
-    expect(ultimaVez([futura, sinHacer, actual], actual, 'Peso muerto rumano con mancuernas')).toBe(
-      null,
-    );
+    expect(seriesPrevias([futura, sinHacer, actual], actual, nombre)).toEqual([]);
   });
 
   it('del mismo día solo cuenta una sesión que empezó antes que la actual', () => {
@@ -60,17 +54,56 @@ describe('ultimaVez', () => {
     );
     const tarde = conMarcas(empezada(sesion('tarde', { fecha: '2026-12-10' }), '18:00'), 'a', [1]);
     const actualManana = empezada(actual, '09:00');
-    const nombre = 'Peso muerto rumano con mancuernas';
-    expect(ultimaVez([manana, tarde], actualManana, nombre)?.fecha).toBe('2026-12-10');
-    expect(ultimaVez([tarde], actualManana, nombre)).toBeNull();
+    expect(seriesPrevias([manana, tarde], actualManana, nombre)).toHaveLength(1);
+    expect(seriesPrevias([tarde], actualManana, nombre)).toEqual([]);
   });
 
   it('cuenta la alternativa con su propio nombre', () => {
     let anterior = sesion('anterior', { fecha: '2026-12-01' });
     anterior = { ...anterior, registro: alternarAlternativa(anterior.registro, 'b') };
     anterior = conMarcas(anterior, 'b', [0]);
-    expect(ultimaVez([anterior], actual, 'Dominadas asistidas')?.fecha).toBe('2026-12-01');
-    expect(ultimaVez([anterior], actual, 'Jalón al pecho')).toBeNull();
+    expect(seriesPrevias([anterior], actual, 'Dominadas asistidas')).toHaveLength(1);
+    expect(seriesPrevias([anterior], actual, 'Jalón al pecho')).toEqual([]);
+  });
+});
+
+describe('maximoPrevio', () => {
+  const hecho = (peso: number | null, cantidad: number, unidad: 'lb' | 'kg' = 'lb') => ({
+    peso,
+    unidad,
+    cantidad,
+    rir: null,
+  });
+  // 30×8, 30×8 y 30×10
+  const previas = [hecho(30, 8), hecho(30, 8), hecho(30, 10)];
+
+  it('es lo más que se hizo con ese peso', () => {
+    expect(maximoPrevio(previas, { peso: 30, unidad: 'lb', cantidad: 8 })).toBe(10);
+  });
+
+  it('no sale si el renglón pide más de lo que se ha hecho', () => {
+    expect(maximoPrevio(previas, { peso: 30, unidad: 'lb', cantidad: 12 })).toBeNull();
+  });
+
+  it('no sale con un peso que nunca se levantó', () => {
+    expect(maximoPrevio(previas, { peso: 35, unidad: 'lb', cantidad: 8 })).toBeNull();
+  });
+
+  it('compara el peso aunque se haya registrado en otra unidad', () => {
+    expect(maximoPrevio(previas, { peso: 13.6, unidad: 'kg', cantidad: 8 })).toBe(10);
+  });
+
+  it('con la cantidad vacía muestra lo más que se hizo con ese peso', () => {
+    expect(maximoPrevio(previas, { peso: 30, unidad: 'lb', cantidad: null })).toBe(10);
+  });
+
+  it('sin peso (peso corporal) compara solo con series sin peso', () => {
+    const dominadas = [hecho(null, 6), hecho(null, 8), hecho(10, 12)];
+    expect(maximoPrevio(dominadas, { peso: null, unidad: 'lb', cantidad: 6 })).toBe(8);
+  });
+
+  it('sin historial no hay récord', () => {
+    expect(maximoPrevio([], { peso: 30, unidad: 'lb', cantidad: 8 })).toBeNull();
   });
 });
 
