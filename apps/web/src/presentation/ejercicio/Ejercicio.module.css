@@ -118,15 +118,6 @@
   border-radius: var(--radio-sm);
 }
 
-.ultima {
-  margin: 0;
-  padding: var(--esp-2) var(--esp-3);
-  font-size: var(--texto-xs);
-  font-variant-numeric: tabular-nums;
-  background: var(--sunk);
-  border-left: 3px solid var(--accent);
-}
-
 .tabla {
   width: 100%;
   border-collapse: separate;
@@ -185,6 +176,15 @@
   text-align: center;
 }
 
+.maximo {
+  width: 36px;
+  padding-inline: 0;
+  font-size: var(--texto-lg);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--muted);
+}
+
 .aproximacion .numero {
   font-size: var(--texto-sm);
   color: var(--muted);
@@ -232,17 +232,18 @@
 }
 
 .tabla th:nth-child(2) {
-  width: 31%;
+  width: 29%;
 }
 
 .tabla th:nth-child(3),
-.tabla th:nth-child(4) {
-  width: 23%;
+.tabla th:nth-child(5) {
+  width: 22%;
 }
 
 /* Sin la flecha nativa, que en una columna angosta tapa el valor. */
 .tabla select {
   appearance: none;
+  min-width: var(--toque-min);
   text-align-last: center;
 }
 

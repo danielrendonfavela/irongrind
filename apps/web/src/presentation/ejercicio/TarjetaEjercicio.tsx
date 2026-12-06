@@ -4,7 +4,7 @@ import {
   nombreEnUso,
   type EjercicioPlan,
   type RegistroEjercicio,
-  type UltimaVez,
+  type SerieAnterior,
   type Unidad,
 } from '@irongrind/core';
 import { clases } from '../ui/clases';
@@ -13,20 +13,19 @@ import { BotonAlternativa, ControlSeries, EnlaceOmitir } from './AccionesEjercic
 import styles from './Ejercicio.module.css';
 import { Prescripcion } from './Prescripcion';
 import { TablaSeries } from './TablaSeries';
-import { textoUltimaVez } from './textos';
 import type { Cambiar } from './tipos';
 
 interface Props {
   ejercicio: EjercicioPlan;
   registro: RegistroEjercicio;
   unidad: Unidad;
-  ultima: UltimaVez | null;
+  previas: SerieAnterior[];
   cambiar: Cambiar;
   alMarcar: (indice: number) => void;
 }
 
 export function TarjetaEjercicio(props: Props) {
-  const { ejercicio, registro, unidad, ultima, cambiar } = props;
+  const { ejercicio, registro, unidad, cambiar } = props;
   const { completo } = avanceEjercicio(registro);
   const nombre = nombreEnUso(ejercicio, registro);
   return (
@@ -47,7 +46,6 @@ export function TarjetaEjercicio(props: Props) {
       )}
       {ejercicio.indicaciones && <p className={ui.tenue}>{ejercicio.indicaciones}</p>}
       <BotonAlternativa {...props} />
-      {ultima && <p className={styles.ultima}>{textoUltimaVez(ultima, unidad)}</p>}
       {!registro.omitido && <TablaSeries {...props} />}
       <textarea
         className={ui.area}

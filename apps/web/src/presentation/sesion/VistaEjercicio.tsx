@@ -1,7 +1,7 @@
 import {
   nombreEnUso,
   obtenerRegistroEjercicio,
-  ultimaVez,
+  seriesPrevias,
   type EjercicioPlan,
   type Preferencias,
   type RegistroSesion,
@@ -56,7 +56,7 @@ export function VistaEjercicio({ sesion, registro, ejercicio, ...resto }: Props)
         ejercicio={ejercicio}
         registro={suyo}
         unidad={unidad}
-        ultima={ultimaVez(resto.sesiones, sesion, nombreEnUso(ejercicio, suyo))}
+        previas={seriesPrevias(resto.sesiones, sesion, nombreEnUso(ejercicio, suyo))}
         cambiar={resto.cambiar}
         alMarcar={resto.alMarcar}
       />
