@@ -154,11 +154,6 @@
   border-radius: var(--radio-md);
 }
 
-/* Sin un mínimo, la tabla lo encoge hasta que el RIR no se puede tocar. */
-.tabla select {
-  min-width: var(--toque-min);
-}
-
 .hecha td {
   background: var(--done-soft);
 }
@@ -237,17 +232,18 @@
 }
 
 .tabla th:nth-child(2) {
-  width: 31%;
+  width: 29%;
 }
 
 .tabla th:nth-child(3),
-.tabla th:nth-child(4) {
-  width: 23%;
+.tabla th:nth-child(5) {
+  width: 22%;
 }
 
 /* Sin la flecha nativa, que en una columna angosta tapa el valor. */
 .tabla select {
   appearance: none;
+  min-width: var(--toque-min);
   text-align-last: center;
 }
 
