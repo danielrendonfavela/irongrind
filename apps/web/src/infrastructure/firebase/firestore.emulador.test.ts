@@ -66,6 +66,10 @@ describe('reglas de seguridad', () => {
     await assertSucceeds(getDoc(ruta(como('ana'))));
   });
 
+  it('una app sin actualizar todavía puede guardar con la versión anterior', async () => {
+    await assertSucceeds(setDoc(ruta(como('ana')), { ...documento, schemaVersion: 1 }));
+  });
+
   it('otro usuario no puede leer ni escribir', async () => {
     await assertSucceeds(setDoc(ruta(como('ana')), documento));
     await assertFails(getDoc(ruta(como('beto'))));
@@ -91,7 +95,7 @@ describe('reglas de seguridad', () => {
   it('rechaza documentos con otra forma', async () => {
     const db = como('ana');
     await assertFails(setDoc(ruta(db), { ...documento, extra: true }));
-    await assertFails(setDoc(ruta(db), { ...documento, schemaVersion: 2 }));
+    await assertFails(setDoc(ruta(db), { ...documento, schemaVersion: 3 }));
     await assertFails(setDoc(ruta(db), { ...documento, plan: { ...plan, fecha: 'hoy' } }));
     await assertFails(setDoc(ruta(db), { schemaVersion: 1, plan }));
   });

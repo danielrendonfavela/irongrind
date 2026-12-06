@@ -44,7 +44,7 @@ export function Cierre({ registro, estadisticas, cambiar, alTerminar }: Props) {
       <Textos registro={registro} cambiar={cambiar} />
       {registro.fin ? (
         <>
-          <Resumen inicio={registro.inicio} fin={registro.fin} estadisticas={estadisticas} />
+          <Resumen registro={registro} fin={registro.fin} estadisticas={estadisticas} />
           <button
             className={clases(ui.boton, ui.chico)}
             onClick={() => {

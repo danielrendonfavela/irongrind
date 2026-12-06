@@ -1,4 +1,9 @@
-import { historialEjercicio, resumirSesiones, type ArchivoSesiones } from '@irongrind/core';
+import {
+  duracionMin,
+  historialEjercicio,
+  resumirSesiones,
+  type ArchivoSesiones,
+} from '@irongrind/core';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { comoTexto, fallo } from './respuesta';
@@ -19,13 +24,15 @@ export function registrarLectura(servidor: McpServer, archivo: ArchivoSesiones):
     'ver_sesion',
     {
       description:
-        'Una sesión completa: el plan y lo registrado (pesos, reps, RIR, notas, molestias, RPE).',
+        'Una sesión completa: el plan y lo registrado (pesos, reps, RIR, notas, molestias, RPE) y su duración en minutos sin contar las pausas.',
       inputSchema: z.object({ id: z.string() }),
       annotations: soloLectura,
     },
     async ({ id }) => {
       const sesion = await archivo.obtener(id);
-      return sesion ? comoTexto(sesion) : fallo([`No existe la sesión "${id}".`]);
+      return sesion
+        ? comoTexto({ ...sesion, duracionMin: duracionMin(sesion.registro) })
+        : fallo([`No existe la sesión "${id}".`]);
     },
   );
 

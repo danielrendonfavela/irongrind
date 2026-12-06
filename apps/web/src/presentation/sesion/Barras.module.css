@@ -49,3 +49,21 @@
   background: var(--done);
   transition: width 0.3s;
 }
+
+.estado {
+  display: block;
+  font-size: var(--texto-2xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* Detenido se lee por el texto "En pausa"; el gris apagado solo lo refuerza. */
+.controles .apagado {
+  color: var(--muted);
+}
+
+.detenido > i {
+  background: var(--muted);
+}

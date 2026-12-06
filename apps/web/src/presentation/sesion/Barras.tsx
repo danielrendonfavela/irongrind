@@ -1,4 +1,4 @@
-import type { Estadisticas, RegistroSesion } from '@irongrind/core';
+import { enPausa, type Estadisticas, type RegistroSesion } from '@irongrind/core';
 import { clases } from '../ui/clases';
 import ui from '../ui/controles.module.css';
 import styles from './Barras.module.css';
@@ -8,6 +8,8 @@ interface PropsLista {
   registro: RegistroSesion;
   estadisticas: Estadisticas;
   alEmpezar: () => void;
+  alPausar: () => void;
+  alReanudar: () => void;
 }
 
 /** Lo de toda la sesión, al alcance del pulgar bajo la lista. */
@@ -17,13 +19,16 @@ export function BarraLista({ registro, estadisticas, ...acciones }: PropsLista) 
   return (
     <div className={styles.barra}>
       {registro.inicio && (
-        <div className={styles.progreso} aria-hidden="true">
+        <div
+          className={clases(styles.progreso, enPausa(registro) && styles.detenido)}
+          aria-hidden="true"
+        >
           <i style={{ width: `${String(avance)}%` }} />
         </div>
       )}
       <div className={styles.controles}>
         {registro.inicio ? (
-          <Reloj inicio={registro.inicio} fin={registro.fin} className={styles.reloj} />
+          <Tiempo registro={registro} {...acciones} />
         ) : (
           <button
             className={clases(ui.boton, ui.primario, styles.principal)}
@@ -34,6 +39,33 @@ export function BarraLista({ registro, estadisticas, ...acciones }: PropsLista) 
         )}
       </div>
     </div>
+  );
+}
+
+function Tiempo({
+  registro,
+  alPausar,
+  alReanudar,
+}: Omit<PropsLista, 'estadisticas' | 'alEmpezar'>) {
+  const pausada = enPausa(registro);
+  return (
+    <>
+      <div>
+        {pausada && <span className={styles.estado}>En pausa</span>}
+        <Reloj registro={registro} className={clases(styles.reloj, pausada && styles.apagado)} />
+      </div>
+      {!registro.fin && (
+        <button
+          className={clases(ui.boton, pausada && ui.primario, styles.conIcono)}
+          onClick={pausada ? alReanudar : alPausar}
+        >
+          <svg className={ui.icono} viewBox="0 0 24 24" aria-hidden="true">
+            {pausada ? <path d="M7 5l12 7-12 7z" /> : <path d="M8 5v14M16 5v14" />}
+          </svg>
+          {pausada ? 'Reanudar' : 'Pausar'}
+        </button>
+      )}
+    </>
   );
 }
 

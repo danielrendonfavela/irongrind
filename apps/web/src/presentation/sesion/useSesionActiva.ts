@@ -5,6 +5,8 @@ import {
   empezar,
   estadoDeSesion,
   obtenerRegistroEjercicio,
+  pausar,
+  reanudar,
   type Alarma,
   type EjercicioPlan,
   type Lista,
@@ -39,6 +41,16 @@ export function useSesionActiva({ sesion, repositorio, dispositivo }: Props) {
     cambiar((r) => empezar(r, new Date()));
   }
 
+  function pausarSesion() {
+    cambiar((r) => pausar(r, new Date()));
+    descanso.pausar();
+  }
+
+  function reanudarSesion() {
+    cambiar((r) => reanudar(r, new Date()));
+    descanso.reanudar();
+  }
+
   function marcar(ejercicio: EjercicioPlan, indice: number) {
     dispositivo.alarma.preparar();
     const siguiente = alternarSerieHecha(registro, ejercicio.id, indice, new Date());
@@ -53,5 +65,15 @@ export function useSesionActiva({ sesion, repositorio, dispositivo }: Props) {
     cambiar((r) => alternarPaso(r, lista, indice));
   };
 
-  return { registro, cambiar, guardado, descanso, comenzar, marcar, alternar };
+  return {
+    registro,
+    cambiar,
+    guardado,
+    descanso,
+    comenzar,
+    pausar: pausarSesion,
+    reanudar: reanudarSesion,
+    marcar,
+    alternar,
+  };
 }
