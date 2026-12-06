@@ -5,6 +5,7 @@ import { crearAlarma } from './infrastructure/dispositivo/alarma';
 import { pantalla } from './infrastructure/dispositivo/pantalla';
 import { portapapeles } from './infrastructure/dispositivo/portapapeles';
 import { preferencias } from './infrastructure/dispositivo/preferencias';
+import { evitarZoom } from './infrastructure/dispositivo/sinZoom';
 import { App, type Servicios } from './presentation/App';
 import './presentation/styles/tokens.css';
 import './presentation/styles/base.css';
@@ -64,4 +65,5 @@ async function arrancar() {
 }
 
 mantenerAlDia();
+evitarZoom();
 void arrancar();
