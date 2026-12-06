@@ -1,39 +1,39 @@
 import type { Pantalla } from '@irongrind/core';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect } from 'react';
 
-export function usePantalla(pantalla: Pantalla) {
-  const [encendida, setEncendida] = useState(false);
-  const soltar = useRef<(() => void) | null>(null);
-
-  const encender = useCallback(async () => {
-    try {
-      soltar.current?.();
-      soltar.current = await pantalla.mantenerEncendida();
-      setEncendida(true);
-    } catch {
-      // El navegador lo negó (batería baja, sin soporte): el botón lo refleja.
-      setEncendida(false);
-    }
-  }, [pantalla]);
-
-  const apagar = useCallback(() => {
-    soltar.current?.();
-    soltar.current = null;
-    setEncendida(false);
-  }, []);
-
-  // El sistema suelta el bloqueo al salir de la app; al volver hay que pedirlo otra vez.
+/** Mantiene la pantalla encendida mientras `mantener` sea verdadero. */
+export function usePantalla(pantalla: Pantalla, mantener: boolean) {
   useEffect(() => {
-    const volver = () => {
-      if (encendida && document.visibilityState === 'visible') void encender();
+    if (!mantener) return;
+    let soltar: (() => void) | null = null;
+    let cerrado = false;
+
+    const pedir = () => {
+      pantalla.mantenerEncendida().then(
+        (liberar) => {
+          if (cerrado) {
+            liberar();
+            return;
+          }
+          soltar?.();
+          soltar = liberar;
+        },
+        () => {
+          // El iPhone lo negó (bajo consumo, sin soporte): no hay nada que reintentar ni mostrar.
+        },
+      );
     };
-    document.addEventListener('visibilitychange', volver);
+    // El sistema suelta el bloqueo al salir de la app; al volver hay que pedirlo otra vez.
+    const alVolver = () => {
+      if (document.visibilityState === 'visible') pedir();
+    };
+
+    pedir();
+    document.addEventListener('visibilitychange', alVolver);
     return () => {
-      document.removeEventListener('visibilitychange', volver);
+      cerrado = true;
+      soltar?.();
+      document.removeEventListener('visibilitychange', alVolver);
     };
-  }, [encendida, encender]);
-
-  useEffect(() => () => soltar.current?.(), []);
-
-  return { encendida, encender, apagar };
+  }, [pantalla, mantener]);
 }

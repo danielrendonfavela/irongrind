@@ -176,12 +176,7 @@ function Barra(props: PropsVista) {
     <BarraLista
       registro={activa.registro}
       estadisticas={calcularEstadisticas({ ...sesion, registro: activa.registro }, 'lb')}
-      pantallaEncendida={activa.pantalla.encendida}
       alEmpezar={activa.comenzar}
-      alAlternarPantalla={() => {
-        if (activa.pantalla.encendida) activa.pantalla.apagar();
-        else void activa.pantalla.encender();
-      }}
     />
   );
 }
