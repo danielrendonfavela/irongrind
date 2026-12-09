@@ -8,7 +8,7 @@ import {
   type SesionRepository,
 } from '@irongrind/core';
 import { TarjetaDescanso } from '../descanso/TarjetaDescanso';
-import { useEffect, useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { clases } from '../ui/clases';
 import ui from '../ui/controles.module.css';
 import { BarraLista, BarraPasos } from './Barras';
@@ -19,6 +19,8 @@ import { PlanDelDia } from './PlanDelDia';
 import { Regreso } from './Regreso';
 import styles from './Sesion.module.css';
 import { textoGuardado } from './textoGuardado';
+import { useAltoDelPie } from './useAltoDelPie';
+import { useRegresarConElDedo } from './useRegresarConElDedo';
 import { useSesionActiva, type DispositivoServicios } from './useSesionActiva';
 import { useVista } from './useVista';
 import { VistaEjercicio } from './VistaEjercicio';
@@ -38,17 +40,10 @@ type Navegacion = ReturnType<typeof useVista>;
 export function SesionActiva(props: Props) {
   const s = useSesionActiva(props);
   const nav = useVista(props.sesion.plan.ejercicios.map((e) => e.id));
-  const pantalla = useRef<HTMLDivElement>(null);
-  const pie = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const observador = new ResizeObserver(([medida]) => {
-      pantalla.current?.style.setProperty('--alto-pie', `${String(medida?.target.clientHeight)}px`);
-    });
-    if (pie.current) observador.observe(pie.current);
-    return () => {
-      observador.disconnect();
-    };
-  }, []);
+  useRegresarConElDedo(nav.vista.en !== 'lista', () => {
+    nav.abrir({ en: 'lista' });
+  });
+  const { pantalla, pie } = useAltoDelPie();
   return (
     <div ref={pantalla} className={styles.pantallaSesion}>
       <div
