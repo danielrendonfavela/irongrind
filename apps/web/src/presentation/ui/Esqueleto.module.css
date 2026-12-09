@@ -1,0 +1,40 @@
+.pieza {
+  display: block;
+  flex: none;
+  animation: parpadeo 1s ease-in-out infinite alternate;
+}
+
+.linea {
+  width: 100%;
+  height: 1lh;
+  background: var(--sunk) padding-box;
+  border-block: 3px solid transparent;
+  border-radius: var(--radio-sm);
+}
+
+.bloque {
+  width: 100%;
+  height: var(--toque-min);
+  background: var(--sunk);
+  border-radius: var(--radio-lg);
+}
+
+/* Hueco por dentro, como el anillo de avance. */
+.circulo {
+  width: 48px;
+  height: 48px;
+  border: 4px solid var(--sunk);
+  border-radius: 50%;
+}
+
+@keyframes parpadeo {
+  to {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pieza {
+    animation: none;
+  }
+}

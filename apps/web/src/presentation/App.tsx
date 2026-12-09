@@ -9,6 +9,7 @@ import { useEffect, useMemo, useState } from 'react';
 import styles from './App.module.css';
 import { ConectarAsistente } from './conectar/ConectarAsistente';
 import { Entrada } from './Entrada';
+import { EsqueletoSesiones } from './sesion/EsqueletoSesiones';
 import { PantallaSesiones } from './sesion/PantallaSesiones';
 import type { DispositivoServicios } from './sesion/useSesionActiva';
 import ui from './ui/controles.module.css';
@@ -36,8 +37,8 @@ export function App({ servicios }: { servicios: Servicios }) {
   return (
     <main className={styles.pagina}>
       {/* En la sesión el espacio es para la rutina. */}
-      {(!usuario || servicios.solicitudDeAcceso) && <p className={ui.eyebrow}>IronGrind</p>}
-      {usuario === undefined && <p>Cargando…</p>}
+      {(usuario === null || servicios.solicitudDeAcceso) && <p className={ui.eyebrow}>IronGrind</p>}
+      {usuario === undefined && <EsqueletoSesiones />}
       {usuario === null && <Entrada autenticacion={autenticacion} />}
       {usuario && repositorio && (
         <Contenido

@@ -5,6 +5,7 @@ import { useImportar } from '../importar/useImportar';
 import { clases } from '../ui/clases';
 import ui from '../ui/controles.module.css';
 import { SelectorRutina } from '../calendario/SelectorRutina';
+import { EsqueletoSesiones } from './EsqueletoSesiones';
 import { SesionActiva } from './SesionActiva';
 import { useSesionAbierta } from './useSesionAbierta';
 import type { DispositivoServicios } from './useSesionActiva';
@@ -35,14 +36,15 @@ export function PantallaSesiones({ usuarioId, repositorio, dispositivo, alSalir 
   const { abierta, elegir } = useSesionAbierta(sesiones, dispositivo.preferencias);
   const importacion = useImportar(repositorio, elegir);
 
-  if (fallo || !guardadas) {
+  if (fallo) {
     return (
       <>
-        {fallo ? <SinAcceso usuarioId={usuarioId} /> : <p>Cargando sesiones…</p>}
+        <SinAcceso usuarioId={usuarioId} />
         <BotonSalir alSalir={alSalir} />
       </>
     );
   }
+  if (!guardadas) return <EsqueletoSesiones />;
 
   if (importacion.importando) {
     return (
