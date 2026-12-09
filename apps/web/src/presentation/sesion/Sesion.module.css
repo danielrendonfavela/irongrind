@@ -81,6 +81,28 @@
   color: var(--muted);
 }
 
+.enPausa {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.cintaPausa {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-2);
+  padding: var(--esp-2) var(--esp-3);
+  font-weight: 600;
+  background: var(--sunk);
+  border-radius: var(--radio-xl);
+}
+
+.cintaPausa button {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
 .posicion > span {
   min-width: 0;
   font: inherit;

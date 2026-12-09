@@ -78,6 +78,10 @@ export interface RegistroEjercicio {
 export interface RegistroSesion {
   inicio?: string;
   fin?: string;
+  /** Segundos que la sesión estuvo en pausa, sin contar la pausa de ahora. */
+  pausadoSeg?: number;
+  /** Desde cuándo está en pausa (ISO 8601). Ausente si el tiempo corre. */
+  pausadoDesde?: string;
   calentamiento: boolean[];
   cierre: boolean[];
   ejercicios: Record<string, RegistroEjercicio>;

@@ -89,6 +89,7 @@ function Contenido(props: PropsVista) {
           activa.marcar(ejercicio, indice);
         }}
         alVolver={volver}
+        alReanudar={activa.reanudar}
       />
     );
   }
@@ -177,6 +178,8 @@ function Barra(props: PropsVista) {
       registro={activa.registro}
       estadisticas={calcularEstadisticas({ ...sesion, registro: activa.registro }, 'lb')}
       alEmpezar={activa.comenzar}
+      alPausar={activa.pausar}
+      alReanudar={activa.reanudar}
     />
   );
 }

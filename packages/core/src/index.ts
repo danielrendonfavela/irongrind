@@ -70,6 +70,7 @@ export {
   type SerieRegistrada,
   type Sesion,
 } from './domain/sesion';
+export { duracionMin, enPausa, pausar, reanudar, segundosActivos } from './domain/pausa';
 export { descansoTras, etiquetasSeries, type Descanso } from './domain/siguientePaso';
 export { convertirPeso, convertirTexto, pesoParaMostrar, type Unidad } from './domain/unidades';
 export {

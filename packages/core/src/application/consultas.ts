@@ -1,4 +1,5 @@
 import { calcularEstadisticas } from '../domain/estadisticas';
+import { duracionMin } from '../domain/pausa';
 import { claveEjercicio, type SerieAnterior } from '../domain/historial';
 import { estadoDeSesion, nombreEnUso, type EstadoSesion, type Medida } from '../domain/sesion';
 import type { ArchivoSesiones } from './puertos';
@@ -8,6 +9,8 @@ export interface ResumenSesion {
   fecha: string;
   titulo: string;
   estado: EstadoSesion;
+  /** Sin contar las pausas. `null` si la sesión no ha terminado. */
+  duracionMin: number | null;
   seriesHechas: number;
   seriesTotales: number;
   volumenLb: number;
@@ -25,6 +28,7 @@ export async function resumirSesiones(archivo: ArchivoSesiones): Promise<Resumen
         fecha: s.plan.fecha,
         titulo: s.plan.titulo,
         estado: estadoDeSesion(s.registro),
+        duracionMin: duracionMin(s.registro),
         seriesHechas: hechas,
         seriesTotales: totales,
         volumenLb: volumen,

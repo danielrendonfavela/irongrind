@@ -1,4 +1,5 @@
 import { canonico } from './canonico';
+import { reanudar } from './pausa';
 import type {
   Energia,
   EjercicioPlan,
@@ -85,7 +86,9 @@ export function alternarSerieHecha(
     serie.hecha ? { ...serie, hecha: false } : { ...serie, hecha: true, hora: momento },
   );
   const marco = obtenerRegistroEjercicio(actualizado, ejercicioId).series[indice]?.hecha;
-  return marco && !actualizado.inicio ? { ...actualizado, inicio: momento } : actualizado;
+  if (!marco) return actualizado;
+  const corriendo = reanudar(actualizado, ahora);
+  return corriendo.inicio ? corriendo : { ...corriendo, inicio: momento };
 }
 
 /**
@@ -170,7 +173,8 @@ export function empezar(registro: RegistroSesion, ahora: Date): RegistroSesion {
 
 export function terminar(registro: RegistroSesion, ahora: Date): RegistroSesion {
   const momento = ahora.toISOString();
-  return { ...registro, inicio: registro.inicio ?? momento, fin: momento };
+  const corriendo = reanudar(registro, ahora);
+  return { ...corriendo, inicio: corriendo.inicio ?? momento, fin: momento };
 }
 
 export function reabrir(registro: RegistroSesion): RegistroSesion {
