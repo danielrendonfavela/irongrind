@@ -1,7 +1,8 @@
 import {
+  enPausa,
   nombreEnUso,
   obtenerRegistroEjercicio,
-  ultimaVez,
+  seriesPrevias,
   type EjercicioPlan,
   type Preferencias,
   type RegistroSesion,
@@ -10,6 +11,7 @@ import {
 } from '@irongrind/core';
 import { TarjetaEjercicio } from '../ejercicio/TarjetaEjercicio';
 import type { Cambiar } from '../ejercicio/tipos';
+import { CintaPausa } from './CintaPausa';
 import { Reloj } from './Reloj';
 import styles from './Sesion.module.css';
 import { useUnidades } from './useUnidades';
@@ -24,6 +26,7 @@ interface Props {
   cambiar: Cambiar;
   alMarcar: (indice: number) => void;
   alVolver: () => void;
+  alReanudar: () => void;
 }
 
 export function VistaEjercicio({ sesion, registro, ejercicio, ...resto }: Props) {
@@ -39,7 +42,8 @@ export function VistaEjercicio({ sesion, registro, ejercicio, ...resto }: Props)
           {registro.inicio && (
             <>
               {' · '}
-              <Reloj inicio={registro.inicio} fin={registro.fin} />
+              {enPausa(registro) && <span className={styles.enPausa}>En pausa · </span>}
+              <Reloj registro={registro} />
             </>
           )}
         </span>
@@ -51,12 +55,13 @@ export function VistaEjercicio({ sesion, registro, ejercicio, ...resto }: Props)
           }}
         />
       </Regreso>
+      {enPausa(registro) && <CintaPausa alReanudar={resto.alReanudar} />}
       <TarjetaEjercicio
         key={ejercicio.id}
         ejercicio={ejercicio}
         registro={suyo}
         unidad={unidad}
-        ultima={ultimaVez(resto.sesiones, sesion, nombreEnUso(ejercicio, suyo))}
+        previas={seriesPrevias(resto.sesiones, sesion, nombreEnUso(ejercicio, suyo))}
         cambiar={resto.cambiar}
         alMarcar={resto.alMarcar}
       />

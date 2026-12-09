@@ -19,6 +19,8 @@ import { PlanDelDia } from './PlanDelDia';
 import { Regreso } from './Regreso';
 import styles from './Sesion.module.css';
 import { textoGuardado } from './textoGuardado';
+import { useAltoDelPie } from './useAltoDelPie';
+import { useRegresarConElDedo } from './useRegresarConElDedo';
 import { useSesionActiva, type DispositivoServicios } from './useSesionActiva';
 import { useVista } from './useVista';
 import { VistaEjercicio } from './VistaEjercicio';
@@ -38,8 +40,12 @@ type Navegacion = ReturnType<typeof useVista>;
 export function SesionActiva(props: Props) {
   const s = useSesionActiva(props);
   const nav = useVista(props.sesion.plan.ejercicios.map((e) => e.id));
+  useRegresarConElDedo(nav.vista.en !== 'lista', () => {
+    nav.abrir({ en: 'lista' });
+  });
+  const { pantalla, pie } = useAltoDelPie();
   return (
-    <div className={styles.pantallaSesion}>
+    <div ref={pantalla} className={styles.pantallaSesion}>
       <div
         key={nav.clave}
         className={clases(styles.vista, nav.sentido ? styles[nav.sentido] : false)}
@@ -50,7 +56,7 @@ export function SesionActiva(props: Props) {
         {textoGuardado(s.guardado)}
       </p>
       {/* Un solo pie para todas las vistas: así el descanso no se reinicia al navegar. */}
-      <div className={styles.pie}>
+      <div ref={pie} className={styles.pie}>
         <TarjetaDescanso descanso={s.descanso} />
         <Barra {...props} activa={s} nav={nav} />
       </div>
@@ -89,6 +95,7 @@ function Contenido(props: PropsVista) {
           activa.marcar(ejercicio, indice);
         }}
         alVolver={volver}
+        alReanudar={activa.reanudar}
       />
     );
   }
@@ -176,12 +183,9 @@ function Barra(props: PropsVista) {
     <BarraLista
       registro={activa.registro}
       estadisticas={calcularEstadisticas({ ...sesion, registro: activa.registro }, 'lb')}
-      pantallaEncendida={activa.pantalla.encendida}
       alEmpezar={activa.comenzar}
-      alAlternarPantalla={() => {
-        if (activa.pantalla.encendida) activa.pantalla.apagar();
-        else void activa.pantalla.encender();
-      }}
+      alPausar={activa.pausar}
+      alReanudar={activa.reanudar}
     />
   );
 }

@@ -17,7 +17,7 @@ service cloud.firestore {
         let datos = request.resource.data;
         return datos.keys().hasOnly(['schemaVersion', 'plan', 'registro'])
           && datos.keys().hasAll(['schemaVersion', 'plan', 'registro'])
-          && datos.schemaVersion == 1
+          && datos.schemaVersion in [1, 2]
           && datos.plan is map
           && datos.plan.fecha is string
           && datos.plan.fecha.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')

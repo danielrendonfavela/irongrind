@@ -3,7 +3,10 @@ import {
   alternarSerieHecha,
   descansoTras,
   empezar,
+  estadoDeSesion,
   obtenerRegistroEjercicio,
+  pausar,
+  reanudar,
   type Alarma,
   type EjercicioPlan,
   type Lista,
@@ -32,11 +35,20 @@ interface Props {
 export function useSesionActiva({ sesion, repositorio, dispositivo }: Props) {
   const { registro, cambiar, guardado } = useRegistro(sesion, repositorio);
   const descanso = useDescanso(dispositivo.alarma);
-  const pantalla = usePantalla(dispositivo.pantalla);
+  usePantalla(dispositivo.pantalla, estadoDeSesion(registro) === 'en_curso');
 
   function comenzar() {
     cambiar((r) => empezar(r, new Date()));
-    void pantalla.encender();
+  }
+
+  function pausarSesion() {
+    cambiar((r) => pausar(r, new Date()));
+    descanso.pausar();
+  }
+
+  function reanudarSesion() {
+    cambiar((r) => reanudar(r, new Date()));
+    descanso.reanudar();
   }
 
   function marcar(ejercicio: EjercicioPlan, indice: number) {
@@ -44,7 +56,6 @@ export function useSesionActiva({ sesion, repositorio, dispositivo }: Props) {
     const siguiente = alternarSerieHecha(registro, ejercicio.id, indice, new Date());
     cambiar(() => siguiente);
     if (!obtenerRegistroEjercicio(siguiente, ejercicio.id).series[indice]?.hecha) return;
-    if (!registro.inicio) void pantalla.encender();
     const toca = descansoTras({ ...sesion, registro: siguiente }, ejercicio.id);
     if (toca) descanso.empezar(toca);
     else descanso.parar();
@@ -54,5 +65,15 @@ export function useSesionActiva({ sesion, repositorio, dispositivo }: Props) {
     cambiar((r) => alternarPaso(r, lista, indice));
   };
 
-  return { registro, cambiar, guardado, descanso, pantalla, comenzar, marcar, alternar };
+  return {
+    registro,
+    cambiar,
+    guardado,
+    descanso,
+    comenzar,
+    pausar: pausarSesion,
+    reanudar: reanudarSesion,
+    marcar,
+    alternar,
+  };
 }

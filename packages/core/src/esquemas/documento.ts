@@ -10,10 +10,14 @@ export function documentoDeSesion({ plan, registro }: Omit<Sesion, 'id'>): Docum
   return { schemaVersion: VERSION_ESQUEMA_SESION, plan, registro };
 }
 
-/** Valida lo leído de la base. Una versión desconocida no se interpreta a ciegas. */
+/**
+ * Valida lo leído de la base. Una versión desconocida no se interpreta a ciegas.
+ * v1 → v2 solo agregó campos opcionales (las pausas): un documento v1 se lee tal cual, sin pausas,
+ * y queda en v2 la siguiente vez que se guarda.
+ */
 export function sesionDesdeDocumento(id: string, datos: unknown): ResultadoValidacion<Sesion> {
   const version = (datos as { schemaVersion?: unknown } | null | undefined)?.schemaVersion;
-  if (version !== VERSION_ESQUEMA_SESION) {
+  if (version !== 1 && version !== VERSION_ESQUEMA_SESION) {
     return { ok: false, errores: [`schemaVersion: versión no soportada (${String(version)})`] };
   }
   return validar(sesionSchema, { ...(datos as object), id });

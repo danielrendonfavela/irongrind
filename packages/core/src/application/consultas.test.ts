@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { alternarSerieHecha, anotarEjercicio } from '../domain/registro';
+import { pausar, reanudar } from '../domain/pausa';
+import { alternarSerieHecha, anotarEjercicio, empezar, terminar } from '../domain/registro';
 import { archivoEnMemoria } from '../pruebas/archivoEnMemoria';
 import { sesion } from '../pruebas/fabricas';
 import { historialEjercicio, resumirSesiones } from './consultas';
@@ -18,6 +19,20 @@ describe('consultas del asistente', () => {
     expect(resumen.map((r) => [r.id, r.estado, r.seriesHechas])).toEqual([
       ['nueva', 'planeada', 0],
       ['vieja', 'en_curso', 1],
+    ]);
+  });
+
+  it('la duración de una sesión terminada no cuenta sus pausas', async () => {
+    const a = (hora: string) => new Date(`2026-12-04T${hora}:00.000Z`);
+    const s = sesion('con-pausa', { fecha: '2026-12-04' });
+    let registro = empezar(s.registro, a('10:00'));
+    registro = reanudar(pausar(registro, a('10:10')), a('10:25'));
+    const terminada = { ...s, registro: terminar(registro, a('10:45')) };
+    const { archivo } = archivoEnMemoria([terminada, sesion('abierta')]);
+    const resumen = await resumirSesiones(archivo);
+    expect(resumen.map((r) => [r.id, r.duracionMin])).toEqual([
+      ['con-pausa', 30],
+      ['abierta', null],
     ]);
   });
 

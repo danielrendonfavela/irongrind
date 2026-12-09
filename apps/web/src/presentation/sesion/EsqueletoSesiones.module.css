@@ -1,0 +1,18 @@
+.objetivo {
+  padding: var(--esp-3) 0;
+  font-size: var(--texto-sm);
+}
+
+.letra {
+  display: flex;
+  justify-content: center;
+}
+
+.dia {
+  cursor: default;
+}
+
+/* El lugar de la flecha de cada renglón. */
+.flecha {
+  width: 16px;
+}

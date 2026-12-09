@@ -14,7 +14,7 @@ import type {
 z.config(es());
 
 /** Versión de la forma de los documentos guardados. Ver el skill db-migrations. */
-export const VERSION_ESQUEMA_SESION = 1;
+export const VERSION_ESQUEMA_SESION = 2;
 
 const unidad = z.enum(['lb', 'kg']);
 const medida = z.enum(['reps', 'segundos', 'metros']);
@@ -86,6 +86,8 @@ const registroEjercicio = z.object({
 const registroSesion = z.object({
   inicio: fechaIso.exactOptional(),
   fin: fechaIso.exactOptional(),
+  pausadoSeg: z.number().int().nonnegative().exactOptional(),
+  pausadoDesde: fechaIso.exactOptional(),
   calentamiento: z.array(z.boolean()),
   cierre: z.array(z.boolean()),
   ejercicios: z.record(z.string(), registroEjercicio),
