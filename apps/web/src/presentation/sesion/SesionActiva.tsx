@@ -8,7 +8,7 @@ import {
   type SesionRepository,
 } from '@irongrind/core';
 import { TarjetaDescanso } from '../descanso/TarjetaDescanso';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { clases } from '../ui/clases';
 import ui from '../ui/controles.module.css';
 import { BarraLista, BarraPasos } from './Barras';
@@ -38,8 +38,19 @@ type Navegacion = ReturnType<typeof useVista>;
 export function SesionActiva(props: Props) {
   const s = useSesionActiva(props);
   const nav = useVista(props.sesion.plan.ejercicios.map((e) => e.id));
+  const pantalla = useRef<HTMLDivElement>(null);
+  const pie = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const observador = new ResizeObserver(([medida]) => {
+      pantalla.current?.style.setProperty('--alto-pie', `${String(medida?.target.clientHeight)}px`);
+    });
+    if (pie.current) observador.observe(pie.current);
+    return () => {
+      observador.disconnect();
+    };
+  }, []);
   return (
-    <div className={styles.pantallaSesion}>
+    <div ref={pantalla} className={styles.pantallaSesion}>
       <div
         key={nav.clave}
         className={clases(styles.vista, nav.sentido ? styles[nav.sentido] : false)}
@@ -50,7 +61,7 @@ export function SesionActiva(props: Props) {
         {textoGuardado(s.guardado)}
       </p>
       {/* Un solo pie para todas las vistas: así el descanso no se reinicia al navegar. */}
-      <div className={styles.pie}>
+      <div ref={pie} className={styles.pie}>
         <TarjetaDescanso descanso={s.descanso} />
         <Barra {...props} activa={s} nav={nav} />
       </div>
