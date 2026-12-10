@@ -9,9 +9,22 @@ export interface DependenciasAcceso {
   permitido: (uid: string) => Promise<boolean>;
   claveWorkos: () => string;
   pedir: typeof fetch;
+  /** Deja constancia en los registros del servidor. */
+  avisar: (mensaje: string) => void;
 }
 
 const COMPLETAR = 'https://api.workos.com/authkit/oauth2/complete';
+
+/** Lo que WorkOS dice del fallo, sin lo que no debe quedar registrado: su mensaje puede repetirlo. */
+function motivo(datos: Record<string, unknown>, secretos: string[]): string {
+  const dicho = [datos.code, datos.error, datos.message, datos.error_description]
+    .filter((valor) => typeof valor === 'string')
+    .join(' · ');
+  return secretos
+    .filter(Boolean)
+    .reduce((texto, secreto) => texto.replaceAll(secreto, '[oculto]'), dicho)
+    .replace(/\S+@\S+/g, '[correo]');
+}
 
 /**
  * Último paso de Standalone Connect: el usuario ya entró con su cuenta de la app y aquí se le
@@ -37,8 +50,11 @@ export async function completarAcceso(
       user: { id: identidad.uid, email: identidad.correo },
     }),
   });
-  const datos = (await respuesta.json().catch(() => ({}))) as { redirect_uri?: unknown };
+  const datos = ((await respuesta.json().catch(() => null)) ?? {}) as Record<string, unknown>;
   if (!respuesta.ok || typeof datos.redirect_uri !== 'string') {
+    const secretos = [deps.claveWorkos(), peticion.idToken, peticion.externalAuthId];
+    const detalle = respuesta.ok ? 'sin redirect_uri' : motivo(datos, secretos);
+    deps.avisar(`WorkOS no completó la conexión: HTTP ${String(respuesta.status)} ${detalle}`);
     return {
       estado: 502,
       cuerpo: { error: 'No se pudo completar. Vuelve a conectar desde tu IA.' },

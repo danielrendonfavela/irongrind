@@ -11,7 +11,6 @@ export interface Dependencias extends DependenciasAcceso {
   verificarToken: VerificarToken;
   archivoDe: (uid: string) => ArchivoSesiones;
   crossfitDe: (uid: string) => ArchivoCrossfit;
-  avisar: (mensaje: string) => void;
 }
 
 const METADATOS = '/.well-known/oauth-protected-resource';
