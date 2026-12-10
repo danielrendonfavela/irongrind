@@ -21,6 +21,7 @@ function motivo(datos: Record<string, unknown>, secretos: string[]): string {
     .filter((valor) => typeof valor === 'string')
     .join(' · ');
   return secretos
+    .filter(Boolean)
     .reduce((texto, secreto) => texto.replaceAll(secreto, '[oculto]'), dicho)
     .replace(/\S+@\S+/g, '[correo]');
 }
