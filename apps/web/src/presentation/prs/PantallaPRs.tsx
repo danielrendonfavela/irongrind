@@ -3,54 +3,116 @@ import {
   lifts,
   maximoDe,
   type Lift,
+  type MarcaRepository,
   type Sesion,
   type SesionCrossfit,
 } from '@irongrind/core';
 import { useState } from 'react';
 import styles from '../App.module.css';
 import { Icono } from '../calendario/Icono';
+import { clases } from '../ui/clases';
 import ui from '../ui/controles.module.css';
+import { AgregarPR } from './AgregarPR';
 import { DetalleLift } from './DetalleLift';
 import propios from './Prs.module.css';
 import { origen } from './textos';
+import { useMarcas } from './useMarcas';
 
 interface Props {
   /** Falso cuando se está en otra pestaña. */
   visible: boolean;
   sesiones: Sesion[];
   workouts: SesionCrossfit[];
+  repositorio: MarcaRepository;
 }
 
-export function PantallaPRs({ visible, sesiones, workouts }: Props) {
-  const [abierto, setAbierto] = useState<string | null>(null);
-  const [busqueda, setBusqueda] = useState('');
-  const todos = lifts(sesiones, workouts);
-  const lift = todos.find((l) => l.clave === abierto);
-  const abrir = (clave: string | null) => {
-    setAbierto(clave);
+/** La lista, un levantamiento abierto o la pantalla de agregar. */
+type Vista = { en: 'lista' } | { en: 'lift'; clave: string } | { en: 'agregar' };
+
+function useVista() {
+  const [vista, setVista] = useState<Vista>({ en: 'lista' });
+  const ir = (nueva: Vista) => {
+    setVista(nueva);
     window.scrollTo(0, 0);
   };
+  return { vista, ir };
+}
 
-  if (lift) {
-    return (
-      <div className={styles.sobreMenu}>
-        <DetalleLift
-          key={lift.clave}
-          visible={visible}
-          lift={lift}
-          alVolver={() => {
-            abrir(null);
-          }}
-        />
-      </div>
-    );
-  }
+export function PantallaPRs(props: Props) {
+  const aMano = useMarcas(props.repositorio);
+  const { vista, ir } = useVista();
+  const [busqueda, setBusqueda] = useState('');
+  const todos = lifts(props.sesiones, props.workouts, aMano.marcas);
+  const lift = vista.en === 'lift' ? todos.find((l) => l.clave === vista.clave) : undefined;
+  const volver = () => {
+    ir({ en: 'lista' });
+  };
+
   return (
     <div className={styles.sobreMenu}>
+      <Aviso texto={aMano.aviso} />
+      {vista.en === 'agregar' && (
+        <AgregarPR
+          lifts={todos}
+          sesiones={props.sesiones}
+          workouts={props.workouts}
+          alSalir={volver}
+          alGuardar={(marca) => {
+            aMano.crear(marca);
+            ir({ en: 'lift', clave: claveEjercicio(marca.nombre) });
+          }}
+        />
+      )}
+      {lift && (
+        <DetalleLift
+          key={lift.clave}
+          visible={props.visible}
+          lift={lift}
+          alVolver={volver}
+          alBorrar={aMano.borrar}
+        />
+      )}
+      {vista.en !== 'agregar' && !lift && (
+        <Inicio
+          todos={todos}
+          busqueda={busqueda}
+          alBuscar={setBusqueda}
+          alAbrir={(clave) => {
+            ir({ en: 'lift', clave });
+          }}
+          alAgregar={() => {
+            ir({ en: 'agregar' });
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function Aviso({ texto }: { texto: string | null }) {
+  if (!texto) return null;
+  return (
+    <p role="alert" className={ui.aviso}>
+      {texto}
+    </p>
+  );
+}
+
+function Inicio(props: {
+  todos: Lift[];
+  busqueda: string;
+  alBuscar: (busqueda: string) => void;
+  alAbrir: (clave: string) => void;
+  alAgregar: () => void;
+}) {
+  const { todos, busqueda } = props;
+  return (
+    <>
       <h1 className={propios.titulo}>PRs</h1>
       {todos.length === 0 ? (
         <p className={ui.tenue}>
-          Aquí van tus récords. Aparecen cuando marques una serie con peso o anotes un workout.
+          Aquí van tus récords. Aparecen cuando marques una serie con peso, anotes un workout o
+          agregues un PR.
         </p>
       ) : (
         <>
@@ -62,13 +124,16 @@ export function PantallaPRs({ visible, sesiones, workouts }: Props) {
             autoComplete="off"
             value={busqueda}
             onChange={(e) => {
-              setBusqueda(e.target.value);
+              props.alBuscar(e.target.value);
             }}
           />
-          <Lista lifts={filtrar(todos, busqueda)} alAbrir={abrir} />
+          <Lista lifts={filtrar(todos, busqueda)} alAbrir={props.alAbrir} />
         </>
       )}
-    </div>
+      <button className={clases(ui.boton, ui.primario)} onClick={props.alAgregar}>
+        + Agregar PR
+      </button>
+    </>
   );
 }
 

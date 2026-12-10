@@ -2,6 +2,7 @@ import type {
   Autenticacion,
   ConexionAsistente,
   CrossfitRepository,
+  MarcaRepository,
   Portapapeles,
   SesionRepository,
   Usuario,
@@ -23,22 +24,31 @@ export interface Servicios extends DispositivoServicios {
   solicitudDeAcceso: string | null;
   repositorioDe: (usuarioId: string) => SesionRepository;
   crossfitDe: (usuarioId: string) => CrossfitRepository;
+  marcasDe: (usuarioId: string) => MarcaRepository;
+}
+
+/** Los datos de la cuenta que entró; nulo mientras no haya una. */
+function useRepositorios(servicios: Servicios, usuarioId: string | undefined) {
+  const { repositorioDe, crossfitDe, marcasDe } = servicios;
+  return useMemo(
+    () =>
+      usuarioId
+        ? {
+            repositorio: repositorioDe(usuarioId),
+            crossfit: crossfitDe(usuarioId),
+            marcas: marcasDe(usuarioId),
+          }
+        : null,
+    [usuarioId, repositorioDe, crossfitDe, marcasDe],
+  );
 }
 
 export function App({ servicios }: { servicios: Servicios }) {
-  const { autenticacion, repositorioDe, crossfitDe } = servicios;
+  const { autenticacion } = servicios;
   // `undefined` mientras se sabe si ya había una cuenta abierta.
   const [usuario, setUsuario] = useState<Usuario | null | undefined>(undefined);
   useEffect(() => autenticacion.observar(setUsuario), [autenticacion]);
-  const usuarioId = usuario?.id;
-  const repositorio = useMemo(
-    () => (usuarioId ? repositorioDe(usuarioId) : null),
-    [usuarioId, repositorioDe],
-  );
-  const crossfit = useMemo(
-    () => (usuarioId ? crossfitDe(usuarioId) : null),
-    [usuarioId, crossfitDe],
-  );
+  const repositorios = useRepositorios(servicios, usuario?.id);
 
   return (
     <main className={styles.pagina}>
@@ -46,12 +56,11 @@ export function App({ servicios }: { servicios: Servicios }) {
       {(usuario === null || servicios.solicitudDeAcceso) && <p className={ui.eyebrow}>IronGrind</p>}
       {usuario === undefined && <EsqueletoSesiones />}
       {usuario === null && <Entrada autenticacion={autenticacion} />}
-      {usuario && repositorio && crossfit && (
+      {usuario && repositorios && (
         <Contenido
           servicios={servicios}
           usuario={usuario}
-          repositorio={repositorio}
-          crossfit={crossfit}
+          {...repositorios}
           alSalir={() => void autenticacion.salir()}
         />
       )}
@@ -64,6 +73,7 @@ function Contenido(props: {
   usuario: Usuario;
   repositorio: SesionRepository;
   crossfit: CrossfitRepository;
+  marcas: MarcaRepository;
   alSalir: () => void;
 }) {
   const { servicios, usuario, repositorio, alSalir } = props;
@@ -86,6 +96,7 @@ function Contenido(props: {
       usuarioId={usuario.id}
       repositorio={repositorio}
       crossfit={props.crossfit}
+      marcas={props.marcas}
       dispositivo={servicios}
       alSalir={alSalir}
     />

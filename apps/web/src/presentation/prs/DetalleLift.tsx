@@ -3,13 +3,19 @@ import { useState } from 'react';
 import { fechaCorta } from '../formato';
 import { Regreso } from '../sesion/Regreso';
 import { useRegresarConElDedo } from '../sesion/useRegresarConElDedo';
+import { Borrar } from '../ui/Borrar';
 import ui from '../ui/controles.module.css';
 import { Calculadora } from './Calculadora';
 import { Grafica } from './Grafica';
 import styles from './Prs.module.css';
 import { origen, tituloDelMaximo } from './textos';
 
-export function DetalleLift(props: { visible: boolean; lift: Lift; alVolver: () => void }) {
+export function DetalleLift(props: {
+  visible: boolean;
+  lift: Lift;
+  alVolver: () => void;
+  alBorrar: (id: string) => void;
+}) {
   const { lift } = props;
   useRegresarConElDedo(props.visible, props.alVolver);
   const maximo = maximoDe(lift.marcas);
@@ -29,12 +35,17 @@ export function DetalleLift(props: { visible: boolean; lift: Lift; alVolver: () 
       {!lift.conPorcentajes && (
         <p className={ui.tenue}>Los de peso corporal no tienen porcentajes.</p>
       )}
-      {puntos.length > 0 && <Progreso lift={lift} puntos={puntos} />}
+      {puntos.length > 0 && <Progreso lift={lift} puntos={puntos} alBorrar={props.alBorrar} />}
     </>
   );
 }
 
-function Progreso({ lift, puntos }: { lift: Lift; puntos: PuntoDeProgreso[] }) {
+function Progreso(props: {
+  lift: Lift;
+  puntos: PuntoDeProgreso[];
+  alBorrar: (id: string) => void;
+}) {
+  const { lift, puntos } = props;
   const [tocado, setTocado] = useState<number | null>(null);
   // Sin tocar nada se ve el más reciente.
   const elegido = Math.min(tocado ?? puntos.length - 1, puntos.length - 1);
@@ -64,6 +75,22 @@ function Progreso({ lift, puntos }: { lift: Lift; puntos: PuntoDeProgreso[] }) {
         alElegir={setTocado}
       />
       {puntos.length > 1 && <p className={ui.tenue}>Toca la gráfica para ver cada serie.</p>}
+      <BorrarSiEsAMano id={punto.marca.aMano} alBorrar={props.alBorrar} />
     </section>
+  );
+}
+
+/** Lo que viene de una sesión se corrige en la sesión; lo anotado a mano, aquí. */
+function BorrarSiEsAMano(props: { id: string | undefined; alBorrar: (id: string) => void }) {
+  const { id } = props;
+  if (!id) return null;
+  return (
+    <Borrar
+      boton="Borrar este PR"
+      pregunta="¿Borrar este PR?"
+      alBorrar={() => {
+        props.alBorrar(id);
+      }}
+    />
   );
 }

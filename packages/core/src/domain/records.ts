@@ -11,6 +11,18 @@ export interface Marca {
   fecha: string;
   peso: number;
   reps: number;
+  /** El id, si se anotó a mano: es la única que se puede borrar desde los récords. */
+  aMano?: string;
+}
+
+/** Un PR anotado sin la sesión completa, tal como se guarda. */
+export interface MarcaAMano {
+  id: string;
+  nombre: string;
+  fecha: string;
+  peso: number;
+  unidad: Unidad;
+  reps: number;
 }
 
 export interface Lift {
@@ -46,6 +58,11 @@ function delGym({ plan, registro }: Sesion): Hallazgo[] {
 }
 
 const porMancuerna = (nombre: string) => /dumbbell|mancuerna/i.test(nombre);
+
+function anotada({ id, nombre, fecha, peso, unidad, reps }: MarcaAMano): Hallazgo {
+  const marca = { fecha, peso: enLibras(peso, unidad), reps, aMano: id };
+  return { nombre, porMano: porMancuerna(nombre), marca };
+}
 
 /** Cada peso de la lista es una serie; si solo hay uno, vale para todas las cantidades. */
 function seriesDe(movimiento: Movimiento, fecha: string, esquema?: number[]): Hallazgo[] {
@@ -106,9 +123,14 @@ const DE_PESO_CORPORAL = new Set(
 );
 
 /** Cada ejercicio con peso, del gym o del box, por orden alfabético. Cada variante va aparte. */
-export function lifts(sesiones: Sesion[], workouts: SesionCrossfit[]): Lift[] {
+export function lifts(
+  sesiones: Sesion[],
+  workouts: SesionCrossfit[],
+  aMano: MarcaAMano[] = [],
+): Lift[] {
   const hallazgos = [
     ...sesiones.flatMap(delGym),
+    ...aMano.map(anotada),
     ...workouts.flatMap((w) => w.bloques.flatMap((b) => delBloque(b, w.fecha))),
   ];
   const porClave = new Map<string, Lift>();

@@ -28,6 +28,8 @@ export type {
   ConexionAsistente,
   CrossfitGuardados,
   CrossfitRepository,
+  MarcaRepository,
+  MarcasGuardadas,
   Pantalla,
   SesionCreada,
   Portapapeles,
@@ -143,6 +145,8 @@ export {
   maximoDe,
   progreso,
   type Lift,
+  type MarcaAMano,
   type Maximo,
   type PuntoDeProgreso,
 } from './domain/records';
+export { documentoDeMarca, marcaDesdeDocumento } from './esquemas/marca';

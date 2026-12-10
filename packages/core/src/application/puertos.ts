@@ -1,4 +1,5 @@
 import type { SesionCrossfit } from '../domain/crossfit';
+import type { MarcaAMano } from '../domain/records';
 import type { RegistroSesion, Sesion } from '../domain/sesion';
 
 export interface SesionesGuardadas {
@@ -46,6 +47,23 @@ export interface CrossfitRepository {
     alFallar: (error: Error) => void,
   ): () => void;
   /** Igual que en el gym: se aplica de inmediato y se confirma cuando hay conexión. */
+  borrar(id: string): Promise<void>;
+}
+
+export interface MarcasGuardadas {
+  marcas: MarcaAMano[];
+  /** Documentos que no se pudieron leer. */
+  ilegibles: string[];
+}
+
+/** Los PRs que el usuario anotó a mano. */
+export interface MarcaRepository {
+  observar(
+    alCambiar: (guardadas: MarcasGuardadas) => void,
+    alFallar: (error: Error) => void,
+  ): () => void;
+  /** Como en las sesiones: se aplica de inmediato y se confirma cuando hay conexión. */
+  crear(marca: Omit<MarcaAMano, 'id'>): Promise<void>;
   borrar(id: string): Promise<void>;
 }
 

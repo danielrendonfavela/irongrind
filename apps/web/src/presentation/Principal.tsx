@@ -2,6 +2,7 @@ import {
   estadoDeSesion,
   type ConexionAsistente,
   type CrossfitRepository,
+  type MarcaRepository,
   type Portapapeles,
   type Sesion,
   type SesionesGuardadas,
@@ -27,6 +28,7 @@ interface Props {
   usuarioId: string;
   repositorio: SesionRepository;
   crossfit: CrossfitRepository;
+  marcas: MarcaRepository;
   dispositivo: DispositivoServicios & {
     portapapeles: Portapapeles;
     conexionAsistente: ConexionAsistente;
@@ -47,12 +49,20 @@ function useSesiones(repositorio: SesionRepository) {
   return { guardadas, fallo };
 }
 
-export function Principal({ usuarioId, repositorio, crossfit, dispositivo, alSalir }: Props) {
+/** Todo lo que se lee de la cuenta y lo que está elegido. */
+function useDatos({ repositorio, crossfit, marcas, dispositivo }: Props) {
   const { guardadas, fallo } = useSesiones(repositorio);
   const sesiones = guardadas?.sesiones ?? [];
   const wods = useWorkouts(crossfit);
   const seleccion = useSesionAbierta(sesiones, wods.workouts, dispositivo.preferencias);
   const importacion = useImportar(repositorio, seleccion.elegir);
+  const paraPRs = { sesiones, workouts: wods.workouts, repositorio: marcas };
+  return { guardadas, fallo, sesiones, wods, seleccion, importacion, paraPRs };
+}
+
+export function Principal(props: Props) {
+  const { usuarioId, repositorio, dispositivo, alSalir } = props;
+  const { guardadas, fallo, sesiones, wods, seleccion, importacion, paraPRs } = useDatos(props);
   const [pestana, setPestana] = useState<Pestana>('workouts');
 
   function irA(nueva: Pestana) {
@@ -83,7 +93,7 @@ export function Principal({ usuarioId, repositorio, crossfit, dispositivo, alSal
         />
       </Panel>
       <Panel visible={pestana === 'prs'}>
-        <PantallaPRs visible={pestana === 'prs'} sesiones={sesiones} workouts={wods.workouts} />
+        <PantallaPRs visible={pestana === 'prs'} {...paraPRs} />
       </Panel>
       <Panel visible={pestana === 'ajustes'}>
         <PestanaAjustes

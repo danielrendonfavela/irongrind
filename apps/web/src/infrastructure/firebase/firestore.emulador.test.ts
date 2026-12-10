@@ -8,6 +8,7 @@ import {
   alternarSerieHecha,
   crearRegistro,
   documentoDeCrossfit,
+  documentoDeMarca,
   documentoDeSesion,
   type PlanSesion,
   type SesionesGuardadas,
@@ -145,6 +146,33 @@ describe('reglas de CrossFit', () => {
     await assertFails(setDoc(rutaCrossfit(db), { ...workout, extra: true }));
     await assertFails(setDoc(rutaCrossfit(db), { ...workout, fecha: 'ayer' }));
     await assertFails(setDoc(rutaCrossfit(db), documento));
+  });
+});
+
+describe('reglas de marcas a mano', () => {
+  const marca = documentoDeMarca({
+    nombre: 'Deadlift',
+    fecha: '2026-12-10',
+    peso: 315,
+    unidad: 'lb',
+    reps: 3,
+  });
+  const rutaMarca = (db: Firestore) => doc(db, 'users', 'ana', 'marcas', 'm1');
+
+  it('solo el dueño puede crear, leer y borrar', async () => {
+    await assertSucceeds(setDoc(rutaMarca(como('ana')), marca));
+    await assertSucceeds(getDoc(rutaMarca(como('ana'))));
+    await assertFails(getDoc(rutaMarca(como('beto'))));
+    await assertFails(deleteDoc(rutaMarca(como('beto'))));
+    await assertFails(setDoc(rutaMarca(anonimo()), marca));
+    await assertSucceeds(deleteDoc(rutaMarca(como('ana'))));
+  });
+
+  it('rechaza documentos con otra forma', async () => {
+    const db = como('ana');
+    await assertFails(setDoc(rutaMarca(db), { ...marca, extra: true }));
+    await assertFails(setDoc(rutaMarca(db), { ...marca, peso: 'mucho' }));
+    await assertFails(setDoc(rutaMarca(db), { ...marca, fecha: 'ayer' }));
   });
 });
 
