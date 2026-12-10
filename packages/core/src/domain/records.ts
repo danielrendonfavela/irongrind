@@ -154,7 +154,7 @@ export function lifts(
 }
 
 /** Con más reps el cálculo se aleja demasiado de la realidad. */
-const MAXIMO_DE_REPS = 10;
+export const MAXIMO_DE_REPS = 10;
 
 /** Fórmula de Epley. Una sola rep no se estima: es el peso. */
 function estimado1RM(peso: number, reps: number): number {

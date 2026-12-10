@@ -1,5 +1,6 @@
 import {
   claveEjercicio,
+  MAXIMO_DE_REPS,
   maximoDe,
   nombreDeCatalogo,
   type Lift,
@@ -41,12 +42,17 @@ export function AgregarPR(props: Props) {
     peso: undefined,
     reps: undefined,
   }));
-  const [incompleto, setIncompleto] = useState(false);
+  const [falta, setFalta] = useState<string | null>(null);
 
   function guardar() {
     const { nombre, fecha, peso, reps } = escrito;
     if (!nombre.trim() || !peso || !reps) {
-      setIncompleto(true);
+      setFalta('Faltan datos: levantamiento, peso y reps.');
+      return;
+    }
+    // Con más reps no sale un máximo: la marca no se vería en ningún lado.
+    if (reps > MAXIMO_DE_REPS) {
+      setFalta(`Un PR es de ${String(MAXIMO_DE_REPS)} reps o menos.`);
       return;
     }
     props.alGuardar({
@@ -64,9 +70,9 @@ export function AgregarPR(props: Props) {
       <h1 className={styles.titulo}>Nuevo PR</h1>
       <Campos {...props} escrito={escrito} alCambiar={setEscrito} />
       <Efecto lifts={props.lifts} escrito={escrito} />
-      {incompleto && (
+      {falta && (
         <p role="alert" className={ui.aviso}>
-          Faltan datos: levantamiento, peso y reps.
+          {falta}
         </p>
       )}
       <button className={clases(ui.boton, ui.primario)} onClick={guardar}>
@@ -104,7 +110,6 @@ function Campos(props: Props & { escrito: Escrito; alCambiar: (escrito: Escrito)
           }}
         />
       </div>
-      <span className={ui.eyebrow}>Fecha</span>
       <CampoFecha
         fecha={escrito.fecha}
         porDia={agruparPorDia(props.sesiones, props.workouts)}
@@ -119,7 +124,7 @@ function Campos(props: Props & { escrito: Escrito; alCambiar: (escrito: Escrito)
 /** Al momento: qué máximo sale de esa serie y si supera el récord. */
 function Efecto({ lifts, escrito }: { lifts: Lift[]; escrito: Escrito }) {
   const { peso, reps, fecha } = escrito;
-  if (!peso || !reps) return null;
+  if (!escrito.nombre.trim() || !peso || !reps) return null;
   const clave = claveEjercicio(nombreDeCatalogo(escrito.nombre.trim()));
   const anteriores = lifts.find((l) => l.clave === clave)?.marcas ?? [];
   const nueva = { fecha, peso, reps };

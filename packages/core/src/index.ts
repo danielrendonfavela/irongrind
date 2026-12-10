@@ -142,6 +142,7 @@ export {
 export {
   cargaAl,
   lifts,
+  MAXIMO_DE_REPS,
   maximoDe,
   progreso,
   type Lift,
