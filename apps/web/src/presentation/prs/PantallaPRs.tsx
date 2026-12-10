@@ -1,21 +1,28 @@
 import {
   claveEjercicio,
   lifts,
-  maximoDe,
+  wods,
   type Lift,
   type MarcaRepository,
   type Sesion,
   type SesionCrossfit,
+  type Wod,
 } from '@irongrind/core';
 import { useState } from 'react';
 import styles from '../App.module.css';
-import { Icono } from '../calendario/Icono';
+import { AnotarWorkout } from '../crossfit/anotar/AnotarWorkout';
+import { workoutVacio } from '../crossfit/anotar/borrador';
+import { Opciones } from '../crossfit/anotar/Campos';
+import type { useWorkouts } from '../crossfit/useWorkouts';
+import { hoy } from '../formato';
 import { clases } from '../ui/clases';
 import ui from '../ui/controles.module.css';
 import { AgregarPR } from './AgregarPR';
 import { DetalleLift } from './DetalleLift';
+import { DetalleWod } from './DetalleWod';
+import { ListaLifts } from './ListaLifts';
+import { ListaWods } from './ListaWods';
 import propios from './Prs.module.css';
-import { origen } from './textos';
 import { useMarcas } from './useMarcas';
 
 interface Props {
@@ -23,69 +30,159 @@ interface Props {
   visible: boolean;
   sesiones: Sesion[];
   workouts: SesionCrossfit[];
+  crossfit: ReturnType<typeof useWorkouts>;
   repositorio: MarcaRepository;
 }
 
-/** La lista, un levantamiento abierto o la pantalla de agregar. */
-type Vista = { en: 'lista' } | { en: 'lift'; clave: string } | { en: 'agregar' };
+type Cual = 'lifts' | 'wods';
+
+/** Las dos listas, algo abierto de ellas o una de las pantallas de agregar. */
+type Vista =
+  | { en: 'lista' }
+  | { en: 'lift'; clave: string }
+  | { en: 'wod'; clave: string }
+  | { en: 'agregarPR' }
+  | { en: 'agregarWod' };
 
 function useVista() {
   const [vista, setVista] = useState<Vista>({ en: 'lista' });
+  const [cual, setCual] = useState<Cual>('lifts');
+  // Cada lista recuerda lo que se buscó en ella, también al regresar de un detalle.
+  const [busquedas, setBusquedas] = useState({ lifts: '', wods: '' });
   const ir = (nueva: Vista) => {
     setVista(nueva);
     window.scrollTo(0, 0);
   };
-  return { vista, ir };
-}
-
-export function PantallaPRs(props: Props) {
-  const aMano = useMarcas(props.repositorio);
-  const { vista, ir } = useVista();
-  const [busqueda, setBusqueda] = useState('');
-  const todos = lifts(props.sesiones, props.workouts, aMano.marcas);
-  const lift = vista.en === 'lift' ? todos.find((l) => l.clave === vista.clave) : undefined;
   const volver = () => {
     ir({ en: 'lista' });
   };
+  const busqueda = (de: Cual) => ({
+    busqueda: busquedas[de],
+    alBuscar: (texto: string) => {
+      setBusquedas({ ...busquedas, [de]: texto });
+    },
+  });
+  return { vista, ir, volver, cual, setCual, busqueda };
+}
 
+type Navegacion = ReturnType<typeof useVista>;
+
+export function PantallaPRs(props: Props) {
+  const aMano = useMarcas(props.repositorio);
+  const navegacion = useVista();
+  const todos = lifts(props.sesiones, props.workouts, aMano.marcas);
+  const hechos = wods(props.workouts);
+
+  if (navegacion.vista.en === 'agregarWod') {
+    return (
+      <AnotarWorkout
+        inicial={workoutVacio(hoy())}
+        id={null}
+        regreso="PRs"
+        sesiones={props.sesiones}
+        workouts={props.workouts}
+        alGuardar={(workout) => {
+          props.crossfit.guardar(workout, null);
+          navegacion.volver();
+        }}
+        alSalir={navegacion.volver}
+      />
+    );
+  }
   return (
     <div className={styles.sobreMenu}>
       <Aviso texto={aMano.aviso} />
-      {vista.en === 'agregar' && (
-        <AgregarPR
-          lifts={todos}
-          sesiones={props.sesiones}
-          workouts={props.workouts}
-          alSalir={volver}
-          alGuardar={(marca) => {
-            aMano.crear(marca);
-            ir({ en: 'lift', clave: claveEjercicio(marca.nombre) });
-          }}
-        />
-      )}
-      {lift && (
-        <DetalleLift
-          key={lift.clave}
-          visible={props.visible}
-          lift={lift}
-          alVolver={volver}
-          alBorrar={aMano.borrar}
-        />
-      )}
-      {vista.en !== 'agregar' && !lift && (
-        <Inicio
-          todos={todos}
-          busqueda={busqueda}
-          alBuscar={setBusqueda}
+      <Aviso
+        texto={
+          props.crossfit.noGuardado ? 'No se pudo guardar el workout. Inténtalo de nuevo.' : null
+        }
+      />
+      <Contenido {...props} navegacion={navegacion} lifts={todos} wods={hechos} aMano={aMano} />
+    </div>
+  );
+}
+
+function Contenido(
+  props: Props & {
+    navegacion: Navegacion;
+    lifts: Lift[];
+    wods: Wod[];
+    aMano: ReturnType<typeof useMarcas>;
+  },
+) {
+  const { navegacion, aMano } = props;
+  const { vista, ir, volver } = navegacion;
+  if (vista.en === 'agregarPR') {
+    return (
+      <AgregarPR
+        lifts={props.lifts}
+        sesiones={props.sesiones}
+        workouts={props.workouts}
+        alSalir={volver}
+        alGuardar={(marca) => {
+          aMano.crear(marca);
+          ir({ en: 'lift', clave: claveEjercicio(marca.nombre) });
+        }}
+      />
+    );
+  }
+  const lift = vista.en === 'lift' && props.lifts.find((l) => l.clave === vista.clave);
+  if (lift) {
+    return (
+      <DetalleLift
+        key={lift.clave}
+        visible={props.visible}
+        lift={lift}
+        alVolver={volver}
+        alBorrar={aMano.borrar}
+      />
+    );
+  }
+  const wod = vista.en === 'wod' && props.wods.find((w) => w.clave === vista.clave);
+  if (wod) return <DetalleWod visible={props.visible} wod={wod} alVolver={volver} />;
+  return <Inicio navegacion={navegacion} lifts={props.lifts} wods={props.wods} />;
+}
+
+function Inicio(props: { navegacion: Navegacion; lifts: Lift[]; wods: Wod[] }) {
+  const { cual, setCual, ir, busqueda } = props.navegacion;
+  return (
+    <>
+      <h1 className={propios.titulo}>PRs</h1>
+      <Opciones
+        etiqueta="Qué récords ver"
+        opciones={[
+          ['lifts', 'Lifts'],
+          ['wods', 'WODs'],
+        ]}
+        elegida={cual}
+        alElegir={setCual}
+      />
+      {cual === 'lifts' ? (
+        <ListaLifts
+          lifts={props.lifts}
+          {...busqueda('lifts')}
           alAbrir={(clave) => {
             ir({ en: 'lift', clave });
           }}
-          alAgregar={() => {
-            ir({ en: 'agregar' });
+        />
+      ) : (
+        <ListaWods
+          wods={props.wods}
+          {...busqueda('wods')}
+          alAbrir={(clave) => {
+            ir({ en: 'wod', clave });
           }}
         />
       )}
-    </div>
+      <button
+        className={clases(ui.boton, ui.primario)}
+        onClick={() => {
+          ir({ en: cual === 'lifts' ? 'agregarPR' : 'agregarWod' });
+        }}
+      >
+        {cual === 'lifts' ? '+ Agregar PR' : '+ Agregar WOD'}
+      </button>
+    </>
   );
 }
 
@@ -95,96 +192,5 @@ function Aviso({ texto }: { texto: string | null }) {
     <p role="alert" className={ui.aviso}>
       {texto}
     </p>
-  );
-}
-
-function Inicio(props: {
-  todos: Lift[];
-  busqueda: string;
-  alBuscar: (busqueda: string) => void;
-  alAbrir: (clave: string) => void;
-  alAgregar: () => void;
-}) {
-  const { todos, busqueda } = props;
-  return (
-    <>
-      <h1 className={propios.titulo}>PRs</h1>
-      {todos.length === 0 ? (
-        <p className={ui.tenue}>
-          Aquí van tus récords. Aparecen cuando marques una serie con peso, anotes un workout o
-          agregues un PR.
-        </p>
-      ) : (
-        <>
-          <input
-            type="search"
-            className={propios.buscar}
-            aria-label="Buscar levantamiento"
-            placeholder="Buscar levantamiento"
-            autoComplete="off"
-            value={busqueda}
-            onChange={(e) => {
-              props.alBuscar(e.target.value);
-            }}
-          />
-          <Lista lifts={filtrar(todos, busqueda)} alAbrir={props.alAbrir} />
-        </>
-      )}
-      <button className={clases(ui.boton, ui.primario)} onClick={props.alAgregar}>
-        + Agregar PR
-      </button>
-    </>
-  );
-}
-
-/** Cada palabra escrita tiene que estar en el nombre, en cualquier orden. */
-function filtrar(todos: Lift[], busqueda: string): Lift[] {
-  const palabras = claveEjercicio(busqueda).split(' ');
-  return todos.filter((l) => palabras.every((p) => l.clave.includes(p)));
-}
-
-function Lista(props: { lifts: Lift[]; alAbrir: (clave: string) => void }) {
-  if (props.lifts.length === 0) {
-    return (
-      <p className={ui.tenue} role="status">
-        Ningún levantamiento con ese nombre.
-      </p>
-    );
-  }
-  return (
-    <>
-      <ul className={propios.lista}>
-        {props.lifts.map((lift) => (
-          <Renglon
-            key={lift.clave}
-            lift={lift}
-            alTocar={() => {
-              props.alAbrir(lift.clave);
-            }}
-          />
-        ))}
-      </ul>
-      <p className={ui.tenue}>
-        Los que no dicen "1RM probado" son estimados a partir de tus series.
-      </p>
-    </>
-  );
-}
-
-function Renglon({ lift, alTocar }: { lift: Lift; alTocar: () => void }) {
-  const maximo = maximoDe(lift.marcas);
-  return (
-    <li>
-      <button className={propios.renglon} onClick={alTocar}>
-        <span className={propios.nombre}>
-          <b>{lift.nombre}</b>
-          <span className={ui.tenue}>
-            {maximo ? origen(maximo, lift.porMano) : 'Solo series de más de 10 reps'}
-          </span>
-        </span>
-        <span className={propios.maximo}>{maximo ? `${String(maximo.valor)} lb` : '—'}</span>
-        <Icono nombre="derecha" />
-      </button>
-    </li>
   );
 }

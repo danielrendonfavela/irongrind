@@ -18,6 +18,8 @@ interface Props {
   workouts: SesionCrossfit[];
   alGuardar: (workout: Borrador) => void;
   alSalir: () => void;
+  /** A dónde dice que regresa, si no es a la lista de workouts. */
+  regreso?: string;
 }
 
 export function AnotarWorkout(props: Props) {
@@ -34,6 +36,7 @@ export function AnotarWorkout(props: Props) {
   return (
     <div className={styles.sobreMenu}>
       <Regreso
+        texto={props.regreso ?? 'Lista'}
         alVolver={() => {
           if (borrador === props.inicial) props.alSalir();
           else setSaliendo(true);
@@ -43,16 +46,7 @@ export function AnotarWorkout(props: Props) {
       <DatosGenerales {...props} borrador={borrador} alCambiar={setBorrador} />
       <YaLoHiciste borrador={borrador} id={props.id} workouts={props.workouts} />
       <Bloques borrador={borrador} alCambiar={setBorrador} />
-      <label className={propios.campo}>
-        <span className={ui.eyebrow}>Notas</span>
-        <textarea
-          className={ui.area}
-          value={borrador.notas ?? ''}
-          onChange={(e) => {
-            setBorrador(con(borrador, 'notas', e.target.value));
-          }}
-        />
-      </label>
+      <Notas borrador={borrador} alCambiar={setBorrador} />
       {incompleto && (
         <p role="alert" className={ui.aviso}>
           Falta algo: cada bloque necesita al menos un ejercicio con nombre.
@@ -105,5 +99,20 @@ function Bloques(props: { borrador: Borrador; alCambiar: (borrador: Borrador) =>
         + Agregar bloque (para un mix)
       </button>
     </>
+  );
+}
+
+function Notas(props: { borrador: Borrador; alCambiar: (borrador: Borrador) => void }) {
+  return (
+    <label className={propios.campo}>
+      <span className={ui.eyebrow}>Notas</span>
+      <textarea
+        className={ui.area}
+        value={props.borrador.notas ?? ''}
+        onChange={(e) => {
+          props.alCambiar(con(props.borrador, 'notas', e.target.value));
+        }}
+      />
+    </label>
   );
 }

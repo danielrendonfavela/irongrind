@@ -1,0 +1,48 @@
+.wods {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wod {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-2);
+}
+
+.linea {
+  display: block;
+  white-space: pre-line;
+}
+
+.pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--esp-2);
+  padding-top: var(--esp-2);
+  border-top: 1px solid var(--line);
+}
+
+.pie b {
+  font-family: var(--display);
+  font-stretch: var(--display-ancho);
+  font-size: var(--texto-xl);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.alFinal {
+  align-self: center;
+  margin-left: auto;
+}

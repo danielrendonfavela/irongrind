@@ -151,3 +151,4 @@ export {
   type PuntoDeProgreso,
 } from './domain/records';
 export { documentoDeMarca, marcaDesdeDocumento } from './esquemas/marca';
+export { wods, type Intento, type Wod } from './domain/wods';

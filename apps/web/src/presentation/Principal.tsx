@@ -56,7 +56,7 @@ function useDatos({ repositorio, crossfit, marcas, dispositivo }: Props) {
   const wods = useWorkouts(crossfit);
   const seleccion = useSesionAbierta(sesiones, wods.workouts, dispositivo.preferencias);
   const importacion = useImportar(repositorio, seleccion.elegir);
-  const paraPRs = { sesiones, workouts: wods.workouts, repositorio: marcas };
+  const paraPRs = { sesiones, workouts: wods.workouts, crossfit: wods, repositorio: marcas };
   return { guardadas, fallo, sesiones, wods, seleccion, importacion, paraPRs };
 }
 

@@ -49,7 +49,7 @@ function Lista(props: {
   );
 }
 
-function ResultadoBloque({ resultado }: { resultado: Resultado | undefined }) {
+export function ResultadoBloque({ resultado }: { resultado: Resultado | undefined }) {
   const datos = resultado ? datosDeResultado(resultado) : [];
   const notas = resultado ? notasDeResultado(resultado) : [];
   if (datos.length === 0 && notas.length === 0) {
