@@ -6,6 +6,7 @@ import {
   editarRutina,
   planSesionSchema,
   restaurarRespaldo,
+  type ArchivoCrossfit,
   type ArchivoSesiones,
 } from '@irongrind/core';
 import type { McpServer } from '@modelcontextprotocol/server';
@@ -56,7 +57,11 @@ export function registrarAjuste(servidor: McpServer, archivo: ArchivoSesiones): 
   );
 }
 
-export function registrarCambiosConPermiso(servidor: McpServer, archivo: ArchivoSesiones): void {
+export function registrarCambiosConPermiso(
+  servidor: McpServer,
+  archivo: ArchivoSesiones,
+  crossfit: ArchivoCrossfit,
+): void {
   servidor.registerTool(
     'corregir_registro',
     {
@@ -86,6 +91,13 @@ export function registrarCambiosConPermiso(servidor: McpServer, archivo: Archivo
       inputSchema: z.object({ respaldoId: z.string() }),
       annotations: destructiva,
     },
-    async ({ respaldoId }) => comoResultado(await restaurarRespaldo(archivo, respaldoId)),
+    async ({ respaldoId }) => {
+      const esDeCrossfit = (await crossfit.respaldos()).some((r) => r.id === respaldoId);
+      return comoResultado(
+        esDeCrossfit
+          ? await restaurarRespaldo(crossfit, respaldoId)
+          : await restaurarRespaldo(archivo, respaldoId),
+      );
+    },
   );
 }

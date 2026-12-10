@@ -7,6 +7,7 @@ import {
 import {
   alternarSerieHecha,
   crearRegistro,
+  documentoDeCrossfit,
   documentoDeSesion,
   type PlanSesion,
   type SesionesGuardadas,
@@ -107,6 +108,38 @@ describe('reglas de seguridad', () => {
 
   it('fuera de las sesiones todo está negado', async () => {
     await assertFails(setDoc(doc(como('ana'), 'users', 'ana'), { nombre: 'Ana' }));
+  });
+});
+
+describe('reglas de CrossFit', () => {
+  const workout = documentoDeCrossfit({
+    fecha: '2026-12-09',
+    personas: 1,
+    bloques: [
+      {
+        formato: 'for_time',
+        buyIn: [],
+        ejercicios: [{ nombre: 'Burpee', cantidad: [50], medida: 'reps', unidadPeso: 'lb' }],
+        buyOut: [],
+      },
+    ],
+  });
+  const rutaCrossfit = (db: Firestore) => doc(db, 'users', 'ana', 'crossfit', 'c1');
+
+  it('solo el dueño puede crear y leer sus workouts', async () => {
+    await assertSucceeds(setDoc(rutaCrossfit(como('ana')), workout));
+    await assertSucceeds(getDoc(rutaCrossfit(como('ana'))));
+    await assertFails(getDoc(rutaCrossfit(como('beto'))));
+    await assertFails(setDoc(rutaCrossfit(anonimo()), workout));
+  });
+
+  it('rechaza documentos con otra forma y no deja borrar', async () => {
+    const db = como('ana');
+    await assertFails(setDoc(rutaCrossfit(db), { ...workout, extra: true }));
+    await assertFails(setDoc(rutaCrossfit(db), { ...workout, fecha: 'ayer' }));
+    await assertFails(setDoc(rutaCrossfit(db), documento));
+    await assertSucceeds(setDoc(rutaCrossfit(db), workout));
+    await assertFails(deleteDoc(rutaCrossfit(db)));
   });
 });
 

@@ -1,9 +1,9 @@
 import { crearRegistro } from '@irongrind/core';
-import { planDePrueba } from '@irongrind/core/pruebas';
+import { crossfitDePrueba, planDePrueba } from '@irongrind/core/pruebas';
 import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { afterAll, describe, expect, it } from 'vitest';
-import { crearArchivo } from './archivo';
+import { crearArchivo, crearArchivoCrossfit } from './archivo';
 
 // `emulators:exec` define FIRESTORE_EMULATOR_HOST, así que nunca toca un proyecto real.
 const app = initializeApp({ projectId: 'demo-irongrind' }, 'archivo');
@@ -27,5 +27,22 @@ describe('archivo de sesiones en Firestore', () => {
     expect(respaldo).toMatchObject({ motivo: 'antes de borrar', sesion });
     if (respaldo) await archivo.escribir(respaldo.sesion);
     expect(await archivo.listar()).toEqual([sesion]);
+  });
+
+  it('guarda el CrossFit aparte del gym', async () => {
+    const usuario = `usuario-crossfit-${String(Date.now())}`;
+    const crossfit = crearArchivoCrossfit(db, usuario);
+    const { id: _id, ...nueva } = crossfitDePrueba('sin-guardar');
+    const id = await crossfit.crear(nueva);
+    const sesion = await crossfit.obtener(id);
+    expect(sesion).toEqual({ id, ...nueva });
+
+    if (!sesion) return;
+    await crossfit.respaldar(sesion, 'antes de borrar');
+    await crossfit.borrar(id);
+    expect(await crossfit.respaldos()).toMatchObject([{ motivo: 'antes de borrar', sesion }]);
+    const gym = crearArchivo(db, usuario);
+    expect(await gym.listar()).toEqual([]);
+    expect(await gym.respaldos()).toEqual([]);
   });
 });
