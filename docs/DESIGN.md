@@ -35,7 +35,7 @@ Reglas:
 
 ## Tipografía
 
-Una sola familia, Archivo, en dos anchos:
+Una sola familia, Archivo, en dos anchos (la pantalla de entrada es la excepción):
 
 - `--display` con `font-stretch: var(--display-ancho)` (80 %): títulos, números grandes
   (temporizador, reloj) en peso 800 y etiquetas en mayúsculas. Angosta para que los números quepan
@@ -74,6 +74,17 @@ Se usa con una mano, sudado y entre series:
   texto, salvo cuando toca cambiar de ejercicio.
 - Una serie hecha pierde los cuadros de sus campos; siguen siendo editables.
 - Respetar las zonas seguras del iPhone (`env(safe-area-inset-*)`).
+
+## Pantalla de entrada
+
+Es la única que presume la marca: no se usa entre series. Un disco de pesas con un anillo para
+entreno, comida y cuerpo, el nombre en relieve y la frase "Todo suma.".
+
+- Letra propia, `--marca` (Big Shoulders Display), y colores propios, `--entrada-*`. No se usan en el
+  resto de la app.
+- El volumen se dibuja con tintas planas (canto, surco y luz). Sigue sin haber degradados ni sombras.
+- Al abrirla, el disco entra rodando, los anillos giran a su lugar y suben el nombre y el botón. Pasa
+  una vez, dura menos de dos segundos y no corre con `prefers-reduced-motion`.
 
 ## Gráficas
 

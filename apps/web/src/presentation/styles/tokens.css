@@ -31,6 +31,17 @@
   /* Oscurece la página detrás de una hoja abierta. */
   --velo: #0009;
 
+  /* La pantalla de entrada: un disco con volumen, hecho de tintas planas. */
+  --entrada-fondo: #c8e64a;
+  --entrada-tinta: #111417;
+  --entrada-sombra: #a8c531;
+  --entrada-relieve: #8ba521;
+  --entrada-cara: #1d2226;
+  --entrada-canto: #050607;
+  --entrada-surco: #07090a;
+  --entrada-luz: #4a545b;
+  --entrada-letra: #c8e64a;
+
   /* La tarjeta de descanso: borde grueso en claro para separarla sin sombras. */
   --timer-bg: var(--surface);
   --timer-border: var(--fg);
@@ -44,6 +55,9 @@
   --display: 'Archivo', 'Arial Narrow', arial, sans-serif;
   --display-ancho: 80%;
   --body: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Solo el nombre y la pantalla de entrada. */
+  --marca: 'Big Shoulders Display', 'Arial Narrow', arial, sans-serif;
 
   --texto-2xs: 11px;
   --texto-xs: 13px;
@@ -94,6 +108,15 @@
     --done-soft: #1b3328;
     --warn: #f09a61;
     --warn-soft: #3a271b;
+    --entrada-fondo: #111417;
+    --entrada-tinta: #ecefea;
+    --entrada-sombra: #07090a;
+    --entrada-relieve: #6f8420;
+    --entrada-cara: #c8e64a;
+    --entrada-canto: #6f8420;
+    --entrada-surco: #8da62b;
+    --entrada-luz: #e9fb9f;
+    --entrada-letra: #111417;
     --timer-bg: var(--sunk);
     --timer-border: #3a4148;
     --timer-border-width: 1px;
@@ -116,6 +139,15 @@
   --done-soft: #1b3328;
   --warn: #f09a61;
   --warn-soft: #3a271b;
+  --entrada-fondo: #111417;
+  --entrada-tinta: #ecefea;
+  --entrada-sombra: #07090a;
+  --entrada-relieve: #6f8420;
+  --entrada-cara: #c8e64a;
+  --entrada-canto: #6f8420;
+  --entrada-surco: #8da62b;
+  --entrada-luz: #e9fb9f;
+  --entrada-letra: #111417;
   --timer-bg: var(--sunk);
   --timer-border: #3a4148;
   --timer-border-width: 1px;
