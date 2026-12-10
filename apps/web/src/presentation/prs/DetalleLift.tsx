@@ -55,9 +55,7 @@ function Progreso({ lift, puntos }: { lift: Lift; puntos: PuntoDeProgreso[] }) {
       </div>
       <p className={styles.lectura} aria-live="polite">
         <b>{punto.valor} lb</b>
-        <span className={ui.tenue}>
-          {origen({ ...punto, probado: punto.marca.reps === 1 }, lift.porMano)}
-        </span>
+        <span className={ui.tenue}>{origen(punto, lift.porMano)}</span>
       </p>
       <Grafica
         etiqueta={`Máximo de ${lift.nombre} por fecha`}

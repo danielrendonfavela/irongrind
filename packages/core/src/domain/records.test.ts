@@ -66,6 +66,18 @@ describe('lifts', () => {
     ]);
   });
 
+  it('dos ejercicios de fuerza con pesos distintos no son un complex', () => {
+    const box = crossfit('c', {
+      bloques: [
+        bloqueCrossfit({
+          formato: 'fuerza',
+          ejercicios: [barra('Back squat', [185], [5]), barra('Bench press', [135], [5])],
+        }),
+      ],
+    });
+    expect(lifts([], [box]).map((l) => l.nombre)).toEqual(['Back squat', 'Bench press']);
+  });
+
   it('cada peso de una subida es una serie, y lo escalado es lo que cuenta', () => {
     const box = crossfit('c', {
       bloques: [

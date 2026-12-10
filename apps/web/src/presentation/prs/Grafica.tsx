@@ -3,6 +3,9 @@ import { clases } from '../ui/clases';
 import { escala, trazo } from './escala';
 import styles from './Grafica.module.css';
 
+/** Con más puntos que estos solo se dibuja el elegido, para no tapar la curva. */
+const SIN_ENCIMARSE = 12;
+
 interface Punto {
   fecha: string;
   valor: number;
@@ -28,15 +31,17 @@ export function Grafica(props: Props) {
         d={`${linea} L${String(x(puntos.length - 1))} 145 L${String(x(0))} 145 Z`}
       />
       <path className={styles.trazo} d={linea} />
-      {puntos.map((p, i) => (
-        <circle
-          key={p.fecha}
-          className={clases(styles.punto, i === elegido && styles.elegido)}
-          cx={x(i)}
-          cy={y(p.valor)}
-          r={i === elegido ? 8 : 5}
-        />
-      ))}
+      {puntos.map((p, i) =>
+        puntos.length <= SIN_ENCIMARSE || i === elegido ? (
+          <circle
+            key={p.fecha}
+            className={clases(styles.punto, i === elegido && styles.elegido)}
+            cx={x(i)}
+            cy={y(p.valor)}
+            r={i === elegido ? 8 : 5}
+          />
+        ) : null,
+      )}
       <Fechas puntos={puntos} elegido={elegido} x={x} />
       {puntos.map((p, i) => (
         <rect

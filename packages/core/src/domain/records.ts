@@ -68,8 +68,15 @@ function seriesDe(movimiento: Movimiento, fecha: string, esquema?: number[]): Ha
 const hechos = (bloque: Bloque) =>
   [...bloque.buyIn, ...bloque.ejercicios, ...bloque.buyOut].flatMap((e) => e.escalado ?? [e]);
 
-/** Varios movimientos seguidos con la misma barra: su peso es del conjunto, no de cada uno. */
-const esComplex = (bloque: Bloque) => bloque.formato === 'fuerza' && bloque.ejercicios.length > 1;
+/**
+ * Varios movimientos seguidos con la misma barra: su peso es del conjunto, no de cada uno. Si cada
+ * uno trae su propio peso son ejercicios aparte, como una sentadilla y un press el mismo día.
+ */
+function esComplex(bloque: Bloque): boolean {
+  if (bloque.formato !== 'fuerza' || bloque.ejercicios.length < 2) return false;
+  const cargas = hechos(bloque).flatMap((m) => (m.peso ? [m.peso.join('-')] : []));
+  return new Set(cargas).size <= 1;
+}
 
 function delComplex(bloque: Bloque, fecha: string): Hallazgo[] {
   const movimientos = hechos(bloque);
@@ -168,10 +175,8 @@ export function cargaAl(maximo: number, porcentaje: number): number {
   return aMultiploDe5((maximo * porcentaje) / 100);
 }
 
-export interface PuntoDeProgreso {
+export interface PuntoDeProgreso extends Maximo {
   fecha: string;
-  valor: number;
-  marca: Marca;
 }
 
 /** El máximo que mostró cada día, del más antiguo al más reciente. */
@@ -179,6 +184,6 @@ export function progreso(marcas: Marca[]): PuntoDeProgreso[] {
   const fechas = [...new Set(marcas.map((m) => m.fecha))].sort();
   return fechas.flatMap((fecha) => {
     const maximo = maximoDe(marcas.filter((m) => m.fecha === fecha));
-    return maximo ? { fecha, valor: maximo.valor, marca: maximo.marca } : [];
+    return maximo ? { ...maximo, fecha } : [];
   });
 }
