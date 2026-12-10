@@ -35,8 +35,12 @@ export interface CrossfitGuardados {
   ilegibles: string[];
 }
 
-/** Workouts de CrossFit de un usuario, como los ve la app. Los anota la IA. */
+/** Workouts de CrossFit de un usuario, como los ve la app. */
 export interface CrossfitRepository {
+  /** Guarda uno nuevo. */
+  crear(workout: Omit<SesionCrossfit, 'id'>): SesionCreada;
+  /** Reemplaza uno ya guardado. */
+  guardar(workout: SesionCrossfit): Promise<void>;
   observar(
     alCambiar: (guardados: CrossfitGuardados) => void,
     alFallar: (error: Error) => void,

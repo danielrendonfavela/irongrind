@@ -37,6 +37,8 @@ interface Props {
   dispositivo: DispositivoServicios;
   /** La tira de rutinas: solo se ve en la lista. */
   selector: ReactNode;
+  /** El botón de agregar, al final de la lista. */
+  agregar: ReactNode;
 }
 
 type Activa = ReturnType<typeof useSesionActiva>;
@@ -122,11 +124,17 @@ function Contenido(props: PropsVista) {
     return <VistaCierre {...props} estadisticas={estadisticas} alVolver={volver} />;
   }
   if (props.diaAparte) return props.diaAparte;
+  return <VistaLista {...props} actual={actual} estadisticas={estadisticas} />;
+}
+
+function VistaLista(props: PropsVista & { actual: Sesion; estadisticas: Estadisticas }) {
+  const { actual, nav } = props;
   return (
     <>
       {props.selector}
-      <Encabezado sesion={actual} estadisticas={estadisticas} />
+      <Encabezado sesion={actual} estadisticas={props.estadisticas} />
       <PlanDelDia sesion={actual} ultimoAbierto={nav.ultimoAbierto} alAbrir={nav.abrir} />
+      {props.agregar}
     </>
   );
 }

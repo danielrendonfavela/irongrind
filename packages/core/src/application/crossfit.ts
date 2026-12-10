@@ -5,7 +5,7 @@ import { crossfitSchema } from '../esquemas/crossfit';
 import { validar, type ResultadoValidacion } from '../esquemas/sesion';
 import type { ArchivoCrossfit } from './puertos';
 
-/* Workouts de CrossFit que pide una IA. Borrar y restaurar son los mismos que en el gym. */
+/* Workouts de CrossFit. Casi todo lo pide una IA. Borrar y restaurar son los mismos que en el gym. */
 
 type Datos = Omit<SesionCrossfit, 'id'>;
 /** Con las otras veces que se hizo, para que la IA pueda comparar. */
@@ -31,10 +31,16 @@ function conNombresDeCatalogo(datos: Datos): Datos {
   };
 }
 
-export async function crearCrossfit(archivo: ArchivoCrossfit, datos: unknown): Promise<Guardado> {
+/** Valida un workout y escribe los nombres como están en el catálogo, venga de la IA o de la app. */
+export function prepararCrossfit(datos: unknown): ResultadoValidacion<Datos> {
   const leido = validar(crossfitSchema, datos);
+  return leido.ok ? { ok: true, valor: conNombresDeCatalogo(leido.valor) } : leido;
+}
+
+export async function crearCrossfit(archivo: ArchivoCrossfit, datos: unknown): Promise<Guardado> {
+  const leido = prepararCrossfit(datos);
   if (!leido.ok) return leido;
-  const sesion = conNombresDeCatalogo(leido.valor);
+  const sesion = leido.valor;
   const anteriores = await archivo.listar();
   const id = await archivo.crear(sesion);
   return { ok: true, valor: { id, otrasVeces: otrasVeces(anteriores, { ...sesion, id }) } };
@@ -48,9 +54,9 @@ export async function corregirCrossfit(
 ): Promise<Guardado> {
   const actual = await archivo.obtener(id);
   if (!actual) return { ok: false, errores: [`No existe la sesión "${id}".`] };
-  const leido = validar(crossfitSchema, datos);
+  const leido = prepararCrossfit(datos);
   if (!leido.ok) return leido;
-  const sesion = { ...conNombresDeCatalogo(leido.valor), id };
+  const sesion = { ...leido.valor, id };
   await archivo.respaldar(actual, 'antes de corregir el workout');
   await archivo.escribir(sesion);
   return { ok: true, valor: { id, otrasVeces: otrasVeces(await archivo.listar(), sesion) } };

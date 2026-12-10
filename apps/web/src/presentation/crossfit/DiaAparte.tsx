@@ -11,11 +11,14 @@ interface Props {
   dia: string;
   workouts: SesionCrossfit[];
   selector: ReactNode;
+  agregar: ReactNode;
+  alCorregir: (workout: SesionCrossfit) => void;
   alBorrar: (id: string) => void;
 }
 
 /** Un día que no abre una rutina de gym: sus workouts de CrossFit, o nada. */
-export function DiaAparte({ visible, dia, workouts, selector, alBorrar }: Props) {
+export function DiaAparte(props: Props) {
+  const { visible, dia, workouts, selector, alBorrar } = props;
   const [abiertoId, setAbiertoId] = useState<string | null>(null);
   const abrir = (id: string | null) => {
     setAbiertoId(id);
@@ -30,6 +33,9 @@ export function DiaAparte({ visible, dia, workouts, selector, alBorrar }: Props)
         workout={abierto}
         alVolver={() => {
           abrir(null);
+        }}
+        alCorregir={() => {
+          props.alCorregir(abierto);
         }}
         alBorrar={() => {
           abrir(null);
@@ -56,6 +62,7 @@ export function DiaAparte({ visible, dia, workouts, selector, alBorrar }: Props)
           }}
         />
       ))}
+      {props.agregar}
     </>
   );
 }

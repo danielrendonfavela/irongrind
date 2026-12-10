@@ -1,0 +1,49 @@
+import { prepararCrossfit } from '@irongrind/core';
+import { describe, expect, it } from 'vitest';
+import { bloqueVacio, con, conFormato, leerLista, limpiar, workoutVacio } from './borrador';
+
+const burpee = { nombre: 'burpees', cantidad: [50], medida: 'reps', unidadPeso: 'lb' } as const;
+
+describe('anotar un workout a mano', () => {
+  it('los renglones sin nombre no se guardan', () => {
+    const borrador = workoutVacio('2026-12-10');
+    borrador.bloques = [
+      {
+        ...bloqueVacio(),
+        ejercicios: [
+          { ...burpee, cantidad: [50], escalado: [{ ...burpee, nombre: ' ', cantidad: [25] }] },
+          { nombre: '', medida: 'reps', unidadPeso: 'lb' },
+        ],
+        resultado: {},
+      },
+    ];
+
+    expect(prepararCrossfit(limpiar(borrador))).toMatchObject({
+      ok: true,
+      valor: { bloques: [{ ejercicios: [{ nombre: 'Burpee', cantidad: [50] }] }] },
+    });
+    expect(limpiar(borrador).bloques[0]).not.toHaveProperty('resultado');
+    expect(limpiar(borrador).bloques[0]?.ejercicios[0]).not.toHaveProperty('escalado');
+  });
+
+  it('un bloque sin ningún ejercicio no se puede guardar', () => {
+    expect(prepararCrossfit(limpiar(workoutVacio('2026-12-10'))).ok).toBe(false);
+  });
+
+  it('al cambiar de formato se conservan los ejercicios pero no los ajustes', () => {
+    const forTime = { ...bloqueVacio(), timeCapSeg: 600, resultado: { tiempoSeg: 500 } };
+    expect(conFormato(forTime, 'amrap')).toEqual(bloqueVacio('amrap'));
+  });
+
+  it('un campo que se borra desaparece', () => {
+    expect(con({ ...bloqueVacio(), timeCapSeg: 600 }, 'timeCapSeg', undefined)).toEqual(
+      bloqueVacio(),
+    );
+  });
+
+  it('lee esquemas de reps y decimales con coma', () => {
+    expect(leerLista('21-15-9')).toEqual([21, 15, 9]);
+    expect(leerLista('22,5')).toEqual([22.5]);
+    expect(leerLista('')).toBeUndefined();
+  });
+});

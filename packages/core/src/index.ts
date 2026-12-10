@@ -16,6 +16,7 @@ export {
   corregirCrossfit,
   crearCrossfit,
   listarCrossfit,
+  prepararCrossfit,
   verCrossfit,
 } from './application/crossfit';
 export type {
@@ -97,7 +98,13 @@ export {
 } from './esquemas/sesion';
 export { leerImportacion, type SesionNueva } from './application/leerImportacion';
 export { instruccionesParaIA } from './esquemas/formatoParaIA';
-export { CATALOGO, type EjercicioDeCatalogo, type TipoEjercicio } from './domain/catalogo';
+export {
+  buscarEnCatalogo,
+  CATALOGO,
+  comoSeAnota,
+  type EjercicioDeCatalogo,
+  type TipoEjercicio,
+} from './domain/catalogo';
 export {
   fueEscalado,
   type Bloque,

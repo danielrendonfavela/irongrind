@@ -14,10 +14,11 @@ interface Props {
   visible: boolean;
   workout: SesionCrossfit;
   alVolver: () => void;
+  alCorregir: () => void;
   alBorrar: () => void;
 }
 
-export function DetalleWorkout({ visible, workout, alVolver, alBorrar }: Props) {
+export function DetalleWorkout({ visible, workout, alVolver, alCorregir, alBorrar }: Props) {
   useRegresarConElDedo(visible, alVolver);
   const datos = [
     fechaLarga(workout.fecha),
@@ -38,6 +39,9 @@ export function DetalleWorkout({ visible, workout, alVolver, alBorrar }: Props) 
           letra={workout.bloques.length > 1 ? String.fromCharCode(65 + i) : undefined}
         />
       ))}
+      <button className={ui.boton} onClick={alCorregir}>
+        Corregir
+      </button>
       <Borrar alBorrar={alBorrar} />
     </>
   );

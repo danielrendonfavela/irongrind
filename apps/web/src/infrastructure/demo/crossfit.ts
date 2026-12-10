@@ -77,7 +77,22 @@ const WORKOUTS: SesionCrossfit[] = [
 export function crearCrossfitDemo(): CrossfitRepository {
   let guardados: CrossfitGuardados = { workouts: WORKOUTS, ilegibles: [] };
   const observadores = new Set<(g: CrossfitGuardados) => void>();
+  const publicar = (workouts: SesionCrossfit[]) => {
+    guardados = { workouts, ilegibles: [] };
+    observadores.forEach((avisar) => {
+      avisar(guardados);
+    });
+  };
   return {
+    crear(workout) {
+      const id = `demo-${String(Date.now())}`;
+      publicar([...guardados.workouts, { ...workout, id }]);
+      return { id, confirmada: Promise.resolve() };
+    },
+    guardar(workout) {
+      publicar(guardados.workouts.map((w) => (w.id === workout.id ? workout : w)));
+      return Promise.resolve();
+    },
     observar(alCambiar) {
       observadores.add(alCambiar);
       alCambiar(guardados);
@@ -86,10 +101,7 @@ export function crearCrossfitDemo(): CrossfitRepository {
       };
     },
     borrar(id) {
-      guardados = { workouts: guardados.workouts.filter((w) => w.id !== id), ilegibles: [] };
-      observadores.forEach((avisar) => {
-        avisar(guardados);
-      });
+      publicar(guardados.workouts.filter((w) => w.id !== id));
       return Promise.resolve();
     },
   };

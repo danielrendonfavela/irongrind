@@ -1,3 +1,4 @@
+import type { UnidadCantidad } from './crossfit';
 import { claveEjercicio } from './historial';
 
 /** Qué se anota de un ejercicio: de eso dependen las unidades que tiene sentido ofrecer. */
@@ -51,4 +52,31 @@ export function nombreDeCatalogo(nombre: string): string {
     if (encontrado) return encontrado;
   }
   return nombre;
+}
+
+const MEDIDAS: Record<TipoEjercicio, UnidadCantidad[]> = {
+  reps: ['reps'],
+  peso: ['reps'],
+  distancia: ['m', 'km', 'mi', 'ft', 'yd'],
+  distancia_peso: ['ft', 'm', 'yd'],
+  maquina: ['cal', 'm', 'km', 'mi'],
+  tiempo: ['seg', 'min'],
+};
+
+/** En qué se puede contar un ejercicio y si lleva peso. Uno que no está se cuenta en reps. */
+export function comoSeAnota(nombre: string): { medidas: UnidadCantidad[]; conPeso: boolean } {
+  const conocido = nombreDeCatalogo(nombre);
+  const tipo = CATALOGO.find((e) => e.nombre === conocido)?.tipo ?? 'reps';
+  return { medidas: MEDIDAS[tipo], conPeso: tipo === 'peso' || tipo === 'distancia_peso' };
+}
+
+/** Los del catálogo que contienen lo escrito; primero los que empiezan así. */
+export function buscarEnCatalogo(texto: string, cuantos = 6): string[] {
+  const clave = claveEjercicio(texto);
+  if (!clave) return [];
+  const posicion = (nombre: string) => claveEjercicio(nombre).indexOf(clave);
+  return CATALOGO.map((e) => e.nombre)
+    .filter((nombre) => posicion(nombre) >= 0)
+    .sort((a, b) => posicion(a) - posicion(b) || a.localeCompare(b))
+    .slice(0, cuantos);
 }

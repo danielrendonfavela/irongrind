@@ -1,5 +1,6 @@
 import {
   crossfitDesdeDocumento,
+  documentoDeCrossfit,
   type CrossfitGuardados,
   type CrossfitRepository,
 } from '@irongrind/core';
@@ -8,6 +9,7 @@ import {
   deleteDoc,
   doc,
   onSnapshot,
+  setDoc,
   type Firestore,
   type QueryDocumentSnapshot,
 } from 'firebase/firestore';
@@ -25,6 +27,11 @@ function leer(documentos: QueryDocumentSnapshot[]): CrossfitGuardados {
 export function crearCrossfitRepository(db: Firestore, usuarioId: string): CrossfitRepository {
   const workouts = collection(db, 'users', usuarioId, 'crossfit');
   return {
+    crear(workout) {
+      const referencia = doc(workouts);
+      return { id: referencia.id, confirmada: setDoc(referencia, documentoDeCrossfit(workout)) };
+    },
+    guardar: (workout) => setDoc(doc(workouts, workout.id), documentoDeCrossfit(workout)),
     observar(alCambiar, alFallar) {
       return onSnapshot(
         workouts,
