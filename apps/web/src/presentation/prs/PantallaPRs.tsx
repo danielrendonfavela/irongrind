@@ -117,6 +117,7 @@ function Contenido(
   if (vista.en === 'agregarPR') {
     return (
       <AgregarPR
+        visible={props.visible}
         lifts={props.lifts}
         sesiones={props.sesiones}
         workouts={props.workouts}
