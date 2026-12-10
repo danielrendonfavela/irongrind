@@ -9,8 +9,8 @@ import { useEffect, useMemo, useState } from 'react';
 import styles from './App.module.css';
 import { ConectarAsistente } from './conectar/ConectarAsistente';
 import { Entrada } from './Entrada';
+import { Principal } from './Principal';
 import { EsqueletoSesiones } from './sesion/EsqueletoSesiones';
-import { PantallaSesiones } from './sesion/PantallaSesiones';
 import type { DispositivoServicios } from './sesion/useSesionActiva';
 import ui from './ui/controles.module.css';
 
@@ -74,7 +74,7 @@ function Contenido(props: {
     );
   }
   return (
-    <PantallaSesiones
+    <Principal
       usuarioId={usuario.id}
       repositorio={repositorio}
       dispositivo={servicios}

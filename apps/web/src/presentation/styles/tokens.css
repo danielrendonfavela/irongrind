@@ -66,10 +66,16 @@
   --radio-md: 8px;
   --radio-lg: 10px;
   --radio-xl: 14px;
+  --radio-pildora: 999px;
 
   /* Mínimo táctil de Apple: se usa con una mano y sudado entre series. */
   --toque-min: 44px;
   --ancho-max: 640px;
+
+  /* Menú de pestañas: lo que mide, a qué altura flota y el hueco que cada pantalla le deja. */
+  --alto-pestana: 52px;
+  --margen-menu: max(var(--esp-3), env(safe-area-inset-bottom));
+  --hueco-menu: calc(var(--margen-menu) + var(--alto-pestana) + var(--esp-4));
 
   color-scheme: light;
 }

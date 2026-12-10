@@ -48,7 +48,8 @@ Una sola familia, Archivo, en dos anchos:
 
 - Espaciado: `--esp-1` (4) a `--esp-10` (40).
 - Radios: `--radio-sm` (6) a `--radio-xl` (14). Tarjetas `xl`, controles `lg`, chips y etiquetas
-  `sm` o `md`.
+  `sm` o `md`. El menú es una píldora
+  (`--radio-pildora`).
 - Ancho máximo de contenido: `--ancho-max` (640).
 - Bordes de 1 px con `--line`. Sin sombras: la separación la dan el borde y el fondo.
 
@@ -69,12 +70,22 @@ Se usa con una mano, sudado y entre series:
 - Una serie hecha pierde los cuadros de sus campos; siguen siendo editables.
 - Respetar las zonas seguras del iPhone (`env(safe-area-inset-*)`).
 
+## Menú de pestañas
+
+Flota abajo, redondeado y **sólido** (sin vidrio ni transparencia), con Workouts, PRs y Ajustes. No
+desaparece nunca; solo una hoja abierta lo tapa.
+
+- Cada pestaña lleva ícono y texto. La activa tiene fondo y letra más gruesa: no depende del color.
+- Se encoge al deslizar hacia abajo y vuelve al subir o al tocarlo.
+- La acción principal de la pantalla ("Empezar sesión", el descanso) queda fija justo encima. Cada
+  pie deja su hueco con `--hueco-menu`.
+- Los menús y selectores son hojas que suben desde abajo, no listas del navegador.
+
 ## Movimiento
 
-Solo para retroalimentación: la barra de progreso avanza, la serie se marca y la tarjeta de
-descanso
-las hojas suben, cada pantalla de la sesión entra por el lado al que se va, y una serie entra o sale al agregarla o
-quitarla. Nada se anima para
+Solo para retroalimentación: la barra de progreso avanza, la serie se marca, la tarjeta de descanso
+y las hojas suben, cada pantalla de la sesión entra por el lado al que se va, una serie entra o sale al
+agregarla o quitarla, y en el menú la marca se desliza a la pestaña elegida. Nada se anima para
 decorar, y todo se desactiva con `prefers-reduced-motion`.
 
 ## Íconos

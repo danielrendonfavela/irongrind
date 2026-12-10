@@ -26,6 +26,8 @@ import { useVista } from './useVista';
 import { VistaEjercicio } from './VistaEjercicio';
 
 interface Props {
+  /** Falso cuando se está en otra pestaña. */
+  visible: boolean;
   sesion: Sesion;
   sesiones: Sesion[];
   repositorio: SesionRepository;
@@ -40,7 +42,7 @@ type Navegacion = ReturnType<typeof useVista>;
 export function SesionActiva(props: Props) {
   const s = useSesionActiva(props);
   const nav = useVista(props.sesion.plan.ejercicios.map((e) => e.id));
-  useRegresarConElDedo(nav.vista.en !== 'lista', () => {
+  useRegresarConElDedo(props.visible && nav.vista.en !== 'lista', () => {
     nav.abrir({ en: 'lista' });
   });
   const { pantalla, pie } = useAltoDelPie();

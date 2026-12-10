@@ -4,6 +4,8 @@ import type { Auth } from 'firebase/auth';
 /** Habla con el servidor MCP, que vive en el mismo dominio que la app. */
 export function crearConexionAsistente(auth: Auth): ConexionAsistente {
   return {
+    // El servidor espera esta dirección exacta, aunque la app se haya abierto desde .web.app.
+    direccion: `https://${String(auth.app.options.authDomain)}/mcp`,
     async completar(solicitud) {
       const idToken = await auth.currentUser?.getIdToken();
       const respuesta = await fetch('/oauth/completar', {
