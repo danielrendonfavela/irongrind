@@ -43,8 +43,22 @@ export {
   maximoPrevio,
   seriesPrevias,
   sesionPorDefecto,
+  ultimaVez,
   type SerieAnterior,
+  type UltimaVez,
 } from './domain/historial';
+export {
+  conAproximacion,
+  conOtraSerie,
+  ejercicioBorrador,
+  medidaDe,
+  sePuedeQuitar,
+  sinSerie,
+  type EjercicioBorrador,
+  type RutinaBorrador,
+  type SerieBorrador,
+} from './domain/armarRutina';
+export { sesionDesdeBorrador } from './application/rutinaAMano';
 export {
   agregarSerie,
   alternarAlternativa,

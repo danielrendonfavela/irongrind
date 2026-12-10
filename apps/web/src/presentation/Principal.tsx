@@ -74,9 +74,8 @@ export function Principal({ usuarioId, repositorio, crossfit, dispositivo, alSal
           dispositivo={dispositivo}
           ilegibles={guardadas.ilegibles.length + wods.ilegibles}
           noImportada={importacion.fallo}
-          alImportar={() => {
-            importacion.abrir();
-            irA('ajustes');
+          alCrearRutina={(sesion) => {
+            importacion.guardar([sesion]);
           }}
         />
       </Panel>

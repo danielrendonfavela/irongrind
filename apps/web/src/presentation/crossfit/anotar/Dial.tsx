@@ -7,13 +7,15 @@ const dos = (n: number) => String(n).padStart(2, '0');
 export function Dial(props: {
   etiqueta: string;
   segundos: number;
+  /** Para tiempos cortos, como un descanso: solo minutos y segundos. */
+  sinHoras?: boolean;
   alCambiar: (segundos: number) => void;
 }) {
   const partes = [
     { nombre: 'horas', cuantas: 24, valor: Math.floor(props.segundos / 3600), peso: 3600 },
     { nombre: 'min', cuantas: 60, valor: Math.floor((props.segundos % 3600) / 60), peso: 60 },
     { nombre: 'seg', cuantas: 60, valor: props.segundos % 60, peso: 1 },
-  ];
+  ].slice(props.sinHoras ? 1 : 0);
   return (
     <div className={styles.dial} role="group" aria-label={props.etiqueta}>
       {partes.map((parte) => (
