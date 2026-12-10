@@ -13,6 +13,7 @@ function elegidaHoy(preferencias: Preferencias): string | null {
 export function useSesionAbierta(sesiones: Sesion[], preferencias: Preferencias) {
   const [elegidaId, setElegidaId] = useState(() => elegidaHoy(preferencias));
   const [fijadaId, setFijadaId] = useState<string | null>(null);
+  const [diaTocado, setDiaTocado] = useState<string | null>(null);
   const buscar = (id: string | null) => sesiones.find((s) => s.id === id);
   const elegida = buscar(elegidaId);
   const abierta = elegida ?? buscar(fijadaId) ?? sesionPorDefecto(sesiones, hoy());
@@ -23,7 +24,12 @@ export function useSesionAbierta(sesiones: Sesion[], preferencias: Preferencias)
   function elegir(id: string) {
     preferencias.guardar(CLAVE, `${hoy()}|${id}`);
     setElegidaId(id);
+    setDiaTocado(null);
   }
 
-  return { abierta, elegir };
+  // Se mira un día vacío sin soltar la sesión abierta, que puede estar corriendo. Si mientras tanto
+  // le llega una rutina, ya no está vacío.
+  const diaVacio = sesiones.some((s) => s.plan.fecha === diaTocado) ? null : diaTocado;
+
+  return { abierta, elegir, diaVacio, elegirDiaVacio: setDiaTocado };
 }

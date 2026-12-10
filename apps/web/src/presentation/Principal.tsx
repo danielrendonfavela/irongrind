@@ -44,8 +44,8 @@ function useSesiones(repositorio: SesionRepository) {
 export function Principal({ usuarioId, repositorio, dispositivo, alSalir }: Props) {
   const { guardadas, fallo } = useSesiones(repositorio);
   const sesiones = guardadas?.sesiones ?? [];
-  const { abierta, elegir } = useSesionAbierta(sesiones, dispositivo.preferencias);
-  const importacion = useImportar(repositorio, elegir);
+  const seleccion = useSesionAbierta(sesiones, dispositivo.preferencias);
+  const importacion = useImportar(repositorio, seleccion.elegir);
   const [pestana, setPestana] = useState<Pestana>('workouts');
 
   function irA(nueva: Pestana) {
@@ -62,8 +62,7 @@ export function Principal({ usuarioId, repositorio, dispositivo, alSalir }: Prop
         <PantallaSesiones
           visible={pestana === 'workouts'}
           sesiones={sesiones}
-          abierta={abierta}
-          alElegir={elegir}
+          seleccion={seleccion}
           repositorio={repositorio}
           dispositivo={dispositivo}
           ilegibles={guardadas.ilegibles.length}

@@ -12,16 +12,19 @@ import { Semanas } from './Semanas';
 interface Props {
   sesiones: Sesion[];
   actualId: string;
+  /** El día sin rutina que se está viendo, si hay uno. */
+  diaVacio: string | null;
   alElegir: (id: string) => void;
+  alElegirDiaVacio: (dia: string) => void;
 }
 
 type Abierta = { hoja: 'mes' } | { hoja: 'dia'; dia: string } | null;
 
 /** La semana a la vista y lo que se abre desde ella. */
-function useCalendario({ sesiones, actualId, alElegir }: Props) {
+function useCalendario({ sesiones, actualId, diaVacio, alElegir, alElegirDiaVacio }: Props) {
   const porDia = rutinasPorDia(sesiones);
   const actual = sesiones.find((s) => s.id === actualId);
-  const elegido = actual?.plan.fecha ?? hoy();
+  const elegido = diaVacio ?? actual?.plan.fecha ?? hoy();
   // Hoy siempre está dentro, aunque no haya rutina: desde ahí se mide dónde va uno.
   const dias = [...porDia.keys(), hoy()].sort();
   const semanas = semanasEntre(dias);
@@ -39,6 +42,10 @@ function useCalendario({ sesiones, actualId, alElegir }: Props) {
     setLunes(lunesDe(dia));
     if (otra) setAbierta({ hoja: 'dia', dia });
     else if (primera) elegir(primera.id);
+    else {
+      setAbierta(null);
+      alElegirDiaVacio(dia);
+    }
   }
 
   const rango = { primero: mesDe(dias[0] ?? elegido), ultimo: mesDe(dias.at(-1) ?? elegido) };

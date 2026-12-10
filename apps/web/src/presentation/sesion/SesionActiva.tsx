@@ -1,5 +1,6 @@
 import {
   calcularEstadisticas,
+  estadoDeSesion,
   nombreEnUso,
   obtenerRegistroEjercicio,
   type EjercicioPlan,
@@ -8,6 +9,7 @@ import {
   type SesionRepository,
 } from '@irongrind/core';
 import { TarjetaDescanso } from '../descanso/TarjetaDescanso';
+import { fechaLarga } from '../formato';
 import type { ReactNode } from 'react';
 import { clases } from '../ui/clases';
 import ui from '../ui/controles.module.css';
@@ -29,6 +31,8 @@ interface Props {
   /** Falso cuando se está en otra pestaña. */
   visible: boolean;
   sesion: Sesion;
+  /** Con un día vacío elegido, la lista muestra ese día en lugar de la sesión. */
+  diaVacio: string | null;
   sesiones: Sesion[];
   repositorio: SesionRepository;
   dispositivo: DispositivoServicios;
@@ -117,11 +121,22 @@ function Contenido(props: PropsVista) {
   if (nav.vista.en === 'cierre') {
     return <VistaCierre {...props} estadisticas={estadisticas} alVolver={volver} />;
   }
+  if (props.diaVacio) return <DiaVacio dia={props.diaVacio} selector={props.selector} />;
   return (
     <>
       {props.selector}
       <Encabezado sesion={actual} estadisticas={estadisticas} />
       <PlanDelDia sesion={actual} ultimoAbierto={nav.ultimoAbierto} alAbrir={nav.abrir} />
+    </>
+  );
+}
+
+function DiaVacio({ dia, selector }: { dia: string; selector: ReactNode }) {
+  return (
+    <>
+      {selector}
+      <h1 className={ui.titulo2}>{fechaLarga(dia)}</h1>
+      <p className={ui.tenue}>No hay nada este día.</p>
     </>
   );
 }
@@ -181,6 +196,8 @@ function Barra(props: PropsVista) {
     return <BarraPasos siguiente={destino(ejercicios[0], largo) ?? cierre} />;
   }
   if (vista.en === 'cierre') return null;
+  // En un día vacío solo queda el reloj de una sesión que siga corriendo.
+  if (props.diaVacio && estadoDeSesion(activa.registro) !== 'en_curso') return null;
   return (
     <BarraLista
       registro={activa.registro}
