@@ -12,8 +12,15 @@ export {
   type ResumenSesion,
   type VezAnterior,
 } from './application/consultas';
+export {
+  corregirCrossfit,
+  crearCrossfit,
+  listarCrossfit,
+  verCrossfit,
+} from './application/crossfit';
 export type {
   Alarma,
+  ArchivoCrossfit,
   ArchivoSesiones,
   Respaldo,
   Autenticacion,

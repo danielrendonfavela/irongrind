@@ -1,3 +1,4 @@
+import type { SesionCrossfit } from '../domain/crossfit';
 import type { RegistroSesion, Sesion } from '../domain/sesion';
 
 export interface SesionesGuardadas {
@@ -64,25 +65,28 @@ export interface Portapapeles {
 }
 
 /** Copia de una sesión tomada antes de cambiarla o borrarla. */
-export interface Respaldo {
+export interface Respaldo<T = Sesion> {
   id: string;
-  sesion: Sesion;
+  sesion: T;
   motivo: string;
   /** Cuándo se tomó (ISO 8601). */
   creado: string;
 }
 
 /** Las sesiones de un usuario vistas desde el servidor, para las herramientas de la IA. */
-export interface ArchivoSesiones {
-  listar(): Promise<Sesion[]>;
-  obtener(id: string): Promise<Sesion | null>;
-  crear(sesion: Omit<Sesion, 'id'>): Promise<string>;
+export interface Archivo<T extends { id: string }> {
+  listar(): Promise<T[]>;
+  obtener(id: string): Promise<T | null>;
+  crear(sesion: Omit<T, 'id'>): Promise<string>;
   /** Guarda con su mismo id; si no existe, la vuelve a crear. */
-  escribir(sesion: Sesion): Promise<void>;
+  escribir(sesion: T): Promise<void>;
   borrar(id: string): Promise<void>;
-  respaldar(sesion: Sesion, motivo: string): Promise<string>;
-  respaldos(): Promise<Respaldo[]>;
+  respaldar(sesion: T, motivo: string): Promise<string>;
+  respaldos(): Promise<Respaldo<T>[]>;
 }
+
+export type ArchivoSesiones = Archivo<Sesion>;
+export type ArchivoCrossfit = Archivo<SesionCrossfit>;
 
 /** Dar acceso a un asistente de IA a las sesiones del usuario que ya entró. */
 export interface ConexionAsistente {

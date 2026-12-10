@@ -7,7 +7,7 @@ import {
   validar,
   type ResultadoValidacion,
 } from '../esquemas/sesion';
-import type { ArchivoSesiones } from './puertos';
+import type { Archivo, ArchivoSesiones } from './puertos';
 
 /*
  * Cambios que puede pedir una IA. Todo lo que modifica o borra una sesión existente guarda antes
@@ -79,7 +79,10 @@ export async function corregirRegistro(
   return listo(id);
 }
 
-export async function borrarSesion(archivo: ArchivoSesiones, id: string): Promise<Resultado> {
+export async function borrarSesion<T extends { id: string }>(
+  archivo: Archivo<T>,
+  id: string,
+): Promise<Resultado> {
   const actual = await archivo.obtener(id);
   if (!actual) return noExiste(id);
   await archivo.respaldar(actual, 'antes de borrar');
@@ -87,8 +90,8 @@ export async function borrarSesion(archivo: ArchivoSesiones, id: string): Promis
   return listo(id);
 }
 
-export async function restaurarRespaldo(
-  archivo: ArchivoSesiones,
+export async function restaurarRespaldo<T extends { id: string }>(
+  archivo: Archivo<T>,
   respaldoId: string,
 ): Promise<Resultado> {
   const respaldo = (await archivo.respaldos()).find((r) => r.id === respaldoId);
