@@ -75,6 +75,12 @@ Se usa con una mano, sudado y entre series:
 - Una serie hecha pierde los cuadros de sus campos; siguen siendo editables.
 - Respetar las zonas seguras del iPhone (`env(safe-area-inset-*)`).
 
+## Gráficas
+
+Una curva de acento sobre guías de `--line`, con el área en el mismo color muy tenue (sólido, sin
+degradado). Se toca un punto y arriba se lee su valor y su fecha, grandes: no hay globos flotantes ni
+una lista aparte. `prs/Grafica.tsx` solo recibe fechas y números.
+
 ## Menú de pestañas
 
 Flota abajo, redondeado y **sólido** (sin vidrio ni transparencia), con Workouts, PRs y Ajustes. No

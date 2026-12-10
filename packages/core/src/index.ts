@@ -137,3 +137,12 @@ export {
   documentoDeCrossfit,
   type DocumentoCrossfit,
 } from './esquemas/crossfit';
+export {
+  cargaAl,
+  lifts,
+  maximoDe,
+  progreso,
+  type Lift,
+  type Maximo,
+  type PuntoDeProgreso,
+} from './domain/records';

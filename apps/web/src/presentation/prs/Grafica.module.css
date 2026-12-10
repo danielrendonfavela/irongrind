@@ -1,0 +1,48 @@
+.grafica {
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;
+}
+
+.grafica text {
+  font-size: var(--texto-2xs);
+  font-variant-numeric: tabular-nums;
+  fill: var(--muted);
+}
+
+.grafica .fechaElegida {
+  font-weight: 800;
+  fill: var(--fg);
+}
+
+.guia {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.area {
+  fill: var(--accent);
+  fill-opacity: 0.18;
+}
+
+.trazo {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+
+.punto {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.elegido {
+  fill: var(--accent);
+  stroke: var(--fg);
+}
+
+.zona {
+  fill: transparent;
+  cursor: pointer;
+}

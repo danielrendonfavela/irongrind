@@ -15,6 +15,7 @@ import { useWorkouts } from './crossfit/useWorkouts';
 import { Importar } from './importar/Importar';
 import { useImportar } from './importar/useImportar';
 import { Menu, type Pestana } from './menu/Menu';
+import { PantallaPRs } from './prs/PantallaPRs';
 import { EsqueletoSesiones } from './sesion/EsqueletoSesiones';
 import { PantallaSesiones } from './sesion/PantallaSesiones';
 import { useSesionAbierta } from './sesion/useSesionAbierta';
@@ -82,7 +83,7 @@ export function Principal({ usuarioId, repositorio, crossfit, dispositivo, alSal
         />
       </Panel>
       <Panel visible={pestana === 'prs'}>
-        <PantallaPRs />
+        <PantallaPRs visible={pestana === 'prs'} sesiones={sesiones} workouts={wods.workouts} />
       </Panel>
       <Panel visible={pestana === 'ajustes'}>
         <PestanaAjustes
@@ -104,15 +105,6 @@ export function Principal({ usuarioId, repositorio, crossfit, dispositivo, alSal
 function interrumpe(nueva: SesionNueva, abierta: Sesion | null): boolean {
   if (!abierta || estadoDeSesion(abierta.registro) !== 'en_curso') return false;
   return estadoDeSesion(nueva.registro) === 'planeada';
-}
-
-function PantallaPRs() {
-  return (
-    <div className={styles.sobreMenu}>
-      <h1 className={ui.titulo2}>PRs</h1>
-      <p className={ui.tenue}>Aquí vas a ver tus récords. Todavía está en construcción.</p>
-    </div>
-  );
 }
 
 function PestanaAjustes(
