@@ -133,13 +133,18 @@ describe('reglas de CrossFit', () => {
     await assertFails(setDoc(rutaCrossfit(anonimo()), workout));
   });
 
-  it('rechaza documentos con otra forma y no deja borrar', async () => {
+  it('solo el dueño puede borrar un workout', async () => {
+    await assertSucceeds(setDoc(rutaCrossfit(como('ana')), workout));
+    await assertFails(deleteDoc(rutaCrossfit(como('beto'))));
+    await assertFails(deleteDoc(rutaCrossfit(anonimo())));
+    await assertSucceeds(deleteDoc(rutaCrossfit(como('ana'))));
+  });
+
+  it('rechaza documentos con otra forma', async () => {
     const db = como('ana');
     await assertFails(setDoc(rutaCrossfit(db), { ...workout, extra: true }));
     await assertFails(setDoc(rutaCrossfit(db), { ...workout, fecha: 'ayer' }));
     await assertFails(setDoc(rutaCrossfit(db), documento));
-    await assertSucceeds(setDoc(rutaCrossfit(db), workout));
-    await assertFails(deleteDoc(rutaCrossfit(db)));
   });
 });
 

@@ -29,6 +29,22 @@ export interface SesionRepository {
   ): () => void;
 }
 
+export interface CrossfitGuardados {
+  workouts: SesionCrossfit[];
+  /** Documentos que no se pudieron leer. */
+  ilegibles: string[];
+}
+
+/** Workouts de CrossFit de un usuario, como los ve la app. Los anota la IA. */
+export interface CrossfitRepository {
+  observar(
+    alCambiar: (guardados: CrossfitGuardados) => void,
+    alFallar: (error: Error) => void,
+  ): () => void;
+  /** Igual que en el gym: se aplica de inmediato y se confirma cuando hay conexión. */
+  borrar(id: string): Promise<void>;
+}
+
 export interface Usuario {
   id: string;
   nombre: string;

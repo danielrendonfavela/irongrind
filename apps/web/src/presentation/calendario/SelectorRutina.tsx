@@ -1,31 +1,33 @@
-import type { Sesion } from '@irongrind/core';
+import type { Sesion, SesionCrossfit } from '@irongrind/core';
 import { useState } from 'react';
 import { hoy } from '../formato';
-import { rutinasPorDia } from './dias';
+import { agruparPorDia, DIA_LIBRE } from './dias';
 import { lunesDe, MESES_LARGOS, mesDe, mesDeSemana, semanasEntre } from './fechas';
 import { HojaDia } from './HojaDia';
 import { HojaMes } from './HojaMes';
 import { Icono } from './Icono';
+import { Leyenda } from './Marcas';
 import styles from './SelectorRutina.module.css';
 import { Semanas } from './Semanas';
 
 interface Props {
   sesiones: Sesion[];
-  actualId: string;
-  /** El día sin rutina que se está viendo, si hay uno. */
-  diaVacio: string | null;
+  workouts: SesionCrossfit[];
+  actualId: string | null;
+  /** El día vacío o de CrossFit que se está viendo, si hay uno. */
+  diaAparte: string | null;
   alElegir: (id: string) => void;
-  alElegirDiaVacio: (dia: string) => void;
+  alVerDia: (dia: string) => void;
 }
 
 type Abierta = { hoja: 'mes' } | { hoja: 'dia'; dia: string } | null;
 
 /** La semana a la vista y lo que se abre desde ella. */
-function useCalendario({ sesiones, actualId, diaVacio, alElegir, alElegirDiaVacio }: Props) {
-  const porDia = rutinasPorDia(sesiones);
+function useCalendario({ sesiones, workouts, actualId, diaAparte, alElegir, alVerDia }: Props) {
+  const porDia = agruparPorDia(sesiones, workouts);
   const actual = sesiones.find((s) => s.id === actualId);
-  const elegido = diaVacio ?? actual?.plan.fecha ?? hoy();
-  // Hoy siempre está dentro, aunque no haya rutina: desde ahí se mide dónde va uno.
+  const elegido = diaAparte ?? actual?.plan.fecha ?? hoy();
+  // Hoy siempre está dentro, aunque no haya nada: desde ahí se mide dónde va uno.
   const dias = [...porDia.keys(), hoy()].sort();
   const semanas = semanasEntre(dias);
   const [lunes, setLunes] = useState(() => lunesDe(elegido));
@@ -37,19 +39,24 @@ function useCalendario({ sesiones, actualId, diaVacio, alElegir, alElegirDiaVaci
     window.scrollTo(0, 0);
   }
 
+  function verDia(dia: string) {
+    setAbierta(null);
+    alVerDia(dia);
+    window.scrollTo(0, 0);
+  }
+
   function tocar(dia: string) {
-    const [primera, otra] = porDia.get(dia) ?? [];
+    const { gym, crossfit } = porDia.get(dia) ?? DIA_LIBRE;
+    const [primera, otra] = gym;
     setLunes(lunesDe(dia));
-    if (otra) setAbierta({ hoja: 'dia', dia });
+    if (otra || (primera && crossfit.length > 0)) setAbierta({ hoja: 'dia', dia });
     else if (primera) elegir(primera.id);
-    else {
-      setAbierta(null);
-      alElegirDiaVacio(dia);
-    }
+    else verDia(dia);
   }
 
   const rango = { primero: mesDe(dias[0] ?? elegido), ultimo: mesDe(dias.at(-1) ?? elegido) };
-  return { porDia, elegido, semanas, lunes, setLunes, abierta, setAbierta, elegir, tocar, rango };
+  const semana = { semanas, lunes, setLunes };
+  return { porDia, elegido, ...semana, abierta, setAbierta, elegir, verDia, tocar, rango };
 }
 
 export function SelectorRutina(props: Props) {
@@ -77,6 +84,7 @@ export function SelectorRutina(props: Props) {
         }}
         alTocar={c.tocar}
       />
+      {props.workouts.length > 0 && <Leyenda />}
       <HojaAbierta {...props} calendario={c} mes={mes} />
     </nav>
   );
@@ -127,11 +135,16 @@ function HojaAbierta(props: Props & { calendario: ReturnType<typeof useCalendari
     );
   }
   if (c.abierta?.hoja === 'dia') {
+    const { dia } = c.abierta;
     return (
       <HojaDia
-        rutinas={c.porDia.get(c.abierta.dia) ?? []}
-        actualId={props.actualId}
+        fecha={dia}
+        delDia={c.porDia.get(dia) ?? DIA_LIBRE}
+        actualId={props.diaAparte ? null : props.actualId}
         alElegir={c.elegir}
+        alVerCrossfit={() => {
+          c.verDia(dia);
+        }}
         alCerrar={cerrar}
       />
     );

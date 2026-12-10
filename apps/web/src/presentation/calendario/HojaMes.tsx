@@ -1,6 +1,6 @@
-import type { Sesion } from '@irongrind/core';
 import { useRef, useState } from 'react';
 import { bajar } from './bajar';
+import type { DelDia } from './dias';
 import { Hoja } from './Hoja';
 import styles from './HojaMes.module.css';
 import { MESES_LARGOS, sumarMeses } from './fechas';
@@ -37,7 +37,7 @@ interface Props {
   inicial: string;
   primero: string;
   ultimo: string;
-  porDia: Map<string, Sesion[]>;
+  porDia: Map<string, DelDia>;
   elegido: string;
   alTocar: (dia: string) => void;
   alCerrar: () => void;

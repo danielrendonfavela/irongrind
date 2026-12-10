@@ -1,17 +1,17 @@
-import type { Sesion } from '@irongrind/core';
 import { useEffect, useEffectEvent, useLayoutEffect, useRef } from 'react';
 import { hoy } from '../formato';
 import { clases } from '../ui/clases';
-import { estadoDelDia, etiquetaDelDia } from './dias';
+import { DIA_LIBRE, estadoDelDia, etiquetaDelDia, type DelDia } from './dias';
 import { diasDeSemana } from './fechas';
 import { Icono } from './Icono';
+import { Marcas } from './Marcas';
 import styles from './Semanas.module.css';
 
 const LETRAS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
 interface Props {
   semanas: string[];
-  porDia: Map<string, Sesion[]>;
+  porDia: Map<string, DelDia>;
   elegido: string;
   /** La semana a la vista; cambiarla desplaza la tira. */
   indice: number;
@@ -85,22 +85,24 @@ export function Semanas({ semanas, indice, alDeslizar, ...dias }: Props) {
 }
 
 function Dia({ dia, porDia, elegido, alTocar }: { dia: string } & Omit<Props, Tira>) {
-  const rutinas = porDia.get(dia) ?? [];
-  const estado = estadoDelDia(rutinas);
+  const delDia = porDia.get(dia) ?? DIA_LIBRE;
+  const estado = estadoDelDia(delDia);
+  const esHoy = dia === hoy();
   return (
     <button
       className={clases(styles.dia, styles[estado])}
-      aria-current={dia === hoy() ? 'date' : undefined}
+      aria-current={esHoy ? 'date' : undefined}
       data-elegido={dia === elegido || undefined}
-      aria-label={etiquetaDelDia(dia, rutinas)}
+      aria-label={etiquetaDelDia(dia, delDia)}
       onClick={() => {
         alTocar(dia);
       }}
     >
       <span className={styles.numero}>{Number(dia.slice(8))}</span>
       <span className={styles.marca}>
-        {estado === 'hecho' && <Icono nombre="palomita" />}
-        {estado === 'pendiente' && <i />}
+        <Marcas {...delDia} />
+        {/* Hoy va en lima y no en verde: la palomita dice que ya se cumplió. */}
+        {esHoy && estado === 'hecho' && <Icono nombre="palomita" />}
       </span>
     </button>
   );

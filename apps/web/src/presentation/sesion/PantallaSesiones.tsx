@@ -1,8 +1,12 @@
-import type { Sesion, SesionRepository } from '@irongrind/core';
+import type { Sesion, SesionCrossfit, SesionRepository } from '@irongrind/core';
+import type { ReactNode } from 'react';
+import styles from '../App.module.css';
 import { SelectorRutina } from '../calendario/SelectorRutina';
+import { DiaAparte } from '../crossfit/DiaAparte';
+import type { useWorkouts } from '../crossfit/useWorkouts';
 import { clases } from '../ui/clases';
 import ui from '../ui/controles.module.css';
-import styles from './Sesion.module.css';
+import estilosSesion from './Sesion.module.css';
 import { SesionActiva } from './SesionActiva';
 import type { DispositivoServicios } from './useSesionActiva';
 import type { useSesionAbierta } from './useSesionAbierta';
@@ -10,51 +14,67 @@ import type { useSesionAbierta } from './useSesionAbierta';
 interface Props {
   visible: boolean;
   sesiones: Sesion[];
+  workouts: SesionCrossfit[];
   seleccion: ReturnType<typeof useSesionAbierta>;
   repositorio: SesionRepository;
   dispositivo: DispositivoServicios;
   ilegibles: number;
   noImportada: boolean;
+  crossfit: Pick<ReturnType<typeof useWorkouts>, 'borrar' | 'noBorrado'>;
   alImportar: () => void;
 }
 
 export function PantallaSesiones(props: Props) {
-  const { sesiones } = props;
-  const { abierta, diaVacio, elegir, elegirDiaVacio } = props.seleccion;
+  const { sesiones, workouts } = props;
+  const { abierta, diaAparte, elegir, verDia } = props.seleccion;
+  const selector = (
+    <SelectorRutina
+      sesiones={sesiones}
+      workouts={workouts}
+      actualId={abierta?.id ?? null}
+      diaAparte={diaAparte}
+      alElegir={elegir}
+      alVerDia={verDia}
+    />
+  );
+  const aparte = diaAparte ? (
+    <DiaAparte
+      key={diaAparte}
+      visible={props.visible}
+      dia={diaAparte}
+      workouts={workouts.filter((w) => w.fecha === diaAparte)}
+      selector={selector}
+      alBorrar={props.crossfit.borrar}
+    />
+  ) : null;
   return (
     <>
-      <Avisos ilegibles={props.ilegibles} noImportada={props.noImportada} />
+      <Avisos {...props} />
       {abierta ? (
         <SesionActiva
           key={abierta.id}
           visible={props.visible}
           sesion={abierta}
-          diaVacio={diaVacio}
+          diaAparte={aparte}
           sesiones={sesiones}
           repositorio={props.repositorio}
           dispositivo={props.dispositivo}
-          selector={
-            <SelectorRutina
-              sesiones={sesiones}
-              actualId={abierta.id}
-              diaVacio={diaVacio}
-              alElegir={elegir}
-              alElegirDiaVacio={elegirDiaVacio}
-            />
-          }
+          selector={selector}
         />
       ) : (
-        <SinSesiones alImportar={props.alImportar} />
+        <SinRutinas aparte={aparte} alImportar={props.alImportar} />
       )}
     </>
   );
 }
 
-function SinSesiones({ alImportar }: { alImportar: () => void }) {
+/** Sin rutinas de gym todavía puede haber workouts de CrossFit que ver. */
+function SinRutinas({ aparte, alImportar }: { aparte: ReactNode; alImportar: () => void }) {
+  if (aparte) return <div className={styles.sobreMenu}>{aparte}</div>;
   return (
     <>
       <p className={ui.tenue}>Todavía no hay sesiones. Importa tu primera rutina.</p>
-      <div className={styles.pie}>
+      <div className={estilosSesion.pie}>
         <button className={clases(ui.boton, ui.primario)} onClick={alImportar}>
           Importar rutina
         </button>
@@ -63,17 +83,22 @@ function SinSesiones({ alImportar }: { alImportar: () => void }) {
   );
 }
 
-function Avisos({ ilegibles, noImportada }: { ilegibles: number; noImportada: boolean }) {
+function Avisos(props: Pick<Props, 'ilegibles' | 'noImportada' | 'crossfit'>) {
   return (
     <>
-      {ilegibles > 0 && (
+      {props.ilegibles > 0 && (
         <p role="alert" className={ui.aviso}>
-          {ilegibles} sesión(es) no se pudieron leer.
+          {props.ilegibles} sesión(es) no se pudieron leer.
         </p>
       )}
-      {noImportada && (
+      {props.noImportada && (
         <p role="alert" className={ui.aviso}>
           No se pudo guardar la rutina importada. Inténtalo de nuevo.
+        </p>
+      )}
+      {props.crossfit.noBorrado && (
+        <p role="alert" className={ui.aviso}>
+          No se pudo borrar el workout. Inténtalo de nuevo.
         </p>
       )}
     </>

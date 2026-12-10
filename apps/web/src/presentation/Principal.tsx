@@ -1,5 +1,6 @@
 import type {
   ConexionAsistente,
+  CrossfitRepository,
   Portapapeles,
   Sesion,
   SesionesGuardadas,
@@ -8,6 +9,7 @@ import type {
 import { useEffect, useState, type ReactNode } from 'react';
 import { Ajustes } from './ajustes/Ajustes';
 import styles from './App.module.css';
+import { useWorkouts } from './crossfit/useWorkouts';
 import { Importar } from './importar/Importar';
 import { useImportar } from './importar/useImportar';
 import { Menu, type Pestana } from './menu/Menu';
@@ -21,6 +23,7 @@ import ui from './ui/controles.module.css';
 interface Props {
   usuarioId: string;
   repositorio: SesionRepository;
+  crossfit: CrossfitRepository;
   dispositivo: DispositivoServicios & {
     portapapeles: Portapapeles;
     conexionAsistente: ConexionAsistente;
@@ -41,10 +44,11 @@ function useSesiones(repositorio: SesionRepository) {
   return { guardadas, fallo };
 }
 
-export function Principal({ usuarioId, repositorio, dispositivo, alSalir }: Props) {
+export function Principal({ usuarioId, repositorio, crossfit, dispositivo, alSalir }: Props) {
   const { guardadas, fallo } = useSesiones(repositorio);
   const sesiones = guardadas?.sesiones ?? [];
-  const seleccion = useSesionAbierta(sesiones, dispositivo.preferencias);
+  const wods = useWorkouts(crossfit);
+  const seleccion = useSesionAbierta(sesiones, wods.workouts, dispositivo.preferencias);
   const importacion = useImportar(repositorio, seleccion.elegir);
   const [pestana, setPestana] = useState<Pestana>('workouts');
 
@@ -53,8 +57,8 @@ export function Principal({ usuarioId, repositorio, dispositivo, alSalir }: Prop
     window.scrollTo(0, 0);
   }
 
-  if (fallo) return <SinAcceso usuarioId={usuarioId} alSalir={alSalir} />;
-  if (!guardadas) return <EsqueletoSesiones />;
+  if (fallo || wods.fallo) return <SinAcceso usuarioId={usuarioId} alSalir={alSalir} />;
+  if (!guardadas || !wods.guardados) return <EsqueletoSesiones />;
 
   return (
     <>
@@ -62,10 +66,12 @@ export function Principal({ usuarioId, repositorio, dispositivo, alSalir }: Prop
         <PantallaSesiones
           visible={pestana === 'workouts'}
           sesiones={sesiones}
+          workouts={wods.workouts}
+          crossfit={wods}
           seleccion={seleccion}
           repositorio={repositorio}
           dispositivo={dispositivo}
-          ilegibles={guardadas.ilegibles.length}
+          ilegibles={guardadas.ilegibles.length + wods.guardados.ilegibles.length}
           noImportada={importacion.fallo}
           alImportar={() => {
             importacion.abrir();

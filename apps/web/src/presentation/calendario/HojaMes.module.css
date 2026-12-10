@@ -124,11 +124,6 @@
   opacity: 1;
 }
 
-.dia svg {
-  width: 12px;
-  height: 12px;
-}
-
 .meses {
   display: grid;
   flex: 1;
