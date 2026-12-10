@@ -1,0 +1,10 @@
+/* Una sola palabra larga: se parte donde haga falta para no salirse de la tarjeta. */
+.direccion {
+  margin: 0;
+  padding: var(--esp-2);
+  font-size: var(--texto-sm);
+  overflow-wrap: anywhere;
+  user-select: all;
+  background: var(--sunk);
+  border-radius: var(--radio-sm);
+}

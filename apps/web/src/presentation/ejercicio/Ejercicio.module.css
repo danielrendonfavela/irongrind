@@ -138,8 +138,7 @@
   padding: var(--esp-1);
 }
 
-.tabla input,
-.tabla select {
+.tabla input {
   width: 100%;
   min-width: 0;
   min-height: var(--toque-min);
@@ -152,6 +151,18 @@
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: var(--radio-md);
+}
+
+.rir {
+  width: 100%;
+  min-width: var(--toque-min);
+  min-height: var(--toque-min);
+  font-size: var(--texto-lg);
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radio-md);
+  cursor: pointer;
 }
 
 .hecha td {
@@ -191,7 +202,7 @@
 }
 
 .aproximacion input,
-.aproximacion select {
+.aproximacion .rir {
   border-style: dashed;
 }
 
@@ -240,16 +251,15 @@
   width: 22%;
 }
 
-/* Sin la flecha nativa, que en una columna angosta tapa el valor. */
-.tabla select {
-  appearance: none;
-  min-width: var(--toque-min);
-  text-align-last: center;
+.opcionesRir {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--esp-2);
 }
 
 /* Una serie hecha se ve cerrada, sin cuadros; el cuadro vuelve al editarla. */
 .hecha input:not(:focus),
-.hecha select:not(:focus) {
+.hecha .rir:not(:focus) {
   background: transparent;
   border-color: transparent;
 }

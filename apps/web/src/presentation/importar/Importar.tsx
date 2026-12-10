@@ -7,6 +7,7 @@ import {
   type SesionNueva,
 } from '@irongrind/core';
 import { useState } from 'react';
+import { BotonCopiar } from '../ui/BotonCopiar';
 import { clases } from '../ui/clases';
 import ui from '../ui/controles.module.css';
 import styles from './Importar.module.css';
@@ -27,7 +28,12 @@ export function Importar({ existentes, portapapeles, alGuardar, alCancelar }: Pr
     <section className={ui.tarjeta}>
       <h2 className={ui.titulo2}>Importar rutina</h2>
       <p className={ui.tenue}>Pídele la rutina a tu IA y pega aquí su respuesta.</p>
-      <CopiarInstrucciones portapapeles={portapapeles} />
+      <BotonCopiar
+        portapapeles={portapapeles}
+        texto={instruccionesParaIA()}
+        etiqueta="Copiar instrucciones para la IA"
+        copiado="Copiadas: pégalas en tu chat"
+      />
       <textarea
         className={clases(ui.area, styles.entrada)}
         aria-label="Rutina en formato JSON"
@@ -55,27 +61,6 @@ export function Importar({ existentes, portapapeles, alGuardar, alCancelar }: Pr
         </button>
       </div>
     </section>
-  );
-}
-
-function CopiarInstrucciones({ portapapeles }: { portapapeles: Portapapeles }) {
-  const [estado, setEstado] = useState('Copiar instrucciones para la IA');
-  return (
-    <button
-      className={clases(ui.boton, ui.chico)}
-      onClick={() => {
-        portapapeles.copiar(instruccionesParaIA()).then(
-          () => {
-            setEstado('Copiadas: pégalas en tu chat');
-          },
-          () => {
-            setEstado('No se pudo copiar');
-          },
-        );
-      }}
-    >
-      {estado}
-    </button>
   );
 }
 

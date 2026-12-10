@@ -1,5 +1,5 @@
 import type { Sesion } from '@irongrind/core';
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useRef } from 'react';
 import { hoy } from '../formato';
 import { clases } from '../ui/clases';
 import { estadoDelDia, etiquetaDelDia } from './dias';
@@ -19,7 +19,7 @@ interface Props {
   alTocar: (dia: string) => void;
 }
 
-export function Semanas({ semanas, indice, alDeslizar, ...dias }: Props) {
+function useTira(indice: number) {
   const tira = useRef<HTMLDivElement>(null);
   const montada = useRef(false);
   useLayoutEffect(() => {
@@ -32,6 +32,26 @@ export function Semanas({ semanas, indice, alDeslizar, ...dias }: Props) {
     }
     montada.current = true;
   }, [indice]);
+
+  // Oculta en otra pestaña la tira mide cero y Safari puede olvidar dónde iba.
+  const reacomodar = useEffectEvent(() => {
+    const nodo = tira.current;
+    if (nodo?.clientWidth) nodo.scrollTo({ left: indice * nodo.clientWidth, behavior: 'instant' });
+  });
+  useEffect(() => {
+    const observador = new ResizeObserver(() => {
+      reacomodar();
+    });
+    if (tira.current) observador.observe(tira.current);
+    return () => {
+      observador.disconnect();
+    };
+  }, []);
+  return tira;
+}
+
+export function Semanas({ semanas, indice, alDeslizar, ...dias }: Props) {
+  const tira = useTira(indice);
 
   return (
     <div>

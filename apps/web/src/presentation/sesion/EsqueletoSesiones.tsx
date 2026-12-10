@@ -52,7 +52,6 @@ function Calendario() {
         <div className={selector.mes}>
           <Esqueleto ancho="104px" />
         </div>
-        <Esqueleto forma="bloque" ancho="var(--toque-min)" />
       </div>
       <div>
         <div className={semanas.semana}>

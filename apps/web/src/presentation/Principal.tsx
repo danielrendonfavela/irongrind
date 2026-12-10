@@ -1,0 +1,161 @@
+import type {
+  ConexionAsistente,
+  Portapapeles,
+  Sesion,
+  SesionesGuardadas,
+  SesionRepository,
+} from '@irongrind/core';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Ajustes } from './ajustes/Ajustes';
+import styles from './App.module.css';
+import { Importar } from './importar/Importar';
+import { useImportar } from './importar/useImportar';
+import { Menu, type Pestana } from './menu/Menu';
+import { EsqueletoSesiones } from './sesion/EsqueletoSesiones';
+import { PantallaSesiones } from './sesion/PantallaSesiones';
+import { useSesionAbierta } from './sesion/useSesionAbierta';
+import type { DispositivoServicios } from './sesion/useSesionActiva';
+import { clases } from './ui/clases';
+import ui from './ui/controles.module.css';
+
+interface Props {
+  usuarioId: string;
+  repositorio: SesionRepository;
+  dispositivo: DispositivoServicios & {
+    portapapeles: Portapapeles;
+    conexionAsistente: ConexionAsistente;
+  };
+  alSalir: () => void;
+}
+
+function useSesiones(repositorio: SesionRepository) {
+  const [guardadas, setGuardadas] = useState<SesionesGuardadas | null>(null);
+  const [fallo, setFallo] = useState(false);
+  useEffect(
+    () =>
+      repositorio.observar(setGuardadas, () => {
+        setFallo(true);
+      }),
+    [repositorio],
+  );
+  return { guardadas, fallo };
+}
+
+export function Principal({ usuarioId, repositorio, dispositivo, alSalir }: Props) {
+  const { guardadas, fallo } = useSesiones(repositorio);
+  const sesiones = guardadas?.sesiones ?? [];
+  const { abierta, elegir } = useSesionAbierta(sesiones, dispositivo.preferencias);
+  const importacion = useImportar(repositorio, elegir);
+  const [pestana, setPestana] = useState<Pestana>('workouts');
+
+  function irA(nueva: Pestana) {
+    setPestana(nueva);
+    window.scrollTo(0, 0);
+  }
+
+  if (fallo) return <SinAcceso usuarioId={usuarioId} alSalir={alSalir} />;
+  if (!guardadas) return <EsqueletoSesiones />;
+
+  return (
+    <>
+      <Panel visible={pestana === 'workouts'}>
+        <PantallaSesiones
+          visible={pestana === 'workouts'}
+          sesiones={sesiones}
+          abierta={abierta}
+          alElegir={elegir}
+          repositorio={repositorio}
+          dispositivo={dispositivo}
+          ilegibles={guardadas.ilegibles.length}
+          noImportada={importacion.fallo}
+          alImportar={() => {
+            importacion.abrir();
+            irA('ajustes');
+          }}
+        />
+      </Panel>
+      <Panel visible={pestana === 'prs'}>
+        <PantallaPRs />
+      </Panel>
+      <Panel visible={pestana === 'ajustes'}>
+        <PestanaAjustes
+          sesiones={sesiones}
+          importacion={importacion}
+          dispositivo={dispositivo}
+          alSalir={alSalir}
+          alGuardado={() => {
+            irA('workouts');
+          }}
+        />
+      </Panel>
+      <Menu activa={pestana} alElegir={irA} />
+    </>
+  );
+}
+
+function PantallaPRs() {
+  return (
+    <div className={styles.sobreMenu}>
+      <h1 className={ui.titulo2}>PRs</h1>
+      <p className={ui.tenue}>Aquí vas a ver tus récords. Todavía está en construcción.</p>
+    </div>
+  );
+}
+
+function PestanaAjustes(
+  props: Pick<Props, 'dispositivo' | 'alSalir'> & {
+    sesiones: Sesion[];
+    importacion: ReturnType<typeof useImportar>;
+    alGuardado: () => void;
+  },
+) {
+  const { importacion, dispositivo } = props;
+  return (
+    <div className={styles.sobreMenu}>
+      {importacion.importando ? (
+        <Importar
+          existentes={props.sesiones}
+          portapapeles={dispositivo.portapapeles}
+          alGuardar={(nuevas) => {
+            importacion.guardar(nuevas);
+            props.alGuardado();
+          }}
+          alCancelar={importacion.cerrar}
+        />
+      ) : (
+        <Ajustes
+          portapapeles={dispositivo.portapapeles}
+          direccionAsistente={dispositivo.conexionAsistente.direccion}
+          alImportar={importacion.abrir}
+          alSalir={props.alSalir}
+        />
+      )}
+    </div>
+  );
+}
+
+/** Las pestañas ocultas siguen montadas: así la sesión y el descanso no se detienen. */
+function Panel({ visible, children }: { visible: boolean; children: ReactNode }) {
+  return (
+    <div className={styles.panel} hidden={!visible}>
+      {children}
+    </div>
+  );
+}
+
+/** Una cuenta fuera de la lista de permitidos llega aquí: el ID es lo que hay que agregar. */
+function SinAcceso({ usuarioId, alSalir }: { usuarioId: string; alSalir: () => void }) {
+  return (
+    <>
+      <div role="alert" className={ui.aviso}>
+        <p>No se pudieron cargar tus sesiones. Puede que esta cuenta no tenga acceso todavía.</p>
+        <p>
+          ID de la cuenta: <b>{usuarioId}</b>
+        </p>
+      </div>
+      <button className={clases(ui.boton, ui.chico)} onClick={alSalir}>
+        Salir de la cuenta
+      </button>
+    </>
+  );
+}
