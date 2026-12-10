@@ -114,6 +114,7 @@ export { leerImportacion, type SesionNueva } from './application/leerImportacion
 export { instruccionesParaIA } from './esquemas/formatoParaIA';
 export {
   buscarEnCatalogo,
+  nombreDeCatalogo,
   CATALOGO,
   comoSeAnota,
   type EjercicioDeCatalogo,

@@ -1,4 +1,5 @@
 import {
+  nombreDeCatalogo,
   pesoParaMostrar,
   ultimaVez,
   type EjercicioBorrador,
@@ -66,7 +67,7 @@ export function PaginaEjercicio(props: Props) {
 }
 
 function UltimaVez({ sesiones, ejercicio }: Pick<Props, 'sesiones' | 'ejercicio'>) {
-  const ultima = ultimaVez(sesiones, ejercicio.nombre);
+  const ultima = ultimaVez(sesiones, nombreDeCatalogo(ejercicio.nombre));
   if (!ultima) return null;
   const peso =
     ultima.peso === null
