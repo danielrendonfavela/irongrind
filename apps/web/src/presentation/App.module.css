@@ -37,23 +37,3 @@
   gap: var(--esp-3);
   padding-bottom: var(--hueco-menu);
 }
-
-.entrada {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--esp-3);
-  padding: var(--esp-10) 0;
-  text-align: center;
-  color: var(--muted);
-}
-
-.titulo {
-  margin: 0;
-  font-family: var(--display);
-  font-stretch: var(--display-ancho);
-  font-size: var(--texto-xl);
-  font-weight: 800;
-  line-height: 1.1;
-  color: var(--fg);
-}
