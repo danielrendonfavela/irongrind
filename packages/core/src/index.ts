@@ -88,3 +88,21 @@ export {
 } from './esquemas/sesion';
 export { leerImportacion, type SesionNueva } from './application/leerImportacion';
 export { instruccionesParaIA } from './esquemas/formatoParaIA';
+export { CATALOGO, type EjercicioDeCatalogo, type TipoEjercicio } from './domain/catalogo';
+export {
+  fueEscalado,
+  type Bloque,
+  type EjercicioCrossfit,
+  type Formato,
+  type Movimiento,
+  type Resultado,
+  type SesionCrossfit,
+  type UnidadCantidad,
+} from './domain/crossfit';
+export { firmaBloque, otrasVeces, type OtraVez } from './domain/repetidos';
+export {
+  crossfitDesdeDocumento,
+  crossfitSchema,
+  documentoDeCrossfit,
+  type DocumentoCrossfit,
+} from './esquemas/crossfit';
