@@ -15,12 +15,15 @@ import { CampoCantidad } from '../crossfit/anotar/Campos';
 import { NombreEjercicio } from '../crossfit/anotar/NombreEjercicio';
 import { hoy } from '../formato';
 import { Regreso } from '../sesion/Regreso';
+import { useRegresarConElDedo } from '../sesion/useRegresarConElDedo';
 import { clases } from '../ui/clases';
 import ui from '../ui/controles.module.css';
 import styles from './Prs.module.css';
 import { efectoDe } from './textos';
 
 interface Props {
+  /** Falso cuando se está en otra pestaña. */
+  visible: boolean;
   lifts: Lift[];
   sesiones: Sesion[];
   workouts: SesionCrossfit[];
@@ -43,6 +46,7 @@ export function AgregarPR(props: Props) {
     reps: undefined,
   }));
   const [falta, setFalta] = useState<string | null>(null);
+  useRegresarConElDedo(props.visible, props.alSalir);
 
   function guardar() {
     const { nombre, fecha, peso, reps } = escrito;
