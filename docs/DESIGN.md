@@ -108,7 +108,7 @@ desaparece nunca; solo una hoja abierta lo tapa.
 Solo para retroalimentación: la barra de progreso avanza, la serie se marca, la tarjeta de descanso
 y las hojas suben, cada pantalla de la sesión entra por el lado al que se va, una serie entra o sale al
 agregarla o quitarla, y en el menú la marca se desliza a la pestaña elegida. Nada se anima para
-decorar, y todo se desactiva con `prefers-reduced-motion`.
+decorar, salvo la pantalla de entrada, y todo se desactiva con `prefers-reduced-motion`.
 
 ## Íconos
 
