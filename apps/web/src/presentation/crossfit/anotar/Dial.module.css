@@ -1,0 +1,63 @@
+.dial {
+  display: flex;
+  justify-content: center;
+  gap: var(--esp-4);
+}
+
+.columna {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-1);
+}
+
+/* Muestra tres números; el de en medio es el elegido. */
+.rueda {
+  width: 72px;
+  height: calc(var(--toque-min) * 3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+}
+
+.rueda::-webkit-scrollbar {
+  display: none;
+}
+
+/* Un hueco arriba y abajo para que el primero y el último lleguen al centro. */
+.rueda::before,
+.rueda::after {
+  display: block;
+  height: var(--toque-min);
+  content: '';
+}
+
+.numero {
+  display: block;
+  width: 100%;
+  height: var(--toque-min);
+  padding: 0;
+  font-family: var(--display);
+  font-stretch: var(--display-ancho);
+  font-size: var(--texto-xl);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: var(--radio-lg);
+  scroll-snap-align: center;
+  cursor: pointer;
+}
+
+.numero[aria-pressed='true'] {
+  font-size: var(--texto-3xl);
+  color: var(--fg);
+  background: var(--sunk);
+}
+
+.nombre {
+  font-size: var(--texto-xs);
+  color: var(--muted);
+}
