@@ -54,7 +54,7 @@ service cloud.firestore {
         return datos.keys().hasOnly(
             ['schemaVersion', 'fecha', 'nombre', 'personas', 'duracionMin', 'notas', 'bloques'])
           && datos.keys().hasAll(['schemaVersion', 'fecha', 'personas', 'bloques'])
-          && datos.schemaVersion == 1
+          && datos.schemaVersion in [1, 2]
           && datos.fecha is string
           && datos.fecha.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
           && datos.bloques is list;

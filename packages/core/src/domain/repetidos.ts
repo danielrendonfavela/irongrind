@@ -20,7 +20,9 @@ function movimiento(ejercicio: EjercicioCrossfit, esquema: number[] | undefined)
   const cantidades = (ejercicio.cantidad ?? esquema ?? []).map((c) => c * factor);
   const iguales = new Set(cantidades).size === 1;
   const clave = claveEjercicio(nombreDeCatalogo(ejercicio.nombre));
-  return `${clave} ${(iguales ? cantidades.slice(0, 1) : cantidades).join('-')} ${medida}`;
+  const cuanto = (iguales ? cantidades.slice(0, 1) : cantidades).join('-');
+  const ronda = ejercicio.ronda ? ` ronda ${String(ejercicio.ronda)}` : '';
+  return `${clave} ${cuanto} ${medida}${ronda}`;
 }
 
 /** Si no vienen dichas, son tantas como valores traiga la lista más larga ("21-15-9" son 3). */

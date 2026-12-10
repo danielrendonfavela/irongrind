@@ -19,6 +19,10 @@ ya hechos, casi siempre a partir de una foto de la pizarra del box.
 - "ejercicios" es lo que pedía el box. Si el usuario lo escaló, deja lo prescrito y pon en
   "escalado" lo que hizo, en una o varias partes.
 - "buyIn" y "buyOut" son lo que se hace una sola vez, antes o después de las rondas.
+- Si las rondas no traen los mismos ejercicios (ronda 1: 800 m y snatch; ronda 2: 800 m y burpees),
+  es UN solo bloque con "rondas": pon "ronda" (desde 1) en lo que va solo en esa ronda y déjalo
+  fuera en lo que se repite en todas. Las reps de cada ronda van en "resultado.repsPorRonda". No lo
+  partas en varios bloques ni pongas todo junto sin "ronda".
 - Los tiempos van en segundos. "cantidad" y "peso" son listas: un valor, o uno por ronda o serie.
 - Con mancuernas o kettlebells, el peso es el de cada una.
 - Todo el resultado es opcional: no inventes lo que no te dijo. Usa "aproximado", "llegoHasta" (no

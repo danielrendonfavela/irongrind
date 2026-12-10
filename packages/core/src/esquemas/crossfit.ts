@@ -9,7 +9,7 @@ import type {
 import { fecha, textoOpcional, unidad, validar, type ResultadoValidacion } from './sesion';
 
 /** Versión de la forma de los documentos de CrossFit. Ver el skill db-migrations. */
-const VERSION_ESQUEMA_CROSSFIT = 1;
+const VERSION_ESQUEMA_CROSSFIT = 2;
 
 const entero = z.number().int().positive();
 const enteroOpcional = entero.exactOptional();
@@ -24,6 +24,7 @@ const movimiento = z.object({
 }) satisfies z.ZodType<Movimiento>;
 
 const ejercicio = movimiento.extend({
+  ronda: enteroOpcional,
   escalado: z.array(movimiento).min(1).exactOptional(),
 }) satisfies z.ZodType<EjercicioCrossfit>;
 
@@ -32,6 +33,7 @@ const resultado = z.object({
   tiemposPorSetSeg: z.array(entero).min(1).exactOptional(),
   rondas: z.number().int().nonnegative().exactOptional(),
   reps: z.number().int().nonnegative().exactOptional(),
+  repsPorRonda: z.array(z.number().int().nonnegative()).min(1).exactOptional(),
   mejorPeso: z
     .object({ peso: z.number().positive(), unidad, reps: enteroOpcional })
     .exactOptional(),
@@ -57,6 +59,11 @@ const bloque = z.object({
   resultado: resultado.exactOptional(),
 }) satisfies z.ZodType<Bloque>;
 
+const bloqueCoherente = bloque.refine(
+  ({ ejercicios, rondas }) => ejercicios.every((e) => !e.ronda || e.ronda <= (rondas ?? 0)),
+  { error: 'Si un ejercicio va en una ronda, "rondas" debe decir cuántas hay', path: ['rondas'] },
+);
+
 /** Lo que una IA envía para registrar un workout. */
 export const crossfitSchema = z.object({
   fecha,
@@ -64,7 +71,7 @@ export const crossfitSchema = z.object({
   personas: entero.default(1),
   duracionMin: enteroOpcional,
   notas: textoOpcional,
-  bloques: z.array(bloque).min(1),
+  bloques: z.array(bloqueCoherente).min(1),
 }) satisfies z.ZodType<Omit<SesionCrossfit, 'id'>>;
 
 /** Forma de un workout guardado. El id es el del documento, no un campo. */
@@ -75,12 +82,16 @@ export function documentoDeCrossfit(sesion: Omit<SesionCrossfit, 'id'> & { id?: 
   return { schemaVersion: VERSION_ESQUEMA_CROSSFIT, ...datos } satisfies DocumentoCrossfit;
 }
 
+/**
+ * v1 → v2 solo agregó campos opcionales (las rondas con ejercicios distintos): un documento v1 se
+ * lee tal cual y queda en v2 la siguiente vez que se guarda.
+ */
 export function crossfitDesdeDocumento(
   id: string,
   datos: unknown,
 ): ResultadoValidacion<SesionCrossfit> {
   const version = (datos as { schemaVersion?: unknown } | null | undefined)?.schemaVersion;
-  if (version !== VERSION_ESQUEMA_CROSSFIT) {
+  if (version !== 1 && version !== VERSION_ESQUEMA_CROSSFIT) {
     return { ok: false, errores: [`schemaVersion: versión no soportada (${String(version)})`] };
   }
   const leido = validar(crossfitSchema, datos);

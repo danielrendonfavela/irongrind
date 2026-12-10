@@ -141,6 +141,10 @@ describe('reglas de CrossFit', () => {
     await assertSucceeds(deleteDoc(rutaCrossfit(como('ana'))));
   });
 
+  it('acepta los guardados con la versión anterior', async () => {
+    await assertSucceeds(setDoc(rutaCrossfit(como('ana')), { ...workout, schemaVersion: 1 }));
+  });
+
   it('rechaza documentos con otra forma', async () => {
     const db = como('ana');
     await assertFails(setDoc(rutaCrossfit(db), { ...workout, extra: true }));
