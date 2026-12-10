@@ -56,8 +56,8 @@
   width: 100%;
   max-width: calc(var(--ancho-max) + 2 * var(--esp-4));
   margin: 0 auto;
-  padding: 0 max(var(--esp-4), env(safe-area-inset-right))
-    calc(var(--esp-4) + env(safe-area-inset-bottom)) max(var(--esp-4), env(safe-area-inset-left));
+  padding: 0 max(var(--esp-4), env(safe-area-inset-right)) var(--hueco-menu)
+    max(var(--esp-4), env(safe-area-inset-left));
   background: var(--bg);
 }
 

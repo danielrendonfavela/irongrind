@@ -6,7 +6,6 @@ const TRAZOS = {
   izquierda: 'M15 6l-6 6 6 6',
   derecha: 'M9 6l6 6-6 6',
   palomita: 'M5 12.5l4.5 4.5L19 7.5',
-  mas: 'M5 12h.01M12 12h.01M19 12h.01',
 };
 
 export function Icono({ nombre }: { nombre: keyof typeof TRAZOS }) {

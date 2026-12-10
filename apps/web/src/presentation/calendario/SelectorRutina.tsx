@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { hoy } from '../formato';
 import { rutinasPorDia } from './dias';
 import { lunesDe, MESES_LARGOS, mesDe, mesDeSemana, semanasEntre } from './fechas';
-import { HojaDia, HojaMenu } from './Hojas';
+import { HojaDia } from './HojaDia';
 import { HojaMes } from './HojaMes';
 import { Icono } from './Icono';
 import styles from './SelectorRutina.module.css';
@@ -13,11 +13,9 @@ interface Props {
   sesiones: Sesion[];
   actualId: string;
   alElegir: (id: string) => void;
-  alImportar: () => void;
-  alSalir: () => void;
 }
 
-type Abierta = { hoja: 'mes' } | { hoja: 'menu' } | { hoja: 'dia'; dia: string } | null;
+type Abierta = { hoja: 'mes' } | { hoja: 'dia'; dia: string } | null;
 
 /** La semana a la vista y lo que se abre desde ella. */
 function useCalendario({ sesiones, actualId, alElegir }: Props) {
@@ -100,15 +98,6 @@ function Cabeza(props: {
           Hoy
         </button>
       )}
-      <button
-        className={styles.menu}
-        aria-label="Más opciones"
-        onClick={() => {
-          props.alAbrir({ hoja: 'menu' });
-        }}
-      >
-        <Icono nombre="mas" />
-      </button>
     </div>
   );
 }
@@ -129,9 +118,6 @@ function HojaAbierta(props: Props & { calendario: ReturnType<typeof useCalendari
         alCerrar={cerrar}
       />
     );
-  }
-  if (c.abierta?.hoja === 'menu') {
-    return <HojaMenu alImportar={props.alImportar} alSalir={props.alSalir} alCerrar={cerrar} />;
   }
   if (c.abierta?.hoja === 'dia') {
     return (

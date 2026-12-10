@@ -86,6 +86,8 @@ export interface ArchivoSesiones {
 
 /** Dar acceso a un asistente de IA a las sesiones del usuario que ya entró. */
 export interface ConexionAsistente {
+  /** La que se pega en la IA para agregar el conector. */
+  readonly direccion: string;
   /** Devuelve la dirección a la que hay que ir para terminar de autorizar. */
   completar(solicitud: string): Promise<string>;
 }

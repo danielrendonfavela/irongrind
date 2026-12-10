@@ -6,6 +6,38 @@
   margin: 0 auto;
 }
 
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  animation: aparecer 0.2s ease-out;
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+/* Solo opacidad: un transform movería el pie fijo que va adentro. */
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}
+
+/* Para las pantallas sin pie: lo último se puede subir por encima del menú. */
+.sobreMenu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  padding-bottom: var(--hueco-menu);
+}
+
 .entrada {
   display: flex;
   flex-direction: column;

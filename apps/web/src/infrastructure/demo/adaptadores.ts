@@ -113,5 +113,6 @@ export function crearRepositorioDemo(): SesionRepository {
 }
 
 export const conexionDemo: ConexionAsistente = {
+  direccion: 'https://irongrind-demo.firebaseapp.com/mcp',
   completar: () => Promise.reject(new Error('En la demo no hay servidor que conectar.')),
 };
