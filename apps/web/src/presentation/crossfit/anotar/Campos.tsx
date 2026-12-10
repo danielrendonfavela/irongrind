@@ -36,23 +36,26 @@ export function Campo(props: PropsTexto) {
   );
 }
 
-/** Un número entero positivo, o nada. `factor` convierte lo escrito: minutos a segundos. */
+/** Un número positivo, o nada. `factor` convierte lo escrito: minutos a segundos. */
 export function CampoCantidad(props: {
   etiqueta: string;
   valor: number | undefined;
   factor?: number;
   /** Para las reps extra, donde cero sí dice algo. */
   admiteCero?: boolean;
+  /** Para los pesos: 102.5 no se redondea. */
+  decimales?: boolean;
   alCambiar: (valor: number | undefined) => void;
 }) {
   const factor = props.factor ?? 1;
   return (
     <Campo
       etiqueta={props.etiqueta}
-      teclado={factor === 1 ? 'numeric' : 'decimal'}
+      teclado={factor === 1 && !props.decimales ? 'numeric' : 'decimal'}
       valor={props.valor === undefined ? '' : String(props.valor / factor)}
       alCambiar={(texto) => {
-        const n = Math.round(Number(texto.replace(',', '.')) * factor);
+        const escrito = Number(texto.replace(',', '.')) * factor;
+        const n = props.decimales ? escrito : Math.round(escrito);
         const sirve = texto.trim() !== '' && (n > 0 || (n === 0 && props.admiteCero));
         props.alCambiar(sirve ? n : undefined);
       }}

@@ -93,6 +93,7 @@ function MejorPeso({ resultado, alCambiar }: Props) {
   return (
     <div className={styles.dos}>
       <CampoCantidad
+        decimales
         etiqueta={`Peso más alto (${unidad})`}
         valor={mejor?.peso}
         alCambiar={(peso) => {

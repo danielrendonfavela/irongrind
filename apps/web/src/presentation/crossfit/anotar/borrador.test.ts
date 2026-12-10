@@ -26,6 +26,18 @@ describe('anotar un workout a mano', () => {
     expect(limpiar(borrador).bloques[0]?.ejercicios[0]).not.toHaveProperty('escalado');
   });
 
+  it('un set sin tiempo no impide guardar', () => {
+    const borrador = workoutVacio('2026-12-10');
+    borrador.bloques = [
+      { ...bloqueVacio('intervalos'), ejercicios: [{ ...burpee, cantidad: [10] }] },
+    ].map((b) => ({ ...b, resultado: { tiemposPorSetSeg: [0, 95] } }));
+
+    expect(prepararCrossfit(limpiar(borrador))).toMatchObject({
+      ok: true,
+      valor: { bloques: [{ resultado: { tiemposPorSetSeg: [95] } }] },
+    });
+  });
+
   it('un bloque sin ningún ejercicio no se puede guardar', () => {
     expect(prepararCrossfit(limpiar(workoutVacio('2026-12-10'))).ok).toBe(false);
   });

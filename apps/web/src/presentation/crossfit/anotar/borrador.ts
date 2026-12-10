@@ -3,6 +3,7 @@ import type {
   EjercicioCrossfit,
   Formato,
   Movimiento,
+  Resultado,
   SesionCrossfit,
 } from '@irongrind/core';
 
@@ -62,14 +63,21 @@ function limpiarEjercicios(ejercicios: EjercicioCrossfit[]): EjercicioCrossfit[]
   });
 }
 
+/** Un set que se quedó en cero no es un tiempo. */
+function limpiarResultado(resultado: Resultado): Resultado {
+  const tiempos = resultado.tiemposPorSetSeg?.filter((t) => t > 0);
+  return con(resultado, 'tiemposPorSetSeg', tiempos?.length ? tiempos : undefined);
+}
+
 /** Quita los renglones que se quedaron sin nombre y los resultados en blanco. */
 export function limpiar(borrador: Borrador): Borrador {
   return {
     ...borrador,
     bloques: borrador.bloques.map((b) => {
-      const vacio = b.resultado && Object.keys(b.resultado).length === 0;
+      const resultado = b.resultado && limpiarResultado(b.resultado);
+      const hay = resultado && Object.keys(resultado).length > 0;
       return {
-        ...con(b, 'resultado', vacio ? undefined : b.resultado),
+        ...con(b, 'resultado', hay ? resultado : undefined),
         buyIn: limpiarEjercicios(b.buyIn),
         ejercicios: limpiarEjercicios(b.ejercicios),
         buyOut: limpiarEjercicios(b.buyOut),

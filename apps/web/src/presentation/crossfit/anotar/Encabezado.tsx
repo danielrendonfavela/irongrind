@@ -49,6 +49,8 @@ export function DatosGenerales(props: Props) {
         ]}
         elegida={conQuien}
         alElegir={(elegida) => {
+          // Volver a tocar "En equipo" no debe olvidar cuántos eran.
+          if (elegida === conQuien) return;
           alCambiar({ ...borrador, personas: { solo: 1, pareja: 2, equipo: 3 }[elegida] });
         }}
       />
