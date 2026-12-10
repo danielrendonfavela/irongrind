@@ -1,0 +1,187 @@
+.campo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--esp-1);
+  min-width: 0;
+}
+
+/* 18 px: con menos de 16 el iPhone hace zoom al tocar el campo. */
+.campo input,
+.nombre input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--toque-min);
+  padding: 0 var(--esp-3);
+  font-size: var(--texto-lg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radio-lg);
+}
+
+.dos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  align-items: end;
+  gap: var(--esp-2);
+}
+
+.opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+.fecha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bloque {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  padding-top: var(--esp-3);
+  border-top: 2px solid var(--fg);
+}
+
+.cabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-2);
+}
+
+.ejercicio,
+.extra {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  padding: var(--esp-3);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radio-xl);
+}
+
+/* Adentro de un buy-in los ejercicios van sobre el fondo, para que se distingan. */
+.extra {
+  background: var(--sunk);
+}
+
+.movimiento {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.renglon {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-1);
+}
+
+.nombre {
+  flex: 1;
+  min-width: 0;
+}
+
+.nombre input {
+  font-weight: 600;
+}
+
+.sugerencias {
+  margin: var(--esp-1) 0 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  background: var(--surface);
+  border: 2px solid var(--fg);
+  border-radius: var(--radio-lg);
+}
+
+.sugerencias li + li {
+  border-top: 1px solid var(--line);
+}
+
+.sugerencias button {
+  width: 100%;
+  min-height: var(--toque-min);
+  padding: 0 var(--esp-3);
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.quitar {
+  min-width: var(--toque-min);
+  min-height: var(--toque-min);
+  color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.peso {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--esp-1);
+}
+
+.enlace {
+  align-self: flex-start;
+  min-height: var(--toque-min);
+  padding: 0;
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.agregar {
+  border-style: dashed;
+}
+
+.escalado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  padding: var(--esp-3);
+  background: var(--warn-soft);
+  border-radius: var(--radio-lg);
+}
+
+.loQueHiciste {
+  font-size: var(--texto-2xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--warn);
+}
+
+.set {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.repetido {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: var(--esp-3);
+  color: var(--done);
+  background: var(--done-soft);
+  border-radius: var(--radio-lg);
+}
+
+.opcion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+  font-size: var(--texto-lg);
+}

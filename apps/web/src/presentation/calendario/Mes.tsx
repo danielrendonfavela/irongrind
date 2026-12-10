@@ -1,16 +1,15 @@
-import type { Sesion } from '@irongrind/core';
 import { hoy } from '../formato';
 import { clases } from '../ui/clases';
-import { estadoDelDia, etiquetaDelDia } from './dias';
+import { DIA_LIBRE, estadoDelDia, etiquetaDelDia, type DelDia } from './dias';
 import { casillasDelMes, MESES_LARGOS, mesDe } from './fechas';
 import styles from './HojaMes.module.css';
-import { Icono } from './Icono';
+import { Marcas } from './Marcas';
 
 const LETRAS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
 interface Props {
   mes: string;
-  porDia: Map<string, Sesion[]>;
+  porDia: Map<string, DelDia>;
   elegido: string;
   alTocar: (dia: string, origen: Element) => void;
 }
@@ -25,21 +24,23 @@ export function Mes({ mes, porDia, elegido, alTocar }: Props) {
       ))}
       {casillasDelMes(mes).map((dia, i) => {
         if (!dia) return <span key={i} />;
-        const rutinas = porDia.get(dia) ?? [];
-        const estado = estadoDelDia(rutinas);
+        const delDia = porDia.get(dia) ?? DIA_LIBRE;
+        const estado = estadoDelDia(delDia);
         return (
           <button
             key={dia}
             className={clases(styles.dia, styles[estado])}
             aria-current={dia === hoy() ? 'date' : undefined}
             data-elegido={dia === elegido || undefined}
-            aria-label={etiquetaDelDia(dia, rutinas)}
+            aria-label={etiquetaDelDia(dia, delDia)}
             onClick={(e) => {
               alTocar(dia, e.currentTarget);
             }}
           >
             {Number(dia.slice(8))}
-            {estado === 'hecho' && <Icono nombre="palomita" />}
+            {estado !== 'libre' && (
+              <Marcas {...delDia} cumplidoHoy={dia === hoy() && estado === 'hecho'} />
+            )}
           </button>
         );
       })}
@@ -50,7 +51,7 @@ export function Mes({ mes, porDia, elegido, alTocar }: Props) {
 export function Meses(props: {
   anio: string;
   actual: string;
-  porDia: Map<string, Sesion[]>;
+  porDia: Map<string, DelDia>;
   alElegir: (mes: string) => void;
 }) {
   const conRutinas = new Set([...props.porDia.keys()].map(mesDe));

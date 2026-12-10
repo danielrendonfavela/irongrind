@@ -7,7 +7,7 @@ import { onRequest } from 'firebase-functions/v2/https';
 import { createRemoteJWKSet } from 'jose';
 import { crearVerificadorFirebase } from './acceso/firebase';
 import { crearVerificador } from './acceso/token';
-import { crearArchivo } from './firestore/archivo';
+import { crearArchivo, crearArchivoCrossfit } from './firestore/archivo';
 import { crearManejador } from './http';
 import { aPeticionWeb, responder } from './nube';
 
@@ -37,6 +37,7 @@ function crear() {
     verificarFirebase: crearVerificadorFirebase(getAuth()),
     permitido: async (uid) => (await db.collection('permitidos').doc(uid).get()).exists,
     archivoDe: (uid) => crearArchivo(db, uid),
+    crossfitDe: (uid) => crearArchivoCrossfit(db, uid),
     avisar: (mensaje) => {
       logger.warn(mensaje);
     },

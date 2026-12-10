@@ -1,4 +1,4 @@
-import type { ArchivoSesiones } from '@irongrind/core';
+import type { ArchivoCrossfit, ArchivoSesiones } from '@irongrind/core';
 import { createMcpHandler } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { completarAcceso, type DependenciasAcceso } from './acceso/completar';
@@ -10,7 +10,7 @@ export interface Dependencias extends DependenciasAcceso {
   recurso: string;
   verificarToken: VerificarToken;
   archivoDe: (uid: string) => ArchivoSesiones;
-  avisar: (mensaje: string) => void;
+  crossfitDe: (uid: string) => ArchivoCrossfit;
 }
 
 const METADATOS = '/.well-known/oauth-protected-resource';
@@ -37,7 +37,9 @@ async function atenderMcp(peticion: Request, deps: Dependencias): Promise<Respon
     deps.avisar(`Cuenta fuera de la lista de permitidos: ${uid}`);
     return json(403, { error: 'Esta cuenta no tiene acceso.' });
   }
-  return createMcpHandler(() => crearServidor(deps.archivoDe(uid))).fetch(peticion);
+  return createMcpHandler(() => crearServidor(deps.archivoDe(uid), deps.crossfitDe(uid))).fetch(
+    peticion,
+  );
 }
 
 const peticionDeAcceso = z.object({

@@ -1,0 +1,29 @@
+.marcas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-1);
+  height: 14px;
+}
+
+/* Trazo más fino que el de los otros íconos: a este tamaño la kettlebell se empasta. */
+.marcas svg,
+.leyenda svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.4;
+}
+
+.leyenda {
+  display: flex;
+  gap: var(--esp-4);
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--muted);
+}
+
+.leyenda span {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-1);
+}

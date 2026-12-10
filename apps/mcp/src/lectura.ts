@@ -2,6 +2,7 @@ import {
   duracionMin,
   historialEjercicio,
   resumirSesiones,
+  type ArchivoCrossfit,
   type ArchivoSesiones,
 } from '@irongrind/core';
 import type { McpServer } from '@modelcontextprotocol/server';
@@ -10,7 +11,11 @@ import { comoTexto, fallo } from './respuesta';
 
 const soloLectura = { readOnlyHint: true };
 
-export function registrarLectura(servidor: McpServer, archivo: ArchivoSesiones): void {
+export function registrarLectura(
+  servidor: McpServer,
+  archivo: ArchivoSesiones,
+  crossfit: ArchivoCrossfit,
+): void {
   servidor.registerTool(
     'listar_sesiones',
     {
@@ -47,26 +52,40 @@ export function registrarLectura(servidor: McpServer, archivo: ArchivoSesiones):
     async ({ nombre }) => comoTexto(await historialEjercicio(archivo, nombre)),
   );
 
-  registrarListaDeRespaldos(servidor, archivo);
+  registrarListaDeRespaldos(servidor, archivo, crossfit);
 }
 
-function registrarListaDeRespaldos(servidor: McpServer, archivo: ArchivoSesiones): void {
+function registrarListaDeRespaldos(
+  servidor: McpServer,
+  archivo: ArchivoSesiones,
+  crossfit: ArchivoCrossfit,
+): void {
   servidor.registerTool(
     'listar_respaldos',
     {
-      description: 'Copias guardadas antes de cada cambio o borrado.',
+      description:
+        'Copias guardadas antes de cada cambio o borrado, de gym y de CrossFit, la más reciente primero.',
       annotations: soloLectura,
     },
     async () => {
-      const respaldos = await archivo.respaldos();
+      const deGym = (await archivo.respaldos()).map((r) => ({
+        ...r,
+        titulo: r.sesion.plan.titulo,
+      }));
+      const deCrossfit = (await crossfit.respaldos()).map((r) => ({
+        ...r,
+        titulo: r.sesion.nombre ?? `CrossFit del ${r.sesion.fecha}`,
+      }));
       return comoTexto(
-        respaldos.map(({ id, motivo, creado, sesion }) => ({
-          id,
-          motivo,
-          creado,
-          sesionId: sesion.id,
-          titulo: sesion.plan.titulo,
-        })),
+        [...deGym, ...deCrossfit]
+          .sort((a, b) => b.creado.localeCompare(a.creado))
+          .map(({ id, motivo, creado, sesion, titulo }) => ({
+            id,
+            motivo,
+            creado,
+            sesionId: sesion.id,
+            titulo,
+          })),
       );
     },
   );

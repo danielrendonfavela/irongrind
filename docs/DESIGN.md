@@ -16,11 +16,11 @@ documento explica para qué sirve cada uno. Origen: `legacy/Rack.html`.
 | `--line`                 | bordes                                | tarjetas, inputs                                                       |
 | `--accent`               | la acción principal o lo seleccionado | "Empezar sesión", opción elegida                                       |
 | `--done` / `--done-soft` | hecho                                 | series marcadas, ejercicio completo, descanso cumplido                 |
-| `--warn` / `--warn-soft` | aviso, algo distinto a lo planeado    | ejercicio cambiado por la alternativa                                  |
+| `--warn` / `--warn-soft` | aviso, algo distinto a lo planeado    | ejercicio cambiado por la alternativa o escalado en CrossFit           |
 | `--danger`               | cancelar o cerrar                     | la ✕ que salta el descanso, y nada más                                 |
 | `--timer-*`              | la tarjeta de descanso                | blanca con borde grueso en claro, oscura en oscuro; naranja al pasarse |
 | `--hoy`                  | hoy, en el calendario                 | lima en los dos modos, con texto oscuro                                |
-| `--cumplido`             | día cumplido, en el calendario        | verde oscuro sólido con palomita en los dos modos                      |
+| `--cumplido`             | día cumplido, en el calendario        | verde oscuro sólido en los dos modos                                   |
 | `--velo`                 | lo que queda detrás                   | el fondo oscurecido de las hojas                                       |
 
 El acento es oliva en claro y lima en oscuro (el lima no se lee sobre fondo claro). Lima es para lo
@@ -35,7 +35,7 @@ Reglas:
 
 ## Tipografía
 
-Una sola familia, Archivo, en dos anchos:
+Una sola familia, Archivo, en dos anchos (la pantalla de entrada es la excepción):
 
 - `--display` con `font-stretch: var(--display-ancho)` (80 %): títulos, números grandes
   (temporizador, reloj) en peso 800 y etiquetas en mayúsculas. Angosta para que los números quepan
@@ -58,9 +58,13 @@ Una sola familia, Archivo, en dos anchos:
 Se usa con una mano, sudado y entre series:
 
 - Todo lo tocable mide al menos `--toque-min` (44 px).
-- Las rutinas se eligen en una semana que se desliza; el mes y el año se abren en una hoja. Hoy en
+- Las sesiones se eligen en una semana que se desliza; el mes y el año se abren en una hoja. Hoy en
   lima, días cumplidos en verde, el día que se está viendo con contorno y los vacíos apagados, que
   también se pueden tocar.
+- Cada día dice qué tiene con un ícono: kettlebell para CrossFit, mancuerna para gym, los dos si hay
+  ambos. La diferencia está en la forma, no en el color.
+- En un workout de CrossFit, lo escalado muestra lo que pedía el box tachado y, sobre `--warn-soft`,
+  lo que se hizo.
 - El avance de cada renglón es un anillo con un pedazo por serie y la fracción dentro: lo hecho se
   lee de reojo y no depende solo del color.
 - La sesión es una lista: cada renglón abre su pantalla, y abajo quedan fijas las acciones, al
@@ -70,6 +74,23 @@ Se usa con una mano, sudado y entre series:
   texto, salvo cuando toca cambiar de ejercicio.
 - Una serie hecha pierde los cuadros de sus campos; siguen siendo editables.
 - Respetar las zonas seguras del iPhone (`env(safe-area-inset-*)`).
+
+## Pantalla de entrada
+
+Es la única que presume la marca: no se usa entre series. Un disco de pesas con un anillo para
+entreno, comida y cuerpo, el nombre en relieve y la frase "Todo suma.".
+
+- Letra propia, `--marca` (Big Shoulders Display), y colores propios, `--entrada-*`. No se usan en el
+  resto de la app.
+- El volumen se dibuja con tintas planas (canto, surco y luz). Sigue sin haber degradados ni sombras.
+- Al abrirla, el disco entra rodando, los anillos giran a su lugar y suben el nombre y el botón. Pasa
+  una vez, dura menos de dos segundos y no corre con `prefers-reduced-motion`.
+
+## Gráficas
+
+Una curva de acento sobre guías de `--line`, con el área en el mismo color muy tenue (sólido, sin
+degradado). Se toca un punto y arriba se lee su valor y su fecha, grandes: no hay globos flotantes ni
+una lista aparte. `prs/Grafica.tsx` solo recibe fechas y números.
 
 ## Menú de pestañas
 
@@ -87,8 +108,9 @@ desaparece nunca; solo una hoja abierta lo tapa.
 Solo para retroalimentación: la barra de progreso avanza, la serie se marca, la tarjeta de descanso
 y las hojas suben, cada pantalla de la sesión entra por el lado al que se va, una serie entra o sale al
 agregarla o quitarla, y en el menú la marca se desliza a la pestaña elegida. Nada se anima para
-decorar, y todo se desactiva con `prefers-reduced-motion`.
+decorar, salvo la pantalla de entrada, y todo se desactiva con `prefers-reduced-motion`.
 
 ## Íconos
 
-SVG de trazo, del mismo grosor que la palomita de "serie hecha". Sin emojis.
+SVG de trazo, del mismo grosor que la palomita de "serie hecha" (más fino en la kettlebell y la
+mancuerna del calendario, que a su tamaño se empastan). Sin emojis.

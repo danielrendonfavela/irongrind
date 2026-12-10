@@ -1,0 +1,71 @@
+import { fueEscalado, type Bloque, type EjercicioCrossfit, type Resultado } from '@irongrind/core';
+import { clases } from '../ui/clases';
+import ui from '../ui/controles.module.css';
+import styles from './Crossfit.module.css';
+import { EjercicioWorkout } from './EjercicioWorkout';
+import { ajustes, datosDeResultado, notasDeResultado } from './textos';
+
+/** Una parte del workout: su formato, sus ejercicios y cómo salió. */
+export function BloqueWorkout({ bloque, letra }: { bloque: Bloque; letra: string | undefined }) {
+  return (
+    <section className={styles.bloque}>
+      <div className={styles.cabeza}>
+        <h2 className={ui.eyebrow}>{letra ? `Bloque ${letra}` : 'Workout'}</h2>
+        {fueEscalado(bloque) && (
+          <span className={clases(styles.etiqueta, styles.escalado)}>Escalado</span>
+        )}
+      </div>
+      <div className={styles.etiquetas}>
+        {ajustes(bloque).map((ajuste) => (
+          <span key={ajuste} className={styles.etiqueta}>
+            {ajuste}
+          </span>
+        ))}
+      </div>
+      {bloque.descripcion && <p className={styles.nota}>{bloque.descripcion}</p>}
+      <Lista titulo="Buy-in" ejercicios={bloque.buyIn} />
+      <Lista titulo="Ejercicios" ejercicios={bloque.ejercicios} esquema={bloque.esquema} />
+      <Lista titulo="Buy-out" ejercicios={bloque.buyOut} />
+      <ResultadoBloque resultado={bloque.resultado} />
+    </section>
+  );
+}
+
+function Lista(props: {
+  titulo: string;
+  ejercicios: EjercicioCrossfit[];
+  esquema?: number[] | undefined;
+}) {
+  if (props.ejercicios.length === 0) return null;
+  return (
+    <>
+      <h3 className={ui.eyebrow}>{props.titulo}</h3>
+      <ul className={styles.ejercicios}>
+        {props.ejercicios.map((ejercicio, i) => (
+          <EjercicioWorkout key={i} ejercicio={ejercicio} esquema={props.esquema} />
+        ))}
+      </ul>
+    </>
+  );
+}
+
+export function ResultadoBloque({ resultado }: { resultado: Resultado | undefined }) {
+  const datos = resultado ? datosDeResultado(resultado) : [];
+  const notas = resultado ? notasDeResultado(resultado) : [];
+  if (datos.length === 0 && notas.length === 0) {
+    return <p className={ui.tenue}>Sin resultado anotado.</p>;
+  }
+  return (
+    <div className={styles.resultado}>
+      <dl>
+        {datos.map((dato) => (
+          <div key={dato.etiqueta}>
+            <dt className={ui.eyebrow}>{dato.etiqueta}</dt>
+            <dd>{dato.valor}</dd>
+          </div>
+        ))}
+      </dl>
+      {notas.length > 0 && <p className={ui.tenue}>{notas.join(' · ')}</p>}
+    </div>
+  );
+}

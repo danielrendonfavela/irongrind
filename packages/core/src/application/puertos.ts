@@ -1,3 +1,5 @@
+import type { SesionCrossfit } from '../domain/crossfit';
+import type { MarcaAMano } from '../domain/records';
 import type { RegistroSesion, Sesion } from '../domain/sesion';
 
 export interface SesionesGuardadas {
@@ -26,6 +28,43 @@ export interface SesionRepository {
     alCambiar: (guardadas: SesionesGuardadas) => void,
     alFallar: (error: Error) => void,
   ): () => void;
+}
+
+export interface CrossfitGuardados {
+  workouts: SesionCrossfit[];
+  /** Documentos que no se pudieron leer. */
+  ilegibles: string[];
+}
+
+/** Workouts de CrossFit de un usuario, como los ve la app. */
+export interface CrossfitRepository {
+  /** Guarda uno nuevo. */
+  crear(workout: Omit<SesionCrossfit, 'id'>): SesionCreada;
+  /** Reemplaza uno ya guardado. */
+  guardar(workout: SesionCrossfit): Promise<void>;
+  observar(
+    alCambiar: (guardados: CrossfitGuardados) => void,
+    alFallar: (error: Error) => void,
+  ): () => void;
+  /** Igual que en el gym: se aplica de inmediato y se confirma cuando hay conexión. */
+  borrar(id: string): Promise<void>;
+}
+
+export interface MarcasGuardadas {
+  marcas: MarcaAMano[];
+  /** Documentos que no se pudieron leer. */
+  ilegibles: string[];
+}
+
+/** Los PRs que el usuario anotó a mano. */
+export interface MarcaRepository {
+  observar(
+    alCambiar: (guardadas: MarcasGuardadas) => void,
+    alFallar: (error: Error) => void,
+  ): () => void;
+  /** Como en las sesiones: se aplica de inmediato y se confirma cuando hay conexión. */
+  crear(marca: Omit<MarcaAMano, 'id'>): Promise<void>;
+  borrar(id: string): Promise<void>;
 }
 
 export interface Usuario {
@@ -64,25 +103,28 @@ export interface Portapapeles {
 }
 
 /** Copia de una sesión tomada antes de cambiarla o borrarla. */
-export interface Respaldo {
+export interface Respaldo<T = Sesion> {
   id: string;
-  sesion: Sesion;
+  sesion: T;
   motivo: string;
   /** Cuándo se tomó (ISO 8601). */
   creado: string;
 }
 
 /** Las sesiones de un usuario vistas desde el servidor, para las herramientas de la IA. */
-export interface ArchivoSesiones {
-  listar(): Promise<Sesion[]>;
-  obtener(id: string): Promise<Sesion | null>;
-  crear(sesion: Omit<Sesion, 'id'>): Promise<string>;
+export interface Archivo<T extends { id: string }> {
+  listar(): Promise<T[]>;
+  obtener(id: string): Promise<T | null>;
+  crear(sesion: Omit<T, 'id'>): Promise<string>;
   /** Guarda con su mismo id; si no existe, la vuelve a crear. */
-  escribir(sesion: Sesion): Promise<void>;
+  escribir(sesion: T): Promise<void>;
   borrar(id: string): Promise<void>;
-  respaldar(sesion: Sesion, motivo: string): Promise<string>;
-  respaldos(): Promise<Respaldo[]>;
+  respaldar(sesion: T, motivo: string): Promise<string>;
+  respaldos(): Promise<Respaldo<T>[]>;
 }
+
+export type ArchivoSesiones = Archivo<Sesion>;
+export type ArchivoCrossfit = Archivo<SesionCrossfit>;
 
 /** Dar acceso a un asistente de IA a las sesiones del usuario que ya entró. */
 export interface ConexionAsistente {

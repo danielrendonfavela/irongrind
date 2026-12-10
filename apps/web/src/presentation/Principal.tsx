@@ -1,16 +1,22 @@
-import type {
-  ConexionAsistente,
-  Portapapeles,
-  Sesion,
-  SesionesGuardadas,
-  SesionRepository,
+import {
+  estadoDeSesion,
+  type ConexionAsistente,
+  type CrossfitRepository,
+  type MarcaRepository,
+  type Portapapeles,
+  type Sesion,
+  type SesionesGuardadas,
+  type SesionNueva,
+  type SesionRepository,
 } from '@irongrind/core';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Ajustes } from './ajustes/Ajustes';
 import styles from './App.module.css';
+import { useWorkouts } from './crossfit/useWorkouts';
 import { Importar } from './importar/Importar';
 import { useImportar } from './importar/useImportar';
 import { Menu, type Pestana } from './menu/Menu';
+import { PantallaPRs } from './prs/PantallaPRs';
 import { EsqueletoSesiones } from './sesion/EsqueletoSesiones';
 import { PantallaSesiones } from './sesion/PantallaSesiones';
 import { useSesionAbierta } from './sesion/useSesionAbierta';
@@ -21,6 +27,8 @@ import ui from './ui/controles.module.css';
 interface Props {
   usuarioId: string;
   repositorio: SesionRepository;
+  crossfit: CrossfitRepository;
+  marcas: MarcaRepository;
   dispositivo: DispositivoServicios & {
     portapapeles: Portapapeles;
     conexionAsistente: ConexionAsistente;
@@ -41,11 +49,20 @@ function useSesiones(repositorio: SesionRepository) {
   return { guardadas, fallo };
 }
 
-export function Principal({ usuarioId, repositorio, dispositivo, alSalir }: Props) {
+/** Todo lo que se lee de la cuenta y lo que está elegido. */
+function useDatos({ repositorio, crossfit, marcas, dispositivo }: Props) {
   const { guardadas, fallo } = useSesiones(repositorio);
   const sesiones = guardadas?.sesiones ?? [];
-  const seleccion = useSesionAbierta(sesiones, dispositivo.preferencias);
+  const wods = useWorkouts(crossfit);
+  const seleccion = useSesionAbierta(sesiones, wods.workouts, dispositivo.preferencias);
   const importacion = useImportar(repositorio, seleccion.elegir);
+  const paraPRs = { sesiones, workouts: wods.workouts, crossfit: wods, repositorio: marcas };
+  return { guardadas, fallo, sesiones, wods, seleccion, importacion, paraPRs };
+}
+
+export function Principal(props: Props) {
+  const { usuarioId, repositorio, dispositivo, alSalir } = props;
+  const { guardadas, fallo, sesiones, wods, seleccion, importacion, paraPRs } = useDatos(props);
   const [pestana, setPestana] = useState<Pestana>('workouts');
 
   function irA(nueva: Pestana) {
@@ -54,7 +71,8 @@ export function Principal({ usuarioId, repositorio, dispositivo, alSalir }: Prop
   }
 
   if (fallo) return <SinAcceso usuarioId={usuarioId} alSalir={alSalir} />;
-  if (!guardadas) return <EsqueletoSesiones />;
+  // El gym no espera a CrossFit; solo se espera si no hay rutinas que mostrar mientras tanto.
+  if (!guardadas || (sesiones.length === 0 && wods.cargando)) return <EsqueletoSesiones />;
 
   return (
     <>
@@ -62,19 +80,20 @@ export function Principal({ usuarioId, repositorio, dispositivo, alSalir }: Prop
         <PantallaSesiones
           visible={pestana === 'workouts'}
           sesiones={sesiones}
+          workouts={wods.workouts}
+          crossfit={wods}
           seleccion={seleccion}
           repositorio={repositorio}
           dispositivo={dispositivo}
-          ilegibles={guardadas.ilegibles.length}
+          ilegibles={guardadas.ilegibles.length + wods.ilegibles}
           noImportada={importacion.fallo}
-          alImportar={() => {
-            importacion.abrir();
-            irA('ajustes');
+          alCrearRutina={(nueva) => {
+            importacion.guardar([nueva], !interrumpe(nueva, seleccion.abierta));
           }}
         />
       </Panel>
       <Panel visible={pestana === 'prs'}>
-        <PantallaPRs />
+        <PantallaPRs visible={pestana === 'prs'} {...paraPRs} />
       </Panel>
       <Panel visible={pestana === 'ajustes'}>
         <PestanaAjustes
@@ -92,13 +111,10 @@ export function Principal({ usuarioId, repositorio, dispositivo, alSalir }: Prop
   );
 }
 
-function PantallaPRs() {
-  return (
-    <div className={styles.sobreMenu}>
-      <h1 className={ui.titulo2}>PRs</h1>
-      <p className={ui.tenue}>Aquí vas a ver tus récords. Todavía está en construcción.</p>
-    </div>
-  );
+/** Guardar una rutina para después no debe sacar de la sesión que está corriendo. */
+function interrumpe(nueva: SesionNueva, abierta: Sesion | null): boolean {
+  if (!abierta || estadoDeSesion(abierta.registro) !== 'en_curso') return false;
+  return estadoDeSesion(nueva.registro) === 'planeada';
 }
 
 function PestanaAjustes(

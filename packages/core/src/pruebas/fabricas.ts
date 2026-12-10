@@ -1,3 +1,4 @@
+import type { Bloque, SesionCrossfit } from '../domain/crossfit';
 import { crearRegistro } from '../domain/registro';
 import type { EjercicioPlan, PlanSesion, Sesion } from '../domain/sesion';
 
@@ -48,4 +49,18 @@ export function plan(cambios: Partial<PlanSesion> = {}): PlanSesion {
 export function sesion(id = 's1', cambiosPlan: Partial<PlanSesion> = {}): Sesion {
   const p = plan(cambiosPlan);
   return { id, plan: p, registro: crearRegistro(p) };
+}
+
+export function bloqueCrossfit(cambios: Partial<Bloque> = {}): Bloque {
+  return {
+    formato: 'for_time',
+    buyIn: [],
+    ejercicios: [{ nombre: 'Burpee', cantidad: [50], medida: 'reps', unidadPeso: 'lb' }],
+    buyOut: [],
+    ...cambios,
+  };
+}
+
+export function crossfit(id: string, cambios: Partial<SesionCrossfit> = {}): SesionCrossfit {
+  return { id, fecha: '2026-12-09', personas: 1, bloques: [bloqueCrossfit()], ...cambios };
 }

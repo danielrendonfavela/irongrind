@@ -36,15 +36,35 @@ export function seriesPrevias(sesiones: Sesion[], actual: Sesion, nombre: string
   const clave = claveEjercicio(nombre);
   return sesiones
     .filter((s) => s.id !== actual.id && esAnterior(s, actual))
-    .flatMap((sesion) =>
-      sesion.plan.ejercicios.flatMap((ejercicio) => {
-        const registro = sesion.registro.ejercicios[ejercicio.id];
-        if (!registro || claveEjercicio(nombreEnUso(ejercicio, registro)) !== clave) return [];
-        return registro.series
-          .filter((s) => s.hecha && !s.aproximacion)
-          .map(({ peso, unidad, cantidad, rir }) => ({ peso, unidad, cantidad, rir }));
-      }),
-    );
+    .flatMap((sesion) => seriesHechas(sesion, clave));
+}
+
+/** Las series efectivas que sí se hicieron de un ejercicio en una sesión. */
+function seriesHechas(sesion: Sesion, clave: string): SerieAnterior[] {
+  return sesion.plan.ejercicios.flatMap((ejercicio) => {
+    const registro = sesion.registro.ejercicios[ejercicio.id];
+    if (!registro || claveEjercicio(nombreEnUso(ejercicio, registro)) !== clave) return [];
+    return registro.series
+      .filter((s) => s.hecha && !s.aproximacion)
+      .map(({ peso, unidad, cantidad, rir }) => ({ peso, unidad, cantidad, rir }));
+  });
+}
+
+export interface UltimaVez extends SerieAnterior {
+  fecha: string;
+}
+
+const kilos = (s: SerieAnterior) => convertirPeso(s.peso ?? 0, s.unidad, 'kg');
+
+/** La serie más pesada de la última sesión en que se hizo `nombre`. `null` si nunca. */
+export function ultimaVez(sesiones: Sesion[], nombre: string): UltimaVez | null {
+  const clave = claveEjercicio(nombre);
+  const recientes = [...sesiones].sort((a, b) => b.plan.fecha.localeCompare(a.plan.fecha));
+  for (const sesion of recientes) {
+    const hechas = seriesHechas(sesion, clave).sort((a, b) => kilos(b) - kilos(a));
+    if (hechas[0]) return { ...hechas[0], fecha: sesion.plan.fecha };
+  }
+  return null;
 }
 
 /** Dos pesos escritos en lb y en kg son el mismo si coinciden al redondear a una décima de kg. */

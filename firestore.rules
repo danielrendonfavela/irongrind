@@ -6,13 +6,13 @@ rules_version = '2';
 // La forma completa de una sesión la valida packages/core; aquí solo lo que protege la base.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{userId}/sesiones/{sesionId} {
-      function esDueno() {
-        return request.auth != null
-          && request.auth.uid == userId
-          && exists(/databases/$(database)/documents/permitidos/$(request.auth.uid));
-      }
+    function esDueno(userId) {
+      return request.auth != null
+        && request.auth.uid == userId
+        && exists(/databases/$(database)/documents/permitidos/$(request.auth.uid));
+    }
 
+    match /users/{userId}/sesiones/{sesionId} {
       function tieneFormaDeSesion() {
         let datos = request.resource.data;
         return datos.keys().hasOnly(['schemaVersion', 'plan', 'registro'])
@@ -24,10 +24,45 @@ service cloud.firestore {
           && datos.registro is map;
       }
 
-      allow read: if esDueno();
-      allow create, update: if esDueno() && tieneFormaDeSesion();
+      allow read: if esDueno(userId);
+      allow create, update: if esDueno(userId) && tieneFormaDeSesion();
       // La app no borra sesiones; se habilitará cuando exista esa función.
       allow delete: if false;
+    }
+
+    match /users/{userId}/marcas/{marcaId} {
+      function tieneFormaDeMarca() {
+        let datos = request.resource.data;
+        let campos = ['schemaVersion', 'nombre', 'fecha', 'peso', 'unidad', 'reps'];
+        return datos.keys().hasOnly(campos)
+          && datos.keys().hasAll(campos)
+          && datos.schemaVersion == 1
+          && datos.nombre is string
+          && datos.fecha is string
+          && datos.fecha.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+          && datos.peso is number
+          && datos.reps is int;
+      }
+
+      allow read, delete: if esDueno(userId);
+      allow create, update: if esDueno(userId) && tieneFormaDeMarca();
+    }
+
+    match /users/{userId}/crossfit/{sesionId} {
+      function tieneFormaDeCrossfit() {
+        let datos = request.resource.data;
+        return datos.keys().hasOnly(
+            ['schemaVersion', 'fecha', 'nombre', 'personas', 'duracionMin', 'notas', 'bloques'])
+          && datos.keys().hasAll(['schemaVersion', 'fecha', 'personas', 'bloques'])
+          && datos.schemaVersion == 1
+          && datos.fecha is string
+          && datos.fecha.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+          && datos.bloques is list;
+      }
+
+      allow read: if esDueno(userId);
+      allow create, update: if esDueno(userId) && tieneFormaDeCrossfit();
+      allow delete: if esDueno(userId);
     }
   }
 }

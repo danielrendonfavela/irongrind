@@ -50,26 +50,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.marca {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 12px;
-  color: var(--done);
-}
-
-.marca svg {
-  width: 12px;
-  height: 12px;
-}
-
-.marca i {
-  width: 6px;
-  height: 6px;
-  background: var(--fg);
-  border-radius: 50%;
-}
-
 .pendiente {
   color: var(--fg);
 }
@@ -77,10 +57,6 @@
 .hecho {
   color: var(--cumplido-fg);
   background: var(--cumplido);
-}
-
-.hecho .marca {
-  color: inherit;
 }
 
 .libre {
@@ -100,12 +76,4 @@
   background: var(--hoy);
   border-color: var(--hoy);
   opacity: 1;
-}
-
-.dia[aria-current='date'] .marca {
-  color: inherit;
-}
-
-.dia[aria-current='date'] .marca i {
-  background: currentcolor;
 }

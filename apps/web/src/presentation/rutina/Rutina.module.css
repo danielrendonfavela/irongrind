@@ -1,0 +1,174 @@
+.titulo {
+  width: 100%;
+  min-height: var(--toque-min);
+  padding: var(--esp-1) 0;
+  font-family: var(--display);
+  font-stretch: var(--display-ancho);
+  font-size: var(--texto-2xl);
+  font-weight: 800;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid var(--line);
+}
+
+.indice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+.letra {
+  min-width: var(--toque-min);
+  min-height: var(--toque-min);
+  font-family: var(--display);
+  font-stretch: var(--display-ancho);
+  font-size: var(--texto-lg);
+  font-weight: 800;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radio-lg);
+  cursor: pointer;
+}
+
+.letra[aria-current='true'] {
+  border-color: var(--fg);
+}
+
+.agregar {
+  margin-left: auto;
+  padding: 0 var(--esp-3);
+  font-size: var(--texto-base);
+  border-style: dashed;
+}
+
+.carrusel {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-2);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.carrusel::-webkit-scrollbar {
+  display: none;
+}
+
+/* La orilla de la siguiente se asoma: así se sabe que hay más. */
+.pagina {
+  display: flex;
+  flex: 0 0 93%;
+  flex-direction: column;
+  gap: var(--esp-2);
+  min-width: 0;
+  padding: var(--esp-3);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radio-xl);
+  scroll-snap-align: start;
+}
+
+.pagina:only-child {
+  flex-basis: 100%;
+}
+
+.pagina:last-child {
+  scroll-snap-align: end;
+}
+
+.cabeza {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-2);
+}
+
+.marca {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: var(--toque-min);
+  font-family: var(--display);
+  font-stretch: var(--display-ancho);
+  font-size: var(--texto-lg);
+  font-weight: 800;
+  color: var(--bg);
+  background: var(--fg);
+  border-radius: var(--radio-md);
+}
+
+.linea {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-2);
+}
+
+.renglon {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.9fr) var(--toque-min);
+  align-items: center;
+  gap: var(--esp-1);
+}
+
+.titulos {
+  font-size: var(--texto-2xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* 18 px: con menos de 16 el iPhone hace zoom al tocar el campo. */
+.renglon input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--toque-min);
+  padding: 0 var(--esp-1);
+  font-size: var(--texto-lg);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radio-md);
+}
+
+.numero {
+  font-family: var(--display);
+  font-stretch: var(--display-ancho);
+  font-size: var(--texto-lg);
+  font-weight: 600;
+  text-align: center;
+}
+
+.aproximacion .numero {
+  font-size: var(--texto-sm);
+  color: var(--muted);
+}
+
+.aproximacion input,
+.aproximacion button:not(.quitar) {
+  border-style: dashed;
+}
+
+.quitar {
+  min-width: var(--toque-min);
+  min-height: var(--toque-min);
+  color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.quitar:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.acciones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--esp-2);
+}

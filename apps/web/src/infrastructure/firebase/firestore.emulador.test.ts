@@ -7,6 +7,8 @@ import {
 import {
   alternarSerieHecha,
   crearRegistro,
+  documentoDeCrossfit,
+  documentoDeMarca,
   documentoDeSesion,
   type PlanSesion,
   type SesionesGuardadas,
@@ -107,6 +109,70 @@ describe('reglas de seguridad', () => {
 
   it('fuera de las sesiones todo está negado', async () => {
     await assertFails(setDoc(doc(como('ana'), 'users', 'ana'), { nombre: 'Ana' }));
+  });
+});
+
+describe('reglas de CrossFit', () => {
+  const workout = documentoDeCrossfit({
+    fecha: '2026-12-09',
+    personas: 1,
+    bloques: [
+      {
+        formato: 'for_time',
+        buyIn: [],
+        ejercicios: [{ nombre: 'Burpee', cantidad: [50], medida: 'reps', unidadPeso: 'lb' }],
+        buyOut: [],
+      },
+    ],
+  });
+  const rutaCrossfit = (db: Firestore) => doc(db, 'users', 'ana', 'crossfit', 'c1');
+
+  it('solo el dueño puede crear y leer sus workouts', async () => {
+    await assertSucceeds(setDoc(rutaCrossfit(como('ana')), workout));
+    await assertSucceeds(getDoc(rutaCrossfit(como('ana'))));
+    await assertFails(getDoc(rutaCrossfit(como('beto'))));
+    await assertFails(setDoc(rutaCrossfit(anonimo()), workout));
+  });
+
+  it('solo el dueño puede borrar un workout', async () => {
+    await assertSucceeds(setDoc(rutaCrossfit(como('ana')), workout));
+    await assertFails(deleteDoc(rutaCrossfit(como('beto'))));
+    await assertFails(deleteDoc(rutaCrossfit(anonimo())));
+    await assertSucceeds(deleteDoc(rutaCrossfit(como('ana'))));
+  });
+
+  it('rechaza documentos con otra forma', async () => {
+    const db = como('ana');
+    await assertFails(setDoc(rutaCrossfit(db), { ...workout, extra: true }));
+    await assertFails(setDoc(rutaCrossfit(db), { ...workout, fecha: 'ayer' }));
+    await assertFails(setDoc(rutaCrossfit(db), documento));
+  });
+});
+
+describe('reglas de marcas a mano', () => {
+  const marca = documentoDeMarca({
+    nombre: 'Deadlift',
+    fecha: '2026-12-10',
+    peso: 315,
+    unidad: 'lb',
+    reps: 3,
+  });
+  const rutaMarca = (db: Firestore) => doc(db, 'users', 'ana', 'marcas', 'm1');
+
+  it('solo el dueño puede crear, leer y borrar', async () => {
+    await assertSucceeds(setDoc(rutaMarca(como('ana')), marca));
+    await assertSucceeds(getDoc(rutaMarca(como('ana'))));
+    await assertFails(getDoc(rutaMarca(como('beto'))));
+    await assertFails(deleteDoc(rutaMarca(como('beto'))));
+    await assertFails(setDoc(rutaMarca(anonimo()), marca));
+    await assertSucceeds(deleteDoc(rutaMarca(como('ana'))));
+  });
+
+  it('rechaza documentos con otra forma', async () => {
+    const db = como('ana');
+    await assertFails(setDoc(rutaMarca(db), { ...marca, extra: true }));
+    await assertFails(setDoc(rutaMarca(db), { ...marca, peso: 'mucho' }));
+    await assertFails(setDoc(rutaMarca(db), { ...marca, fecha: 'ayer' }));
   });
 });
 

@@ -1,4 +1,9 @@
-import { sesionPorDefecto, type Preferencias, type Sesion } from '@irongrind/core';
+import {
+  sesionPorDefecto,
+  type Preferencias,
+  type Sesion,
+  type SesionCrossfit,
+} from '@irongrind/core';
 import { useState } from 'react';
 import { hoy } from '../formato';
 
@@ -10,7 +15,11 @@ function elegidaHoy(preferencias: Preferencias): string | null {
   return dia === hoy() ? (id ?? null) : null;
 }
 
-export function useSesionAbierta(sesiones: Sesion[], preferencias: Preferencias) {
+export function useSesionAbierta(
+  sesiones: Sesion[],
+  workouts: SesionCrossfit[],
+  preferencias: Preferencias,
+) {
   const [elegidaId, setElegidaId] = useState(() => elegidaHoy(preferencias));
   const [fijadaId, setFijadaId] = useState<string | null>(null);
   const [diaTocado, setDiaTocado] = useState<string | null>(null);
@@ -27,9 +36,17 @@ export function useSesionAbierta(sesiones: Sesion[], preferencias: Preferencias)
     setDiaTocado(null);
   }
 
-  // Se mira un día vacío sin soltar la sesión abierta, que puede estar corriendo. Si mientras tanto
-  // le llega una rutina, ya no está vacío.
-  const diaVacio = sesiones.some((s) => s.plan.fecha === diaTocado) ? null : diaTocado;
+  // Se mira un día sin soltar la sesión abierta, que puede estar corriendo: uno vacío o con
+  // CrossFit. Si a un día vacío le llega una rutina, se deja de mirar.
+  const hayCrossfit = workouts.some((w) => w.fecha === diaTocado);
+  const hayGym = sesiones.some((s) => s.plan.fecha === diaTocado);
+  const mirado = hayGym && !hayCrossfit ? null : diaTocado;
+  // Sin ninguna rutina de gym, se abre en el último workout.
+  const ultimo = workouts
+    .map((w) => w.fecha)
+    .sort()
+    .at(-1);
+  const diaAparte = mirado ?? (abierta ? null : (ultimo ?? null));
 
-  return { abierta, elegir, diaVacio, elegirDiaVacio: setDiaTocado };
+  return { abierta, elegir, diaAparte, verDia: setDiaTocado };
 }

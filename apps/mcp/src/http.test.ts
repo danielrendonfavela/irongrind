@@ -1,3 +1,4 @@
+import type { SesionCrossfit } from '@irongrind/core';
 import { archivoEnMemoria, planDePrueba } from '@irongrind/core/pruebas';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import { describe, expect, it, vi } from 'vitest';
@@ -16,6 +17,7 @@ function preparar(cambios: Partial<Dependencias> = {}) {
     verificarToken: (t) => Promise.resolve(t === 'token-de-ana' ? 'ana' : null),
     permitido: (uid) => Promise.resolve(uid === 'ana'),
     archivoDe: () => datos.archivo,
+    crossfitDe: () => archivoEnMemoria<SesionCrossfit>().archivo,
     avisar: () => undefined,
     verificarFirebase: (t) =>
       Promise.resolve(t === 'firebase-de-ana' ? { uid: 'ana', correo: 'ana@example.com' } : null),
@@ -72,7 +74,7 @@ describe('acceso al servidor MCP', () => {
         requestInit: { headers: { authorization: 'Bearer token-de-ana' } },
       }),
     );
-    expect((await cliente.listTools()).tools).toHaveLength(10);
+    expect((await cliente.listTools()).tools).toHaveLength(16);
     await cliente.callTool({ name: 'crear_rutina', arguments: { plan: planDePrueba() } });
     expect(datos.sesiones.size).toBe(1);
     await cliente.close();
@@ -100,6 +102,26 @@ describe('completar el acceso (Standalone Connect)', () => {
     expect((await ajena.manejador(completar(peticion))).status).toBe(403);
     expect(invalida.pedir).not.toHaveBeenCalled();
     expect(ajena.pedir).not.toHaveBeenCalled();
+  });
+
+  async function registroDe(respuesta: Response) {
+    const avisar = vi.fn<(mensaje: string) => void>();
+    const { manejador } = preparar({ avisar, pedir: () => Promise.resolve(respuesta) });
+    expect((await manejador(completar(peticion))).status).toBe(502);
+    return avisar.mock.calls.join();
+  }
+
+  it('registra por qué WorkOS la rechazó, sin datos privados', async () => {
+    const mensaje = 'abc no vale para ana@example.com con clave-de-prueba y firebase-de-ana';
+    const registro = await registroDe(
+      Response.json({ code: 'external_id_taken', message: mensaje }, { status: 422 }),
+    );
+    expect(registro).toContain('HTTP 422 external_id_taken');
+    expect(registro).not.toMatch(/abc|ana@example\.com|clave-de-prueba|firebase-de-ana/);
+  });
+
+  it('registra si WorkOS responde bien pero sin a dónde seguir', async () => {
+    expect(await registroDe(Response.json({}))).toContain('HTTP 200 sin redirect_uri');
   });
 
   it('informa si WorkOS rechaza la petición o llega incompleta', async () => {

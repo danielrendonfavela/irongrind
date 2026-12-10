@@ -12,12 +12,24 @@ export {
   type ResumenSesion,
   type VezAnterior,
 } from './application/consultas';
+export {
+  corregirCrossfit,
+  crearCrossfit,
+  listarCrossfit,
+  prepararCrossfit,
+  verCrossfit,
+} from './application/crossfit';
 export type {
   Alarma,
+  ArchivoCrossfit,
   ArchivoSesiones,
   Respaldo,
   Autenticacion,
   ConexionAsistente,
+  CrossfitGuardados,
+  CrossfitRepository,
+  MarcaRepository,
+  MarcasGuardadas,
   Pantalla,
   SesionCreada,
   Portapapeles,
@@ -33,8 +45,22 @@ export {
   maximoPrevio,
   seriesPrevias,
   sesionPorDefecto,
+  ultimaVez,
   type SerieAnterior,
+  type UltimaVez,
 } from './domain/historial';
+export {
+  conAproximacion,
+  conOtraSerie,
+  ejercicioBorrador,
+  medidaDe,
+  sePuedeQuitar,
+  sinSerie,
+  type EjercicioBorrador,
+  type RutinaBorrador,
+  type SerieBorrador,
+} from './domain/armarRutina';
+export { sesionDesdeBorrador } from './application/rutinaAMano';
 export {
   agregarSerie,
   alternarAlternativa,
@@ -88,3 +114,41 @@ export {
 } from './esquemas/sesion';
 export { leerImportacion, type SesionNueva } from './application/leerImportacion';
 export { instruccionesParaIA } from './esquemas/formatoParaIA';
+export {
+  buscarEnCatalogo,
+  nombreDeCatalogo,
+  CATALOGO,
+  comoSeAnota,
+  type EjercicioDeCatalogo,
+  type TipoEjercicio,
+} from './domain/catalogo';
+export {
+  fueEscalado,
+  type Bloque,
+  type EjercicioCrossfit,
+  type Formato,
+  type Movimiento,
+  type Resultado,
+  type SesionCrossfit,
+  type UnidadCantidad,
+} from './domain/crossfit';
+export { firmaBloque, otrasVeces, type OtraVez } from './domain/repetidos';
+export {
+  crossfitDesdeDocumento,
+  crossfitSchema,
+  documentoDeCrossfit,
+  type DocumentoCrossfit,
+} from './esquemas/crossfit';
+export {
+  cargaAl,
+  lifts,
+  MAXIMO_DE_REPS,
+  maximoDe,
+  progreso,
+  type Lift,
+  type MarcaAMano,
+  type Maximo,
+  type PuntoDeProgreso,
+} from './domain/records';
+export { documentoDeMarca, marcaDesdeDocumento } from './esquemas/marca';
+export { wods, type Intento, type Wod } from './domain/wods';

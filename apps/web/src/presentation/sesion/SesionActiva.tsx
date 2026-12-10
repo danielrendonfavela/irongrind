@@ -9,7 +9,6 @@ import {
   type SesionRepository,
 } from '@irongrind/core';
 import { TarjetaDescanso } from '../descanso/TarjetaDescanso';
-import { fechaLarga } from '../formato';
 import type { ReactNode } from 'react';
 import { clases } from '../ui/clases';
 import ui from '../ui/controles.module.css';
@@ -31,13 +30,15 @@ interface Props {
   /** Falso cuando se está en otra pestaña. */
   visible: boolean;
   sesion: Sesion;
-  /** Con un día vacío elegido, la lista muestra ese día en lugar de la sesión. */
-  diaVacio: string | null;
+  /** Con un día vacío o de CrossFit elegido, ocupa el lugar de la lista. */
+  diaAparte: ReactNode;
   sesiones: Sesion[];
   repositorio: SesionRepository;
   dispositivo: DispositivoServicios;
   /** La tira de rutinas: solo se ve en la lista. */
   selector: ReactNode;
+  /** El botón de agregar, al final de la lista. */
+  agregar: ReactNode;
 }
 
 type Activa = ReturnType<typeof useSesionActiva>;
@@ -58,7 +59,8 @@ export function SesionActiva(props: Props) {
       >
         <Contenido {...props} activa={s} nav={nav} />
       </div>
-      <p className={ui.tenue} role="status">
+      {/* En un día de CrossFit o vacío no hay nada de la sesión que se esté guardando. */}
+      <p className={ui.tenue} role="status" hidden={Boolean(props.diaAparte)}>
         {textoGuardado(s.guardado)}
       </p>
       {/* Un solo pie para todas las vistas: así el descanso no se reinicia al navegar. */}
@@ -121,22 +123,18 @@ function Contenido(props: PropsVista) {
   if (nav.vista.en === 'cierre') {
     return <VistaCierre {...props} estadisticas={estadisticas} alVolver={volver} />;
   }
-  if (props.diaVacio) return <DiaVacio dia={props.diaVacio} selector={props.selector} />;
+  if (props.diaAparte) return props.diaAparte;
+  return <VistaLista {...props} actual={actual} estadisticas={estadisticas} />;
+}
+
+function VistaLista(props: PropsVista & { actual: Sesion; estadisticas: Estadisticas }) {
+  const { actual, nav } = props;
   return (
     <>
       {props.selector}
-      <Encabezado sesion={actual} estadisticas={estadisticas} />
+      <Encabezado sesion={actual} estadisticas={props.estadisticas} />
       <PlanDelDia sesion={actual} ultimoAbierto={nav.ultimoAbierto} alAbrir={nav.abrir} />
-    </>
-  );
-}
-
-function DiaVacio({ dia, selector }: { dia: string; selector: ReactNode }) {
-  return (
-    <>
-      {selector}
-      <h1 className={ui.titulo2}>{fechaLarga(dia)}</h1>
-      <p className={ui.tenue}>No hay nada este día.</p>
+      {props.agregar}
     </>
   );
 }
@@ -196,8 +194,8 @@ function Barra(props: PropsVista) {
     return <BarraPasos siguiente={destino(ejercicios[0], largo) ?? cierre} />;
   }
   if (vista.en === 'cierre') return null;
-  // En un día vacío solo queda el reloj de una sesión que siga corriendo.
-  if (props.diaVacio && estadoDeSesion(activa.registro) !== 'en_curso') return null;
+  // En otro día solo queda el reloj de una sesión que siga corriendo.
+  if (props.diaAparte && estadoDeSesion(activa.registro) !== 'en_curso') return null;
   return (
     <BarraLista
       registro={activa.registro}

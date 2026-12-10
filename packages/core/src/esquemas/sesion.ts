@@ -16,13 +16,13 @@ z.config(es());
 /** Versión de la forma de los documentos guardados. Ver el skill db-migrations. */
 export const VERSION_ESQUEMA_SESION = 2;
 
-const unidad = z.enum(['lb', 'kg']);
+export const unidad = z.enum(['lb', 'kg']);
 const medida = z.enum(['reps', 'segundos', 'metros']);
 const rir = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4)]);
-const textoOpcional = z.string().trim().min(1).exactOptional();
+export const textoOpcional = z.string().trim().min(1).exactOptional();
 const fechaIso = z.iso.datetime();
 
-const fecha = z.iso.date({ error: 'La fecha debe tener el formato AAAA-MM-DD' });
+export const fecha = z.iso.date({ error: 'La fecha debe tener el formato AAAA-MM-DD' });
 
 const seriePlan = z.object({
   aproximacion: z.boolean(),
