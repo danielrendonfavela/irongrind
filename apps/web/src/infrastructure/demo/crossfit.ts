@@ -13,6 +13,29 @@ const reps = (nombre: string, cantidad: number[], peso?: number[]): Movimiento =
   ...(peso ? { peso } : {}),
 });
 
+/** Series de peso muerto repartidas en meses, para ver la gráfica de un récord. */
+const PESO_MUERTO: SesionCrossfit[] = (
+  [
+    ['2025-08-12', 240, 5],
+    ['2025-09-02', 250, 5],
+    ['2025-09-25', 275, 3],
+    ['2025-10-28', 265, 6],
+    ['2025-11-23', 295, 6],
+  ] as const
+).map(([fecha, peso, cuantas]) => ({
+  id: fecha,
+  fecha,
+  personas: 1,
+  bloques: [
+    {
+      formato: 'fuerza',
+      buyIn: [],
+      ejercicios: [reps('Deadlift', [cuantas], [peso])],
+      buyOut: [],
+    },
+  ],
+}));
+
 /** Un día solo de CrossFit y otro que además tiene rutina de gym. */
 const WORKOUTS: SesionCrossfit[] = [
   {
@@ -75,7 +98,7 @@ const WORKOUTS: SesionCrossfit[] = [
 ];
 
 export function crearCrossfitDemo(): CrossfitRepository {
-  let guardados: CrossfitGuardados = { workouts: WORKOUTS, ilegibles: [] };
+  let guardados: CrossfitGuardados = { workouts: [...WORKOUTS, ...PESO_MUERTO], ilegibles: [] };
   const observadores = new Set<(g: CrossfitGuardados) => void>();
   const publicar = (workouts: SesionCrossfit[]) => {
     guardados = { workouts, ilegibles: [] };
