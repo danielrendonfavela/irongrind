@@ -23,8 +23,20 @@ function movimiento(ejercicio: EjercicioCrossfit, esquema: number[] | undefined)
   return `${clave} ${(iguales ? cantidades.slice(0, 1) : cantidades).join('-')} ${medida}`;
 }
 
+/** Si no vienen dichas, son tantas como valores traiga la lista más larga ("21-15-9" son 3). */
+function rondas(bloque: Bloque): number {
+  const porEjercicio = bloque.ejercicios.map((e) => e.cantidad?.length ?? 1);
+  return bloque.esquema?.length ?? bloque.rondas ?? Math.max(1, ...porEjercicio);
+}
+
+/** En un AMRAP o un EMOM el reloj es parte de lo que se pide; sin decirlo, un EMOM es cada minuto. */
+function reloj({ formato, duracionSeg = 0, cadaSeg = 60 }: Bloque): string {
+  if (formato === 'amrap') return String(duracionSeg);
+  return formato === 'emom' ? `${String(duracionSeg)} cada ${String(cadaSeg)}` : '';
+}
+
 /**
- * Identidad de un workout: el formato, las rondas y lo prescrito. No entran el nombre, el orden
+ * Identidad de un workout: el formato, las rondas, el reloj y lo prescrito. No entran el nombre, el orden
  * de los ejercicios, los pesos, el time cap ni cómo se escaló: es el mismo WOD aunque cambien.
  */
 export function firmaBloque(bloque: Bloque): string {
@@ -35,8 +47,8 @@ export function firmaBloque(bloque: Bloque): string {
       .join(', ');
   return [
     bloque.formato,
-    bloque.esquema?.length ?? bloque.rondas ?? 1,
-    bloque.formato === 'amrap' ? (bloque.duracionSeg ?? '') : '',
+    rondas(bloque),
+    reloj(bloque),
     lista(bloque.buyIn),
     lista(bloque.ejercicios, bloque.esquema),
     lista(bloque.buyOut),

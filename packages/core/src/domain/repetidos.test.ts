@@ -47,10 +47,14 @@ describe('reconocer un workout repetido', () => {
     const movimiento = { nombre: 'Thruster', medida: 'reps' as const, unidadPeso: 'lb' as const };
     const enElBloque = bloqueCrossfit({ esquema: [21, 15, 9], ejercicios: [movimiento] });
     const enElEjercicio = bloqueCrossfit({
-      rondas: 3,
       ejercicios: [{ ...movimiento, cantidad: [21, 15, 9] }],
     });
     expect(firmaBloque(enElBloque)).toBe(firmaBloque(enElEjercicio));
+  });
+
+  it('un EMOM de 10 minutos no es el mismo que uno de 20', () => {
+    const emom = (duracionSeg: number) => bloqueCrossfit({ formato: 'emom', duracionSeg });
+    expect(firmaBloque(emom(600))).not.toBe(firmaBloque(emom(1200)));
   });
 
   it('1 km y 1000 m son la misma distancia', () => {

@@ -15,8 +15,9 @@ ejercicios escalados. Los anota la IA a partir de una foto, y después también 
 - Una sesión es una lista de bloques. No se separa plan y registro: se guarda lo prescrito y, solo
   en lo que se escaló, lo que se hizo.
 - Todo el resultado es opcional.
-- Un workout repetido se reconoce por bloque: formato, rondas, ejercicios y cantidades. El nombre,
-  los pesos y el time cap no cuentan. Se calcula al leer; no se guarda.
+- Un workout repetido se reconoce por bloque: formato, rondas, ejercicios y cantidades, más la
+  duración en AMRAP y EMOM. El nombre, los pesos y el time cap no cuentan. Se calcula al leer; no se
+  guarda.
 - El catálogo de ejercicios es una constante en inglés dentro de `core`, no una colección. Un nombre
   fuera del catálogo se acepta.
 - Los respaldos que toma la IA van en `users/{uid}/respaldosCrossfit`.
