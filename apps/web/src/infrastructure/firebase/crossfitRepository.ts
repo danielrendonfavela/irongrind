@@ -1,0 +1,39 @@
+import {
+  crossfitDesdeDocumento,
+  type CrossfitGuardados,
+  type CrossfitRepository,
+} from '@irongrind/core';
+import {
+  collection,
+  deleteDoc,
+  doc,
+  onSnapshot,
+  type Firestore,
+  type QueryDocumentSnapshot,
+} from 'firebase/firestore';
+
+function leer(documentos: QueryDocumentSnapshot[]): CrossfitGuardados {
+  const guardados: CrossfitGuardados = { workouts: [], ilegibles: [] };
+  for (const documento of documentos) {
+    const resultado = crossfitDesdeDocumento(documento.id, documento.data());
+    if (resultado.ok) guardados.workouts.push(resultado.valor);
+    else guardados.ilegibles.push(documento.id);
+  }
+  return guardados;
+}
+
+export function crearCrossfitRepository(db: Firestore, usuarioId: string): CrossfitRepository {
+  const workouts = collection(db, 'users', usuarioId, 'crossfit');
+  return {
+    observar(alCambiar, alFallar) {
+      return onSnapshot(
+        workouts,
+        (consulta) => {
+          alCambiar(leer(consulta.docs));
+        },
+        alFallar,
+      );
+    },
+    borrar: (id) => deleteDoc(doc(workouts, id)),
+  };
+}

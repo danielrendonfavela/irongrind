@@ -25,6 +25,8 @@ export type {
   Respaldo,
   Autenticacion,
   ConexionAsistente,
+  CrossfitGuardados,
+  CrossfitRepository,
   Pantalla,
   SesionCreada,
   Portapapeles,

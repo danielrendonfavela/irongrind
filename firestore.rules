@@ -44,7 +44,7 @@ service cloud.firestore {
 
       allow read: if esDueno(userId);
       allow create, update: if esDueno(userId) && tieneFormaDeCrossfit();
-      allow delete: if false;
+      allow delete: if esDueno(userId);
     }
   }
 }
