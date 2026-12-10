@@ -34,6 +34,23 @@ describe('lifts', () => {
     expect(jalon?.marcas.map((m) => m.peso)).toEqual([40, 60]);
   });
 
+  it('una marca anotada a mano cuenta como las demás', () => {
+    const aMano = {
+      id: 'm1',
+      nombre: 'jalon al pecho',
+      fecha: '2026-12-05',
+      peso: 100,
+      unidad: 'lb' as const,
+      reps: 1,
+    };
+    const [jalon] = lifts([], [], [aMano]);
+    expect(maximoDe(jalon?.marcas ?? [])).toMatchObject({
+      valor: 100,
+      probado: true,
+      marca: { aMano: 'm1' },
+    });
+  });
+
   it('las aproximaciones y lo no hecho no cuentan', () => {
     // La serie 0 del ejercicio "a" es de aproximación.
     expect(lifts([hecha(sesion('g'), 'a', [0])], [])).toEqual([]);

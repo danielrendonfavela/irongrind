@@ -30,6 +30,24 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    match /users/{userId}/marcas/{marcaId} {
+      function tieneFormaDeMarca() {
+        let datos = request.resource.data;
+        let campos = ['schemaVersion', 'nombre', 'fecha', 'peso', 'unidad', 'reps'];
+        return datos.keys().hasOnly(campos)
+          && datos.keys().hasAll(campos)
+          && datos.schemaVersion == 1
+          && datos.nombre is string
+          && datos.fecha is string
+          && datos.fecha.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+          && datos.peso is number
+          && datos.reps is int;
+      }
+
+      allow read, delete: if esDueno(userId);
+      allow create, update: if esDueno(userId) && tieneFormaDeMarca();
+    }
+
     match /users/{userId}/crossfit/{sesionId} {
       function tieneFormaDeCrossfit() {
         let datos = request.resource.data;

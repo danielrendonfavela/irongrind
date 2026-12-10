@@ -172,3 +172,25 @@
   font-size: var(--texto-3xl);
   line-height: 1;
 }
+
+.dos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--esp-2);
+}
+
+.efecto {
+  display: flex;
+  flex-direction: column;
+  padding: var(--esp-3);
+  background: var(--sunk);
+  border-radius: var(--radio-lg);
+}
+
+.efecto b {
+  font-family: var(--display);
+  font-stretch: var(--display-ancho);
+  font-size: var(--texto-3xl);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
