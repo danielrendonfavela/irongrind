@@ -24,6 +24,11 @@ describe('textos de un WOD', () => {
     expect(marcaDe(bloque)).toBe('Sin resultado');
   });
 
+  it('no presenta como exacto un tiempo aproximado', () => {
+    const resultado = { tiempoSeg: 600, aproximado: true };
+    expect(marcaDe({ ...bloque, resultado })).toBe('10:00 aprox.');
+  });
+
   it('encuentra por nombre, sin importar acentos, o por ejercicio', () => {
     expect(buscarWods(lista, 'fran')).toHaveLength(1);
     expect(buscarWods(lista, 'thrus')).toHaveLength(1);

@@ -83,6 +83,8 @@ export function PantallaPRs(props: Props) {
         workouts={props.workouts}
         alGuardar={(workout) => {
           props.crossfit.guardar(workout, null);
+          // La fuerza no sale en WODs: se muestra donde sí quedó.
+          if (workout.bloques.every((b) => b.formato === 'fuerza')) navegacion.setCual('lifts');
           navegacion.volver();
         }}
         alSalir={navegacion.volver}

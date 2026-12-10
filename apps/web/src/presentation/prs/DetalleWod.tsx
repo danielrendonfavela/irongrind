@@ -1,4 +1,4 @@
-import { fueEscalado, type Intento, type Wod } from '@irongrind/core';
+import { fueEscalado, type Bloque, type Intento, type Wod } from '@irongrind/core';
 import { ResultadoBloque } from '../crossfit/BloqueWorkout';
 import crossfit from '../crossfit/Crossfit.module.css';
 import { EjercicioWorkout } from '../crossfit/EjercicioWorkout';
@@ -10,7 +10,7 @@ import { clases } from '../ui/clases';
 import ui from '../ui/controles.module.css';
 import { ContenidoWod } from './ContenidoWod';
 import styles from './Prs.module.css';
-import { tituloWod } from './wodTextos';
+import { lineas, tituloWod } from './wodTextos';
 
 export function DetalleWod(props: { visible: boolean; wod: Wod; alVolver: () => void }) {
   const { wod } = props;
@@ -24,15 +24,21 @@ export function DetalleWod(props: { visible: boolean; wod: Wod; alVolver: () => 
       </div>
       <h2 className={ui.eyebrow}>Tus intentos</h2>
       {wod.intentos.map((intento) => (
-        <UnIntento key={`${intento.sesion.id}-${String(intento.posicion)}`} intento={intento} />
+        <UnIntento
+          key={`${intento.sesion.id}-${String(intento.posicion)}`}
+          intento={intento}
+          arriba={wod.intentos[0].bloque}
+        />
       ))}
     </>
   );
 }
 
-function UnIntento({ intento }: { intento: Intento }) {
+function UnIntento({ intento, arriba }: { intento: Intento; arriba: Bloque }) {
   const { sesion, bloque } = intento;
   const escalado = fueEscalado(bloque);
+  // El peso no distingue un WOD de otro, así que puede haber cambiado entre intentos.
+  const cambio = lineas(bloque).join() !== lineas(arriba).join();
   return (
     <article className={ui.tarjeta}>
       <div className={crossfit.cabeza}>
@@ -42,6 +48,9 @@ function UnIntento({ intento }: { intento: Intento }) {
         </span>
       </div>
       {sesion.personas > 1 && <p className={ui.tenue}>{conQuien(sesion.personas)}</p>}
+      {cambio && (
+        <p className={crossfit.nota}>{['Esa vez pedía:', ...lineas(bloque)].join('\n')}</p>
+      )}
       <ResultadoBloque resultado={bloque.resultado} />
       {escalado && <LoEscalado intento={intento} />}
       {sesion.notas && <p className={crossfit.nota}>{sesion.notas}</p>}

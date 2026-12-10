@@ -29,7 +29,8 @@ export function tituloWod(wod: Wod): string {
 export function marcaDe({ resultado }: Bloque): string {
   const dato = resultado && datosDeResultado(resultado)[0];
   if (!dato) return 'Sin resultado';
-  return dato.valor === resultado.llegoHasta ? `Hasta ${dato.valor}` : dato.valor;
+  const texto = dato.valor === resultado.llegoHasta ? `Hasta ${dato.valor}` : dato.valor;
+  return resultado.aproximado ? `${texto} aprox.` : texto;
 }
 
 function textoDeBusqueda(wod: Wod): string {
