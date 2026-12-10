@@ -50,19 +50,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.marca {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--esp-1);
-  height: 14px;
-}
-
-.marca > svg {
-  width: 12px;
-  height: 12px;
-}
-
 .pendiente {
   color: var(--fg);
 }

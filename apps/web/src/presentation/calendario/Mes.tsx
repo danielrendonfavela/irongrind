@@ -38,7 +38,9 @@ export function Mes({ mes, porDia, elegido, alTocar }: Props) {
             }}
           >
             {Number(dia.slice(8))}
-            {estado !== 'libre' && <Marcas {...delDia} />}
+            {estado !== 'libre' && (
+              <Marcas {...delDia} cumplidoHoy={dia === hoy() && estado === 'hecho'} />
+            )}
           </button>
         );
       })}

@@ -3,7 +3,6 @@ import { hoy } from '../formato';
 import { clases } from '../ui/clases';
 import { DIA_LIBRE, estadoDelDia, etiquetaDelDia, type DelDia } from './dias';
 import { diasDeSemana } from './fechas';
-import { Icono } from './Icono';
 import { Marcas } from './Marcas';
 import styles from './Semanas.module.css';
 
@@ -99,11 +98,7 @@ function Dia({ dia, porDia, elegido, alTocar }: { dia: string } & Omit<Props, Ti
       }}
     >
       <span className={styles.numero}>{Number(dia.slice(8))}</span>
-      <span className={styles.marca}>
-        <Marcas {...delDia} />
-        {/* Hoy va en lima y no en verde: la palomita dice que ya se cumplió. */}
-        {esHoy && estado === 'hecho' && <Icono nombre="palomita" />}
-      </span>
+      <Marcas {...delDia} cumplidoHoy={esHoy && estado === 'hecho'} />
     </button>
   );
 }

@@ -13,6 +13,7 @@ export function HojaDia(props: {
   delDia: DelDia;
   /** La rutina de gym que se está viendo; nulo si se está viendo otra cosa. */
   actualId: string | null;
+  viendoCrossfit: boolean;
   alElegir: (id: string) => void;
   alVerCrossfit: () => void;
   alCerrar: () => void;
@@ -39,7 +40,7 @@ export function HojaDia(props: {
             key={w.id}
             icono="kettlebell"
             nombre={tituloWorkout(w)}
-            actual={false}
+            actual={props.viendoCrossfit}
             hecha
             alElegir={props.alVerCrossfit}
           />

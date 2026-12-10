@@ -20,7 +20,7 @@ interface Props {
   dispositivo: DispositivoServicios;
   ilegibles: number;
   noImportada: boolean;
-  crossfit: Pick<ReturnType<typeof useWorkouts>, 'borrar' | 'noBorrado'>;
+  crossfit: Pick<ReturnType<typeof useWorkouts>, 'borrar' | 'noBorrado' | 'fallo'>;
   alImportar: () => void;
 }
 
@@ -37,6 +37,12 @@ export function PantallaSesiones(props: Props) {
       alVerDia={verDia}
     />
   );
+  function borrar(id: string) {
+    props.crossfit.borrar(id);
+    const deEseDia = sesiones.find((s) => s.plan.fecha === diaAparte);
+    const quedan = workouts.some((w) => w.fecha === diaAparte && w.id !== id);
+    if (deEseDia && !quedan) elegir(deEseDia.id);
+  }
   const aparte = diaAparte ? (
     <DiaAparte
       key={diaAparte}
@@ -44,7 +50,7 @@ export function PantallaSesiones(props: Props) {
       dia={diaAparte}
       workouts={workouts.filter((w) => w.fecha === diaAparte)}
       selector={selector}
-      alBorrar={props.crossfit.borrar}
+      alBorrar={borrar}
     />
   ) : null;
   return (
@@ -94,6 +100,11 @@ function Avisos(props: Pick<Props, 'ilegibles' | 'noImportada' | 'crossfit'>) {
       {props.noImportada && (
         <p role="alert" className={ui.aviso}>
           No se pudo guardar la rutina importada. Inténtalo de nuevo.
+        </p>
+      )}
+      {props.crossfit.fallo && (
+        <p role="alert" className={ui.aviso}>
+          No se pudieron cargar tus workouts de CrossFit.
         </p>
       )}
       {props.crossfit.noBorrado && (

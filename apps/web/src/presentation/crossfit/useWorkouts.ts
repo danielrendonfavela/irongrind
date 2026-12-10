@@ -21,6 +21,12 @@ export function useWorkouts(repositorio: CrossfitRepository) {
     });
   }
 
-  const workouts = guardados?.workouts ?? [];
-  return { guardados, workouts, fallo, borrar, noBorrado };
+  return {
+    workouts: guardados?.workouts ?? [],
+    ilegibles: guardados?.ilegibles.length ?? 0,
+    cargando: !guardados && !fallo,
+    fallo,
+    borrar,
+    noBorrado,
+  };
 }

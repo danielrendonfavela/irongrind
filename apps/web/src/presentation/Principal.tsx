@@ -57,8 +57,9 @@ export function Principal({ usuarioId, repositorio, crossfit, dispositivo, alSal
     window.scrollTo(0, 0);
   }
 
-  if (fallo || wods.fallo) return <SinAcceso usuarioId={usuarioId} alSalir={alSalir} />;
-  if (!guardadas || !wods.guardados) return <EsqueletoSesiones />;
+  if (fallo) return <SinAcceso usuarioId={usuarioId} alSalir={alSalir} />;
+  // El gym no espera a CrossFit; solo se espera si no hay rutinas que mostrar mientras tanto.
+  if (!guardadas || (sesiones.length === 0 && wods.cargando)) return <EsqueletoSesiones />;
 
   return (
     <>
@@ -71,7 +72,7 @@ export function Principal({ usuarioId, repositorio, crossfit, dispositivo, alSal
           seleccion={seleccion}
           repositorio={repositorio}
           dispositivo={dispositivo}
-          ilegibles={guardadas.ilegibles.length + wods.guardados.ilegibles.length}
+          ilegibles={guardadas.ilegibles.length + wods.ilegibles}
           noImportada={importacion.fallo}
           alImportar={() => {
             importacion.abrir();

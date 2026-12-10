@@ -141,6 +141,7 @@ function HojaAbierta(props: Props & { calendario: ReturnType<typeof useCalendari
         fecha={dia}
         delDia={c.porDia.get(dia) ?? DIA_LIBRE}
         actualId={props.diaAparte ? null : props.actualId}
+        viendoCrossfit={props.diaAparte === dia}
         alElegir={c.elegir}
         alVerCrossfit={() => {
           c.verDia(dia);
