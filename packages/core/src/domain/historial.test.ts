@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { sesion } from '../pruebas/fabricas';
-import { claveEjercicio, maximoPrevio, seriesPrevias, sesionPorDefecto } from './historial';
+import {
+  claveEjercicio,
+  maximoPrevio,
+  seriesPrevias,
+  sesionPorDefecto,
+  ultimaVez,
+} from './historial';
 import { alternarAlternativa, alternarSerieHecha, terminar } from './registro';
 import type { Sesion } from './sesion';
 
@@ -17,6 +23,26 @@ describe('claveEjercicio', () => {
     expect(claveEjercicio('Jalón al pecho (agarre neutro)')).toBe(
       claveEjercicio('jalon al pecho - agarre neutro'),
     );
+  });
+});
+
+describe('ultimaVez', () => {
+  const nombre = 'Peso muerto rumano con mancuernas';
+
+  it('es la serie más pesada de la sesión más reciente en que se hizo', () => {
+    const vieja = conMarcas(sesion('vieja', { fecha: '2026-11-22' }), 'a', [2]);
+    const reciente = conMarcas(sesion('reciente', { fecha: '2026-12-03' }), 'a', [0, 1, 2]);
+    const sinHacer = sesion('planeada', { fecha: '2026-12-08' });
+
+    expect(ultimaVez([vieja, sinHacer, reciente], nombre)).toMatchObject({
+      fecha: '2026-12-03',
+      peso: 45,
+      cantidad: 10,
+    });
+  });
+
+  it('no hay si nunca se ha hecho', () => {
+    expect(ultimaVez([sesion('s', {})], nombre)).toBeNull();
   });
 });
 

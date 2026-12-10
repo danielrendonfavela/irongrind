@@ -2,7 +2,7 @@ import { obtenerRegistroEjercicio } from './registro';
 import { nombreEnUso, type Sesion, type SerieRegistrada } from './sesion';
 
 /** Etiquetas de las series: "Ap1", "Ap2" para aproximación y "1", "2"… para las efectivas. */
-export function etiquetasSeries(series: SerieRegistrada[]): string[] {
+export function etiquetasSeries(series: Pick<SerieRegistrada, 'aproximacion'>[]): string[] {
   let aproximaciones = 0;
   let efectivas = 0;
   return series.map((s) =>

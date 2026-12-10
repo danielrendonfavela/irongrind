@@ -1,9 +1,9 @@
-import { buscarEnCatalogo, comoSeAnota, type Movimiento } from '@irongrind/core';
-import { useState } from 'react';
+import { comoSeAnota, type Movimiento } from '@irongrind/core';
 import ui from '../../ui/controles.module.css';
 import styles from './Anotar.module.css';
 import { con, leerLista } from './borrador';
 import { Campo, Opciones } from './Campos';
+import { NombreEjercicio } from './NombreEjercicio';
 
 interface Props<M extends Movimiento> {
   movimiento: M;
@@ -26,7 +26,7 @@ export function EditorMovimiento<M extends Movimiento>(props: Props<M>) {
   return (
     <div className={styles.movimiento}>
       <div className={styles.renglon}>
-        <Nombre
+        <NombreEjercicio
           valor={movimiento.nombre}
           alCambiar={(nombre) => {
             alCambiar(conNombre(movimiento, nombre));
@@ -42,49 +42,6 @@ export function EditorMovimiento<M extends Movimiento>(props: Props<M>) {
         </button>
       </div>
       <Medida {...props} />
-    </div>
-  );
-}
-
-function Nombre({ valor, alCambiar }: { valor: string; alCambiar: (nombre: string) => void }) {
-  const [escribiendo, setEscribiendo] = useState(false);
-  const sugerencias = escribiendo ? buscarEnCatalogo(valor).filter((n) => n !== valor) : [];
-  return (
-    <div className={styles.nombre}>
-      <input
-        aria-label="Ejercicio"
-        placeholder="Escribe un ejercicio"
-        autoComplete="off"
-        value={valor}
-        onChange={(e) => {
-          setEscribiendo(true);
-          alCambiar(e.target.value);
-        }}
-        onBlur={() => {
-          setEscribiendo(false);
-        }}
-      />
-      {sugerencias.length > 0 && (
-        <ul className={styles.sugerencias}>
-          {sugerencias.map((nombre) => (
-            <li key={nombre}>
-              <button
-                type="button"
-                // Sin esto el campo pierde el foco y la lista desaparece antes del toque.
-                onPointerDown={(e) => {
-                  e.preventDefault();
-                }}
-                onClick={() => {
-                  setEscribiendo(false);
-                  alCambiar(nombre);
-                }}
-              >
-                {nombre}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
     </div>
   );
 }

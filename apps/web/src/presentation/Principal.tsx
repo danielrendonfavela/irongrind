@@ -1,10 +1,12 @@
-import type {
-  ConexionAsistente,
-  CrossfitRepository,
-  Portapapeles,
-  Sesion,
-  SesionesGuardadas,
-  SesionRepository,
+import {
+  estadoDeSesion,
+  type ConexionAsistente,
+  type CrossfitRepository,
+  type Portapapeles,
+  type Sesion,
+  type SesionesGuardadas,
+  type SesionNueva,
+  type SesionRepository,
 } from '@irongrind/core';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Ajustes } from './ajustes/Ajustes';
@@ -74,9 +76,8 @@ export function Principal({ usuarioId, repositorio, crossfit, dispositivo, alSal
           dispositivo={dispositivo}
           ilegibles={guardadas.ilegibles.length + wods.ilegibles}
           noImportada={importacion.fallo}
-          alImportar={() => {
-            importacion.abrir();
-            irA('ajustes');
+          alCrearRutina={(nueva) => {
+            importacion.guardar([nueva], !interrumpe(nueva, seleccion.abierta));
           }}
         />
       </Panel>
@@ -97,6 +98,12 @@ export function Principal({ usuarioId, repositorio, crossfit, dispositivo, alSal
       <Menu activa={pestana} alElegir={irA} />
     </>
   );
+}
+
+/** Guardar una rutina para después no debe sacar de la sesión que está corriendo. */
+function interrumpe(nueva: SesionNueva, abierta: Sesion | null): boolean {
+  if (!abierta || estadoDeSesion(abierta.registro) !== 'en_curso') return false;
+  return estadoDeSesion(nueva.registro) === 'planeada';
 }
 
 function PantallaPRs() {
