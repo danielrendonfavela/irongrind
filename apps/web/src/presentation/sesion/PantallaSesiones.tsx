@@ -5,12 +5,12 @@ import ui from '../ui/controles.module.css';
 import styles from './Sesion.module.css';
 import { SesionActiva } from './SesionActiva';
 import type { DispositivoServicios } from './useSesionActiva';
+import type { useSesionAbierta } from './useSesionAbierta';
 
 interface Props {
   visible: boolean;
   sesiones: Sesion[];
-  abierta: Sesion | null | undefined;
-  alElegir: (id: string) => void;
+  seleccion: ReturnType<typeof useSesionAbierta>;
   repositorio: SesionRepository;
   dispositivo: DispositivoServicios;
   ilegibles: number;
@@ -19,7 +19,8 @@ interface Props {
 }
 
 export function PantallaSesiones(props: Props) {
-  const { sesiones, abierta } = props;
+  const { sesiones } = props;
+  const { abierta, diaVacio, elegir, elegirDiaVacio } = props.seleccion;
   return (
     <>
       <Avisos ilegibles={props.ilegibles} noImportada={props.noImportada} />
@@ -28,11 +29,18 @@ export function PantallaSesiones(props: Props) {
           key={abierta.id}
           visible={props.visible}
           sesion={abierta}
+          diaVacio={diaVacio}
           sesiones={sesiones}
           repositorio={props.repositorio}
           dispositivo={props.dispositivo}
           selector={
-            <SelectorRutina sesiones={sesiones} actualId={abierta.id} alElegir={props.alElegir} />
+            <SelectorRutina
+              sesiones={sesiones}
+              actualId={abierta.id}
+              diaVacio={diaVacio}
+              alElegir={elegir}
+              alElegirDiaVacio={elegirDiaVacio}
+            />
           }
         />
       ) : (

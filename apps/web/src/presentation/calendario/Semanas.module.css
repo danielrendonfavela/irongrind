@@ -86,12 +86,12 @@
 .libre {
   color: var(--muted);
   opacity: 0.5;
-  cursor: default;
 }
 
 /* La rutina que se está viendo, cuando no es la de hoy. */
 .dia[data-elegido] {
   border-color: var(--fg);
+  opacity: 1;
 }
 
 /* Hoy se ve aunque no toque entrenar. */

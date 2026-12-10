@@ -90,7 +90,6 @@ function Dia({ dia, porDia, elegido, alTocar }: { dia: string } & Omit<Props, Ti
   return (
     <button
       className={clases(styles.dia, styles[estado])}
-      disabled={estado === 'libre'}
       aria-current={dia === hoy() ? 'date' : undefined}
       data-elegido={dia === elegido || undefined}
       aria-label={etiquetaDelDia(dia, rutinas)}
