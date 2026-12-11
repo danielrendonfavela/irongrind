@@ -1,6 +1,14 @@
 import { prepararCrossfit } from '@irongrind/core';
 import { describe, expect, it } from 'vitest';
-import { bloqueVacio, con, conFormato, leerLista, limpiar, workoutVacio } from './borrador';
+import {
+  bloqueVacio,
+  con,
+  conFormato,
+  leerLista,
+  limpiar,
+  movimientoVacio,
+  workoutVacio,
+} from './borrador';
 
 const burpee = { nombre: 'burpees', cantidad: [50], medida: 'reps', unidadPeso: 'lb' } as const;
 
@@ -57,5 +65,35 @@ describe('anotar un workout a mano', () => {
     expect(leerLista('21-15-9')).toEqual([21, 15, 9]);
     expect(leerLista('22,5')).toEqual([22.5]);
     expect(leerLista('')).toBeUndefined();
+  });
+});
+
+describe('rondas con ejercicios distintos', () => {
+  const burpee = { ...movimientoVacio(), nombre: 'Burpee', ronda: 3 };
+  const limpio = (rondas: number) =>
+    limpiar({
+      ...workoutVacio('2026-12-10'),
+      bloques: [
+        {
+          ...bloqueVacio(),
+          rondas,
+          ejercicios: [burpee],
+          resultado: { repsPorRonda: [0, 0, 14] },
+        },
+      ],
+    }).bloques[0];
+
+  it('guarda en qué ronda va cada ejercicio y las reps', () => {
+    expect(limpio(3)?.ejercicios[0]?.ronda).toBe(3);
+    expect(limpio(3)?.resultado?.repsPorRonda).toEqual([0, 0, 14]);
+  });
+
+  it('corregir un workout largo no le quita las rondas', () => {
+    expect(limpio(12)?.ejercicios[0]?.ronda).toBe(3);
+  });
+
+  it('al quitar rondas, el ejercicio pasa a ir en todas y sus reps se descartan', () => {
+    expect(limpio(2)?.ejercicios[0]?.ronda).toBeUndefined();
+    expect(limpio(2)?.resultado).toBeUndefined();
   });
 });

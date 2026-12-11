@@ -54,6 +54,39 @@ describe('workout de CrossFit', () => {
     expect(leida).toEqual({ ok: true, valor: sesion });
   });
 
+  it('guarda rondas con ejercicios distintos y las reps de cada una', () => {
+    const r = validar(crossfitSchema, {
+      ...minimo,
+      bloques: [
+        {
+          formato: 'intervalos',
+          rondas: 2,
+          ejercicios: [
+            { nombre: 'Run', cantidad: [800], medida: 'm' },
+            { nombre: 'Snatch', ronda: 1 },
+            { nombre: 'Burpee', ronda: 2 },
+          ],
+          resultado: { repsPorRonda: [10, 14] },
+        },
+      ],
+    });
+    expect(r.ok && r.valor.bloques[0]?.ejercicios.map((e) => e.ronda)).toEqual([undefined, 1, 2]);
+    expect(r.ok && r.valor.bloques[0]?.resultado?.repsPorRonda).toEqual([10, 14]);
+  });
+
+  it.each([undefined, 1])('rechaza un ejercicio en la ronda 2 si las rondas son %s', (rondas) => {
+    const r = validar(crossfitSchema, {
+      ...minimo,
+      bloques: [{ formato: 'for_time', rondas, ejercicios: [{ nombre: 'Burpee', ronda: 2 }] }],
+    });
+    expect(r.ok).toBe(false);
+  });
+
+  it('lee un documento v1', () => {
+    const documento = { ...documentoDeCrossfit(crossfit('abc')), schemaVersion: 1 };
+    expect(crossfitDesdeDocumento('abc', documento)).toEqual({ ok: true, valor: crossfit('abc') });
+  });
+
   it('no interpreta una versión que no conoce', () => {
     const documento = { ...documentoDeCrossfit(crossfit('abc')), schemaVersion: 9 };
     expect(crossfitDesdeDocumento('abc', documento).ok).toBe(false);

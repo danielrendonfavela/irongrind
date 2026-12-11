@@ -87,6 +87,28 @@ function TiemposPorSet({ resultado, alCambiar }: Props) {
   );
 }
 
+function RepsPorRonda({ resultado, alCambiar, rondas }: Props & { rondas: number }) {
+  const reps = Array.from({ length: rondas }, (_, i) => resultado.repsPorRonda?.[i] ?? 0);
+  return (
+    <div className={styles.dos}>
+      {reps.map((valor, i) => (
+        <CampoCantidad
+          key={i}
+          admiteCero
+          etiqueta={`Reps ronda ${String(i + 1)}`}
+          // Las que faltan se guardan en 0, pero se ven vacías para escribir encima.
+          valor={valor || undefined}
+          alCambiar={(nuevo) => {
+            const nuevas = reps.map((n, j) => (j === i ? (nuevo ?? 0) : n));
+            // El total anotado antes ya no corresponde: vuelve a salir de la suma.
+            alCambiar({ ...con(resultado, 'reps', undefined), repsPorRonda: nuevas });
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 function MejorPeso({ resultado, alCambiar }: Props) {
   const mejor = resultado.mejorPeso;
   const unidad = mejor?.unidad ?? 'lb';
@@ -138,6 +160,11 @@ const RESULTADOS: Record<Formato, (props: Props) => React.ReactNode> = {
   otro: (p) => <Texto {...p} campo="texto" etiqueta="Resultado" ayuda="Como quieras anotarlo" />,
 };
 
-export function EditorResultado(props: Props & { formato: Formato }) {
-  return <div className={ui.tarjeta}>{RESULTADOS[props.formato](props)}</div>;
+export function EditorResultado(props: Props & { formato: Formato; rondasDistintas: number }) {
+  return (
+    <div className={ui.tarjeta}>
+      {props.rondasDistintas > 0 && <RepsPorRonda {...props} rondas={props.rondasDistintas} />}
+      {RESULTADOS[props.formato](props)}
+    </div>
+  );
 }

@@ -39,6 +39,30 @@ const PESO_MUERTO: SesionCrossfit[] = (
 /** Un día solo de CrossFit y otro que además tiene rutina de gym. */
 const WORKOUTS: SesionCrossfit[] = [
   {
+    id: 'rondas',
+    fecha: '2026-01-14',
+    nombre: '3 rondas: 800 m + máx. reps',
+    personas: 1,
+    bloques: [
+      {
+        formato: 'intervalos',
+        rondas: 3,
+        timeCapSeg: 360,
+        descansoSeg: 120,
+        descripcion: 'Al volver de correr, máximas reps en lo que quede del time cap.',
+        buyIn: [],
+        ejercicios: [
+          { nombre: 'Run', cantidad: [800], medida: 'm', unidadPeso: 'lb' },
+          { nombre: 'Snatch', medida: 'reps', unidadPeso: 'lb', peso: [115], ronda: 1 },
+          { nombre: 'Clean and jerk', medida: 'reps', unidadPeso: 'lb', peso: [115], ronda: 2 },
+          { nombre: 'Bar-facing burpee', medida: 'reps', unidadPeso: 'lb', ronda: 3 },
+        ],
+        buyOut: [],
+        resultado: { repsPorRonda: [10, 11, 14] },
+      },
+    ],
+  },
+  {
     id: 'snatch',
     fecha: '2026-01-12',
     nombre: 'Power snatch + 9-7-5',

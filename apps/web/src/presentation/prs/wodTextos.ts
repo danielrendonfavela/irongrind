@@ -15,7 +15,7 @@ function linea(ejercicio: EjercicioCrossfit, esquema?: number[]): string {
 export function lineas({ buyIn, ejercicios, buyOut, esquema }: Bloque): string[] {
   return [
     ...buyIn.map((e) => `Buy-in: ${linea(e)}`),
-    ...ejercicios.map((e) => linea(e, esquema)),
+    ...ejercicios.map((e) => (e.ronda ? `Ronda ${String(e.ronda)}: ` : '') + linea(e, esquema)),
     ...buyOut.map((e) => `Buy-out: ${linea(e)}`),
   ];
 }

@@ -3,18 +3,21 @@ import { clases } from '../../ui/clases';
 import ui from '../../ui/controles.module.css';
 import styles from './Anotar.module.css';
 import { con, movimientoVacio } from './borrador';
+import { Opciones } from './Campos';
 import { EditorMovimiento } from './EditorMovimiento';
 
 interface PropsLista {
   ejercicios: EjercicioCrossfit[];
   conEsquema: boolean;
+  /** Rondas entre las que se puede repartir; ausente en buy-in y buy-out. */
+  rondas?: number;
   alCambiar: (ejercicios: EjercicioCrossfit[]) => void;
 }
 
 const reemplazar = <T,>(lista: T[], i: number, nuevo: T) =>
   lista.map((x, j) => (j === i ? nuevo : x));
 
-export function EditorEjercicios({ ejercicios, conEsquema, alCambiar }: PropsLista) {
+export function EditorEjercicios({ ejercicios, conEsquema, rondas = 0, alCambiar }: PropsLista) {
   return (
     <>
       {ejercicios.map((ejercicio, i) => (
@@ -22,6 +25,7 @@ export function EditorEjercicios({ ejercicios, conEsquema, alCambiar }: PropsLis
           key={i}
           ejercicio={ejercicio}
           conEsquema={conEsquema}
+          rondas={rondas}
           alCambiar={(nuevo) => {
             alCambiar(reemplazar(ejercicios, i, nuevo));
           }}
@@ -46,6 +50,7 @@ export function EditorEjercicios({ ejercicios, conEsquema, alCambiar }: PropsLis
 function EditorEjercicio(props: {
   ejercicio: EjercicioCrossfit;
   conEsquema: boolean;
+  rondas: number;
   alCambiar: (ejercicio: EjercicioCrossfit) => void;
   alQuitar: () => void;
 }) {
@@ -68,6 +73,7 @@ function EditorEjercicio(props: {
           }}
         />
       )}
+      <EnQueRonda ejercicio={ejercicio} rondas={props.rondas} alCambiar={alCambiar} />
       <button
         type="button"
         className={styles.enlace}
@@ -79,6 +85,40 @@ function EditorEjercicio(props: {
         {escalado ? 'Quitar escalado' : 'Lo escalé'}
       </button>
     </div>
+  );
+}
+
+/** Casi siempre todo va en todas las rondas, así que las opciones solo salen si se piden. */
+function EnQueRonda(props: {
+  ejercicio: EjercicioCrossfit;
+  rondas: number;
+  alCambiar: (ejercicio: EjercicioCrossfit) => void;
+}) {
+  const { ejercicio, rondas, alCambiar } = props;
+  if (!rondas) return null;
+  if (!ejercicio.ronda) {
+    return (
+      <button
+        type="button"
+        className={styles.enlace}
+        onClick={() => {
+          alCambiar({ ...ejercicio, ronda: 1 });
+        }}
+      >
+        Solo en una ronda
+      </button>
+    );
+  }
+  const numeros = Array.from({ length: rondas }, (_, i) => String(i + 1));
+  return (
+    <Opciones
+      etiqueta="En qué ronda va"
+      opciones={[['', 'En todas'] as const, ...numeros.map((n) => [n, `Ronda ${n}`] as const)]}
+      elegida={String(ejercicio.ronda)}
+      alElegir={(n) => {
+        alCambiar(con(ejercicio, 'ronda', n ? Number(n) : undefined));
+      }}
+    />
   );
 }
 

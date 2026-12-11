@@ -123,7 +123,9 @@ export {
   type TipoEjercicio,
 } from './domain/catalogo';
 export {
+  cambiaPorRonda,
   fueEscalado,
+  repsTotales,
   type Bloque,
   type EjercicioCrossfit,
   type Formato,

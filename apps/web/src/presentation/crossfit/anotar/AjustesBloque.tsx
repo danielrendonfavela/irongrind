@@ -80,6 +80,7 @@ const AJUSTES: Record<Bloque['formato'], (props: Props) => React.ReactNode> = {
     <>
       <Veces {...p} etiqueta="Sets" />
       <Numero {...p} campo="descansoSeg" etiqueta="Descanso (min)" factor={MINUTOS} />
+      <Numero {...p} campo="timeCapSeg" etiqueta="Time cap por set (min)" factor={MINUTOS} />
     </>
   ),
   fuerza: (p) => <Veces {...p} etiqueta="Series" />,

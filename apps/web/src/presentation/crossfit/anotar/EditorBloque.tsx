@@ -1,9 +1,9 @@
-import type { Bloque, EjercicioCrossfit, Formato } from '@irongrind/core';
+import { cambiaPorRonda, type Bloque, type EjercicioCrossfit, type Formato } from '@irongrind/core';
 import { clases } from '../../ui/clases';
 import ui from '../../ui/controles.module.css';
 import { AjustesBloque } from './AjustesBloque';
 import styles from './Anotar.module.css';
-import { con, conFormato, movimientoVacio } from './borrador';
+import { con, conFormato, movimientoVacio, rondasRepartibles } from './borrador';
 import { Opciones } from './Campos';
 import { EditorEjercicios } from './EditorEjercicios';
 import { EditorResultado } from './EditorResultado';
@@ -58,6 +58,7 @@ export function EditorBloque({ bloque, letra, alCambiar, alQuitar }: Props) {
       <EditorEjercicios
         ejercicios={bloque.ejercicios}
         conEsquema={Boolean(bloque.esquema)}
+        rondas={rondasRepartibles(bloque)}
         alCambiar={(ejercicios) => {
           alCambiar({ ...bloque, ejercicios });
         }}
@@ -83,6 +84,7 @@ function Marca({ bloque, alCambiar }: Pick<Props, 'bloque' | 'alCambiar'>) {
         // Al cambiar de formato los campos empiezan de cero.
         key={bloque.formato}
         formato={bloque.formato}
+        rondasDistintas={cambiaPorRonda(bloque) ? rondasRepartibles(bloque) : 0}
         resultado={bloque.resultado ?? {}}
         alCambiar={(resultado) => {
           const hay = Object.keys(resultado).length > 0;
