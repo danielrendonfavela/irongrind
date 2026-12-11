@@ -99,6 +99,18 @@
   border-radius: var(--radio-xl);
 }
 
+/* Un rest es un paso del workout, pero no algo que hacer: sin caja llena. */
+.descanso {
+  margin: 0;
+  padding: var(--esp-2) var(--esp-3);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  text-align: center;
+  color: var(--muted);
+  border: 1px dashed var(--line);
+  border-radius: var(--radio-xl);
+}
+
 .linea {
   display: flex;
   align-items: baseline;

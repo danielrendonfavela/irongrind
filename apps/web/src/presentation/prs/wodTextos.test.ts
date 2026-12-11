@@ -24,6 +24,7 @@ describe('textos de un WOD', () => {
     const porRondas: Bloque = {
       formato: 'intervalos',
       rondas: 2,
+      descansoSeg: 120,
       buyIn: [],
       ejercicios: [
         { nombre: 'Run', cantidad: [800], medida: 'm', unidadPeso: 'lb' },
@@ -34,6 +35,7 @@ describe('textos de un WOD', () => {
     };
     expect(lineas(porRondas)).toEqual([
       'Ronda 1: 800 m Run + Snatch',
+      'Rest 2 min',
       'Ronda 2: 800 m Run + Burpee',
     ]);
   });

@@ -73,6 +73,7 @@ const WORKOUTS: SesionCrossfit[] = [
         formato: 'emom',
         cadaSeg: 60,
         duracionSeg: 600,
+        descansoDespuesSeg: 180,
         buyIn: [],
         ejercicios: [reps('Power snatch', [2], [65, 75, 85, 95, 105, 115, 115, 125, 125, 135])],
         buyOut: [],

@@ -2,14 +2,25 @@ import {
   cambiaPorRonda,
   claveEjercicio,
   ejerciciosDeRonda,
+  esDescanso,
   type Bloque,
   type EjercicioCrossfit,
   type Wod,
 } from '@irongrind/core';
-import { cantidad, datosDeResultado, nombresDeEjercicios, pesos } from '../crossfit/textos';
+import {
+  cantidad,
+  datosDeResultado,
+  nombresDeEjercicios,
+  pesos,
+  restDelBloque,
+  restEntreRondas,
+} from '../crossfit/textos';
 
 /** "50 Strict pull-up", "1 mi Run" o "21-15-9 Thruster · 95 lb". */
 function linea(ejercicio: EjercicioCrossfit, esquema?: number[]): string {
+  if (esDescanso(ejercicio)) {
+    return [ejercicio.nombre, cantidad(ejercicio)].filter(Boolean).join(' ');
+  }
   const cuanto =
     ejercicio.medida === 'reps'
       ? (ejercicio.cantidad ?? esquema)?.join('-')
@@ -31,11 +42,16 @@ export function lineas(bloque: Bloque): string[] {
 /** Si las rondas cambian, un renglón por ronda con todo lo que trae. */
 function principales(bloque: Bloque): string[] {
   const { ejercicios, esquema } = bloque;
-  if (!cambiaPorRonda(bloque)) return ejercicios.map((e) => linea(e, esquema));
+  if (!cambiaPorRonda(bloque)) {
+    const rest = restDelBloque(bloque);
+    return [...ejercicios.map((e) => linea(e, esquema)), ...(rest ? [rest] : [])];
+  }
+  const rest = restEntreRondas(bloque);
   return Array.from({ length: bloque.rondas ?? 0 }, (_, i) => {
     const partes = ejerciciosDeRonda(bloque, i + 1).map((e) => linea(e, esquema));
-    return `Ronda ${String(i + 1)}: ${partes.join(' + ')}`;
-  });
+    const ronda = `Ronda ${String(i + 1)}: ${partes.join(' + ')}`;
+    return rest && i > 0 ? [rest, ronda] : [ronda];
+  }).flat();
 }
 
 /** Sin nombre, lo reconocen sus ejercicios. */

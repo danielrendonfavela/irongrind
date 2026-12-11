@@ -97,3 +97,16 @@ describe('rondas con ejercicios distintos', () => {
     expect(limpio(2)?.resultado).toBeUndefined();
   });
 });
+
+describe('rest entre bloques', () => {
+  const conRest = { ...bloqueVacio(), descansoDespuesSeg: 180 };
+
+  it('se conserva al cambiar de formato', () => {
+    expect(conFormato(conRest, 'amrap').descansoDespuesSeg).toBe(180);
+  });
+
+  it('el último bloque no lo guarda', () => {
+    const { bloques } = limpiar({ ...workoutVacio('2026-12-10'), bloques: [conRest, conRest] });
+    expect(bloques.map((b) => b.descansoDespuesSeg)).toEqual([180, undefined]);
+  });
+});

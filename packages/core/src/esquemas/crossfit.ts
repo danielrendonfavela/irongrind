@@ -9,7 +9,7 @@ import type {
 import { fecha, textoOpcional, unidad, validar, type ResultadoValidacion } from './sesion';
 
 /** Versión de la forma de los documentos de CrossFit. Ver el skill db-migrations. */
-const VERSION_ESQUEMA_CROSSFIT = 2;
+const VERSION_ESQUEMA_CROSSFIT = 3;
 
 const entero = z.number().int().positive();
 const enteroOpcional = entero.exactOptional();
@@ -52,6 +52,7 @@ const bloque = z.object({
   cadaSeg: enteroOpcional,
   trabajoSeg: enteroOpcional,
   descansoSeg: enteroOpcional,
+  descansoDespuesSeg: enteroOpcional,
   descripcion: textoOpcional,
   buyIn: z.array(ejercicio).default([]),
   ejercicios: z.array(ejercicio).min(1),
@@ -83,15 +84,15 @@ export function documentoDeCrossfit(sesion: Omit<SesionCrossfit, 'id'> & { id?: 
 }
 
 /**
- * v1 → v2 solo agregó campos opcionales (las rondas con ejercicios distintos): un documento v1 se
- * lee tal cual y queda en v2 la siguiente vez que se guarda.
+ * v2 (rondas con ejercicios distintos) y v3 (rest entre bloques) solo agregaron campos opcionales:
+ * un documento anterior se lee tal cual y queda en la versión actual la siguiente vez que se guarda.
  */
 export function crossfitDesdeDocumento(
   id: string,
   datos: unknown,
 ): ResultadoValidacion<SesionCrossfit> {
   const version = (datos as { schemaVersion?: unknown } | null | undefined)?.schemaVersion;
-  if (version !== 1 && version !== VERSION_ESQUEMA_CROSSFIT) {
+  if (version !== 1 && version !== 2 && version !== VERSION_ESQUEMA_CROSSFIT) {
     return { ok: false, errores: [`schemaVersion: versión no soportada (${String(version)})`] };
   }
   const leido = validar(crossfitSchema, datos);

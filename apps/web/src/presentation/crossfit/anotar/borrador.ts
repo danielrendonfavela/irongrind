@@ -32,8 +32,9 @@ export const workoutVacio = (fecha: string): Borrador => ({
 
 /** Cada formato pide otros datos, así que al cambiarlo solo se conservan los ejercicios. */
 export function conFormato(bloque: Bloque, formato: Formato): Bloque {
-  const { buyIn, ejercicios, buyOut } = bloque;
-  return { formato, buyIn, ejercicios, buyOut };
+  const { buyIn, ejercicios, buyOut, descansoDespuesSeg } = bloque;
+  const nuevo = { formato, buyIn, ejercicios, buyOut };
+  return con<Bloque, 'descansoDespuesSeg'>(nuevo, 'descansoDespuesSeg', descansoDespuesSeg);
 }
 
 /** Pone un campo opcional, o lo quita si quedó vacío: Firestore no acepta `undefined`. */
@@ -95,7 +96,10 @@ function ajustarRondas(bloque: Bloque): Bloque {
 export function limpiar(borrador: Borrador): Borrador {
   return {
     ...borrador,
-    bloques: borrador.bloques.map((b) => {
+    bloques: borrador.bloques.map((bloque, i) => {
+      // Después del último no hay a qué pasar.
+      const esUltimo = i === borrador.bloques.length - 1;
+      const b = esUltimo ? con(bloque, 'descansoDespuesSeg', undefined) : bloque;
       const resultado = b.resultado && limpiarResultado(b.resultado);
       const hay = resultado && Object.keys(resultado).length > 0;
       return ajustarRondas({

@@ -60,6 +60,7 @@ const AJUSTES: Record<Bloque['formato'], (props: Props) => React.ReactNode> = {
     <>
       <Numero {...p} campo="timeCapSeg" etiqueta="Time cap (min)" factor={MINUTOS} />
       <Rondas {...p} />
+      <Numero {...p} campo="descansoSeg" etiqueta="Rest entre rondas (min)" factor={MINUTOS} />
     </>
   ),
   amrap: (p) => <Numero {...p} campo="duracionSeg" etiqueta="Duración (min)" factor={MINUTOS} />,
@@ -79,7 +80,7 @@ const AJUSTES: Record<Bloque['formato'], (props: Props) => React.ReactNode> = {
   intervalos: (p) => (
     <>
       <Veces {...p} etiqueta="Sets" />
-      <Numero {...p} campo="descansoSeg" etiqueta="Descanso (min)" factor={MINUTOS} />
+      <Numero {...p} campo="descansoSeg" etiqueta="Rest entre sets (min)" factor={MINUTOS} />
       <Numero {...p} campo="timeCapSeg" etiqueta="Time cap por set (min)" factor={MINUTOS} />
     </>
   ),

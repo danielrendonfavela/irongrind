@@ -59,6 +59,8 @@ export interface Bloque {
   cadaSeg?: number;
   trabajoSeg?: number;
   descansoSeg?: number;
+  /** Rest antes de pasar al siguiente bloque. */
+  descansoDespuesSeg?: number;
   /** Para lo que los ajustes anteriores no alcanzan a decir. */
   descripcion?: string;
   /** Se hace una sola vez antes de las rondas, con el mismo reloj. */
@@ -78,6 +80,13 @@ export interface SesionCrossfit {
   duracionMin?: number;
   notas?: string;
   bloques: Bloque[];
+}
+
+/** Un rest en medio del bloque se anota como un ejercicio más, en su lugar. */
+export const DESCANSO = 'Rest';
+
+export function esDescanso({ nombre }: Movimiento): boolean {
+  return nombre.trim().toLowerCase() === DESCANSO.toLowerCase();
 }
 
 export function cambiaPorRonda(bloque: Bloque): boolean {
