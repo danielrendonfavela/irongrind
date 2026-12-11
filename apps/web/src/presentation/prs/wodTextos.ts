@@ -5,16 +5,20 @@ import {
   esDescanso,
   type Bloque,
   type EjercicioCrossfit,
+  type Formato,
+  type MejorMarca,
   type Wod,
 } from '@irongrind/core';
 import {
   cantidad,
   datosDeResultado,
+  lapso,
   nombresDeEjercicios,
   pesos,
   restDelBloque,
   restEntreRondas,
 } from '../crossfit/textos';
+import { reloj } from '../formato';
 
 /** "50 Strict pull-up", "1 mi Run" o "21-15-9 Thruster · 95 lb". */
 function linea(ejercicio: EjercicioCrossfit, esquema?: number[]): string {
@@ -52,6 +56,95 @@ function principales(bloque: Bloque): string[] {
     const ronda = `Ronda ${String(i + 1)}: ${partes.join(' + ')}`;
     return rest && i > 0 ? [rest, ronda] : [ronda];
   }).flat();
+}
+
+function porTiempo({ esquema, rondas }: Bloque): string {
+  if (esquema) return `${esquema.join('-')} por tiempo`;
+  return rondas && rondas > 1 ? `${String(rondas)} rondas por tiempo` : 'Por tiempo';
+}
+
+function intervalos(bloque: Bloque): string {
+  const { rondas, timeCapSeg } = bloque;
+  const vueltas = cambiaPorRonda(bloque) ? 'rondas' : 'sets';
+  const cuantas = rondas ? `${String(rondas)} ${vueltas}` : 'Intervalos';
+  return timeCapSeg ? `${cuantas} de ${lapso(timeCapSeg)}` : cuantas;
+}
+
+const COMO_SE_JUEGA: Record<Formato, (bloque: Bloque) => (string | undefined)[]> = {
+  for_time: (b) => [porTiempo(b), b.timeCapSeg ? `time cap ${lapso(b.timeCapSeg)}` : undefined],
+  amrap: (b) => [
+    b.duracionSeg ? `AMRAP ${lapso(b.duracionSeg)}` : 'AMRAP',
+    'todas las rondas que puedas',
+  ],
+  emom: (b) => [
+    b.duracionSeg ? `EMOM ${lapso(b.duracionSeg)}` : 'EMOM',
+    `cada ${lapso(b.cadaSeg ?? 60)}`,
+  ],
+  tabata: (b) => [
+    b.rondas ? `Tabata de ${String(b.rondas)} rondas` : 'Tabata',
+    `${lapso(b.trabajoSeg ?? 20)} sí, ${lapso(b.descansoSeg ?? 10)} no`,
+  ],
+  intervalos: (b) => [intervalos(b)],
+  fuerza: () => ['Fuerza'],
+  otro: () => ['Formato libre'],
+};
+
+/** En una frase, cómo se hace: "5 rondas por tiempo · time cap 20 min". */
+export function comoSeJuega(bloque: Bloque): string {
+  return COMO_SE_JUEGA[bloque.formato](bloque)
+    .filter((parte) => parte !== undefined)
+    .join(' · ');
+}
+
+interface Fila {
+  cuanto: string;
+  que: string;
+}
+
+export interface Parte {
+  titulo?: string;
+  filas: Fila[];
+  /** Un rest que va después de esta parte. */
+  rest?: string | undefined;
+}
+
+function fila(ejercicio: EjercicioCrossfit, esquema?: number[]): Fila {
+  if (esDescanso(ejercicio)) return { cuanto: '', que: linea(ejercicio) };
+  const cuanto =
+    ejercicio.medida === 'reps'
+      ? ((ejercicio.cantidad ?? esquema)?.join('-') ?? 'máx.')
+      : cantidad(ejercicio, esquema);
+  return { cuanto, que: [ejercicio.nombre, pesos(ejercicio)].filter(Boolean).join(' · ') };
+}
+
+/** El WOD como en la pizarra: cada ejercicio en su renglón, y cada ronda completa si cambian. */
+export function pizarra(bloque: Bloque): Parte[] {
+  const { buyIn, ejercicios, buyOut, esquema } = bloque;
+  const rest = restEntreRondas(bloque);
+  const principales: Parte[] = cambiaPorRonda(bloque)
+    ? Array.from({ length: bloque.rondas ?? 0 }, (_, i) => ({
+        titulo: `Ronda ${String(i + 1)}`,
+        filas: ejerciciosDeRonda(bloque, i + 1).map((e) => fila(e, esquema)),
+        rest: i + 1 < (bloque.rondas ?? 0) ? rest : undefined,
+      }))
+    : [
+        {
+          // Sin título se leerían como parte del buy-in.
+          ...(buyIn.length > 0 ? { titulo: 'Luego' } : {}),
+          filas: ejercicios.map((e) => fila(e, esquema)),
+          rest: restDelBloque(bloque),
+        },
+      ];
+  const extra = (titulo: string, lista: EjercicioCrossfit[]): Parte[] =>
+    lista.length > 0 ? [{ titulo, filas: lista.map((e) => fila(e)) }] : [];
+  return [...extra('Buy-in', buyIn), ...principales, ...extra('Buy-out', buyOut)];
+}
+
+/** "2:10 más rápido", "+1 ronda" o "+12 reps". */
+export function textoDeMejora({ cuanto, de }: NonNullable<MejorMarca['mejora']>): string {
+  if (de === 'tiempo') return `${reloj(cuanto)} más rápido`;
+  const unidad = de === 'rondas' && cuanto === 1 ? 'ronda' : de;
+  return `+${String(cuanto)} ${unidad}`;
 }
 
 /** Sin nombre, lo reconocen sus ejercicios. */
