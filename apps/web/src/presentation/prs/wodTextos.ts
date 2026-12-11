@@ -2,32 +2,18 @@ import {
   cambiaPorRonda,
   claveEjercicio,
   ejerciciosDeRonda,
-  esDescanso,
   type Bloque,
-  type EjercicioCrossfit,
+  type MejorMarca,
   type Wod,
 } from '@irongrind/core';
+import { linea } from '../crossfit/pizarra';
 import {
-  cantidad,
   datosDeResultado,
   nombresDeEjercicios,
-  pesos,
   restDelBloque,
   restEntreRondas,
 } from '../crossfit/textos';
-
-/** "50 Strict pull-up", "1 mi Run" o "21-15-9 Thruster · 95 lb". */
-function linea(ejercicio: EjercicioCrossfit, esquema?: number[]): string {
-  if (esDescanso(ejercicio)) {
-    return [ejercicio.nombre, cantidad(ejercicio)].filter(Boolean).join(' ');
-  }
-  const cuanto =
-    ejercicio.medida === 'reps'
-      ? (ejercicio.cantidad ?? esquema)?.join('-')
-      : cantidad(ejercicio, esquema);
-  const que = [cuanto, ejercicio.nombre].filter(Boolean).join(' ');
-  return [que, pesos(ejercicio)].filter(Boolean).join(' · ');
-}
+import { reloj } from '../formato';
 
 /** Todo lo que pide el WOD, un renglón por ejercicio. */
 export function lineas(bloque: Bloque): string[] {
@@ -54,17 +40,25 @@ function principales(bloque: Bloque): string[] {
   }).flat();
 }
 
+/** "2:10 más rápido", "+1 ronda" o "+12 reps". */
+export function textoDeMejora({ cuanto, de }: NonNullable<MejorMarca['mejora']>): string {
+  if (de === 'tiempo') return `${reloj(cuanto)} más rápido`;
+  const unidad = de === 'rondas' && cuanto === 1 ? 'ronda' : de;
+  return `+${String(cuanto)} ${unidad}`;
+}
+
 /** Sin nombre, lo reconocen sus ejercicios. */
 export function tituloWod(wod: Wod): string {
   return wod.nombre ?? nombresDeEjercicios(wod.intentos[0].bloque);
 }
 
 /** Cómo salió, en pocas palabras. */
-export function marcaDe({ resultado }: Bloque): string {
-  const dato = resultado && datosDeResultado(resultado)[0];
+export function marcaDe({ resultado, timeCapSeg }: Bloque): string {
+  const dato = resultado && datosDeResultado(resultado, timeCapSeg)[0];
   if (!dato) return 'Sin resultado';
   const texto = dato.valor === resultado.llegoHasta ? `Hasta ${dato.valor}` : dato.valor;
-  return resultado.aproximado ? `${texto} aprox.` : texto;
+  // Pasado el cap sin tiempo medido ya se dice con el "+".
+  return resultado.aproximado && !resultado.pasadoDelCap ? `${texto} aprox.` : texto;
 }
 
 function textoDeBusqueda(wod: Wod): string {

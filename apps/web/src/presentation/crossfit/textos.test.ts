@@ -61,9 +61,15 @@ describe('un resultado', () => {
     expect(datosDeResultado({ reps: 120 })).toEqual([{ etiqueta: 'Reps totales', valor: '120' }]);
   });
 
-  it('avisa que el tiempo es aproximado o pasó el time cap', () => {
-    const resultado = { tiempoSeg: 2110, aproximado: true, pasadoDelCap: true };
-    expect(datosDeResultado(resultado)).toEqual([{ etiqueta: 'Tu tiempo', valor: '35:10' }]);
-    expect(notasDeResultado(resultado)).toEqual(['Aproximado', 'Pasado el time cap']);
+  it('avisa que el tiempo es aproximado', () => {
+    expect(notasDeResultado({ tiempoSeg: 600, aproximado: true })).toEqual(['Aproximado']);
+  });
+
+  it('pasado el cap sin medirlo, el tiempo es "+" el cap', () => {
+    const resultado = { tiempoSeg: 1500, aproximado: true, pasadoDelCap: true };
+    expect(datosDeResultado(resultado, 1320)).toEqual([
+      { etiqueta: 'Tu tiempo', valor: '+22 min' },
+    ]);
+    expect(notasDeResultado(resultado, 1320)).toEqual(['Cap: 22 min']);
   });
 });

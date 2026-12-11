@@ -4,6 +4,7 @@ import {
   wods,
   type Lift,
   type MarcaRepository,
+  type Preferencias,
   type Sesion,
   type SesionCrossfit,
   type Wod,
@@ -32,6 +33,7 @@ interface Props {
   workouts: SesionCrossfit[];
   crossfit: ReturnType<typeof useWorkouts>;
   repositorio: MarcaRepository;
+  preferencias: Preferencias;
 }
 
 type Cual = 'lifts' | 'wods';
@@ -47,8 +49,9 @@ type Vista =
 function useVista() {
   const [vista, setVista] = useState<Vista>({ en: 'lista' });
   const [cual, setCual] = useState<Cual>('lifts');
-  // Cada lista recuerda lo que se buscó en ella, también al regresar de un detalle.
+  // Cada lista recuerda lo que se buscó y filtró en ella, también al regresar de un detalle.
   const [busquedas, setBusquedas] = useState({ lifts: '', wods: '' });
+  const [filtros, setFiltros] = useState({ lifts: 'todos', wods: 'todos' });
   const ir = (nueva: Vista) => {
     setVista(nueva);
     window.scrollTo(0, 0);
@@ -60,6 +63,10 @@ function useVista() {
     busqueda: busquedas[de],
     alBuscar: (texto: string) => {
       setBusquedas({ ...busquedas, [de]: texto });
+    },
+    filtro: filtros[de],
+    alFiltrar: (filtro: string) => {
+      setFiltros({ ...filtros, [de]: filtro });
     },
   });
   return { vista, ir, volver, cual, setCual, busqueda };
@@ -143,10 +150,15 @@ function Contenido(
   }
   const wod = vista.en === 'wod' && props.wods.find((w) => w.clave === vista.clave);
   if (wod) return <DetalleWod visible={props.visible} wod={wod} alVolver={volver} />;
-  return <Inicio navegacion={navegacion} lifts={props.lifts} wods={props.wods} />;
+  return <Inicio {...props} />;
 }
 
-function Inicio(props: { navegacion: Navegacion; lifts: Lift[]; wods: Wod[] }) {
+function Inicio(props: {
+  navegacion: Navegacion;
+  lifts: Lift[];
+  wods: Wod[];
+  preferencias: Preferencias;
+}) {
   const { cual, setCual, ir, busqueda } = props.navegacion;
   return (
     <>
@@ -163,6 +175,7 @@ function Inicio(props: { navegacion: Navegacion; lifts: Lift[]; wods: Wod[] }) {
       {cual === 'lifts' ? (
         <ListaLifts
           lifts={props.lifts}
+          preferencias={props.preferencias}
           {...busqueda('lifts')}
           alAbrir={(clave) => {
             ir({ en: 'lift', clave });
@@ -171,6 +184,7 @@ function Inicio(props: { navegacion: Navegacion; lifts: Lift[]; wods: Wod[] }) {
       ) : (
         <ListaWods
           wods={props.wods}
+          preferencias={props.preferencias}
           {...busqueda('wods')}
           alAbrir={(clave) => {
             ir({ en: 'wod', clave });

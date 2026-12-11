@@ -26,6 +26,13 @@ export function hoy(): string {
   return `${String(d.getFullYear())}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;
 }
 
+/** La fecha de hace tantos días, en AAAA-MM-DD. */
+export function haceDias(dias: number): string {
+  const [a, m, d] = partes(hoy());
+  const antes = new Date(a, m - 1, d - dias);
+  return `${String(antes.getFullYear())}-${dos(antes.getMonth() + 1)}-${dos(antes.getDate())}`;
+}
+
 /** "2:05", o "1:02:05" pasada la hora. */
 export function reloj(segundos: number): string {
   const s = Math.max(0, Math.round(segundos));

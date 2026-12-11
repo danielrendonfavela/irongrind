@@ -1,0 +1,65 @@
+.pizarra {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.parte {
+  display: flex;
+  flex-direction: column;
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: 2ch 64px 1fr;
+  gap: var(--esp-2);
+  align-items: baseline;
+  padding: var(--esp-1) 0;
+}
+
+.fila + .fila {
+  border-top: 1px solid var(--line);
+}
+
+.fila b {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.numero {
+  font-size: var(--texto-2xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  text-align: right;
+}
+
+.atenuado {
+  color: var(--muted);
+}
+
+.detalle,
+.hecho {
+  display: block;
+  font-size: var(--texto-xs);
+}
+
+.detalle {
+  color: var(--muted);
+}
+
+.tachado {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.hecho {
+  font-weight: 600;
+  color: var(--warn);
+}
+
+.rest {
+  padding: var(--esp-1) 0;
+  font-size: var(--texto-sm);
+  color: var(--muted);
+  text-align: center;
+}

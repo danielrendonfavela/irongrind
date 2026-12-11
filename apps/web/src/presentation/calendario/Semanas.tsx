@@ -18,19 +18,23 @@ interface Props {
   alTocar: (dia: string) => void;
 }
 
-function useTira(indice: number) {
+function useTira(indice: number, primera: string | undefined) {
   const tira = useRef<HTMLDivElement>(null);
-  const montada = useRef(false);
+  // La semana con la que empezaba la tira; indefinida antes de montarse.
+  const empezabaEn = useRef<string>(undefined);
   useLayoutEffect(() => {
     const nodo = tira.current;
     if (!nodo) return;
     const destino = indice * nodo.clientWidth;
+    // Si llegaron semanas más viejas, la misma posición ya es otra semana. Hay que saltar de
+    // golpe: animado, los avisos de scroll del camino cambiarían la semana elegida.
+    const igual = empezabaEn.current === primera;
     // Si ya está ahí (lo trajo el dedo), no se le pelea el desplazamiento.
     if (Math.abs(nodo.scrollLeft - destino) > nodo.clientWidth / 2) {
-      nodo.scrollTo({ left: destino, behavior: montada.current ? 'smooth' : 'instant' });
+      nodo.scrollTo({ left: destino, behavior: igual ? 'smooth' : 'instant' });
     }
-    montada.current = true;
-  }, [indice]);
+    empezabaEn.current = primera;
+  }, [indice, primera]);
 
   // Oculta en otra pestaña la tira mide cero y Safari puede olvidar dónde iba.
   const reacomodar = useEffectEvent(() => {
@@ -50,7 +54,7 @@ function useTira(indice: number) {
 }
 
 export function Semanas({ semanas, indice, alDeslizar, ...dias }: Props) {
-  const tira = useTira(indice);
+  const tira = useTira(indice, semanas[0]);
 
   return (
     <div>

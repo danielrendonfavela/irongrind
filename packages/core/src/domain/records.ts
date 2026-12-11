@@ -212,3 +212,25 @@ export function progreso(marcas: Marca[]): PuntoDeProgreso[] {
     return maximo ? { ...maximo, fecha } : [];
   });
 }
+
+export interface RecordNuevo {
+  lift: Lift;
+  maximo: PuntoDeProgreso;
+  /** Cuántas libras subió respecto al récord anterior. */
+  mejora: number;
+}
+
+/** El récord superado más reciente desde esa fecha. El primer registro de algo no supera nada. */
+export function ultimoRecord(todos: Lift[], desde: string): RecordNuevo | null {
+  const superados = todos.flatMap((lift) => {
+    let mejor: number | undefined;
+    return progreso(lift.marcas).flatMap((maximo) => {
+      const antes = mejor;
+      mejor = Math.max(antes ?? 0, maximo.valor);
+      if (antes === undefined || maximo.valor <= antes || maximo.fecha < desde) return [];
+      return { lift, maximo, mejora: maximo.valor - antes };
+    });
+  });
+  superados.sort((a, b) => b.maximo.fecha.localeCompare(a.maximo.fecha) || b.mejora - a.mejora);
+  return superados[0] ?? null;
+}
