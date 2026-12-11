@@ -1,6 +1,6 @@
 import { wods, type Bloque } from '@irongrind/core';
 import { describe, expect, it } from 'vitest';
-import { buscarWods, lineas, marcaDe } from './wodTextos';
+import { buscarWods, comoSeJuega, lineas, marcaDe, pizarra } from './wodTextos';
 
 const bloque: Bloque = {
   formato: 'for_time',
@@ -54,5 +54,36 @@ describe('textos de un WOD', () => {
     expect(buscarWods(lista, 'fran')).toHaveLength(1);
     expect(buscarWods(lista, 'thrus')).toHaveLength(1);
     expect(buscarWods(lista, 'deadlift')).toHaveLength(0);
+  });
+});
+
+describe('el WOD como en la pizarra', () => {
+  it('dice cómo se juega en una frase', () => {
+    expect(comoSeJuega(bloque)).toBe('21-15-9 por tiempo');
+  });
+
+  it('separa el buy-in de lo demás', () => {
+    expect(pizarra(bloque).map((p) => p.titulo)).toEqual(['Buy-in', 'Luego']);
+  });
+
+  it('si las rondas cambian, cada una sale completa y con el rest entre ellas', () => {
+    const base = { medida: 'reps' as const, unidadPeso: 'lb' as const };
+    const partes = pizarra({
+      formato: 'intervalos',
+      rondas: 2,
+      descansoSeg: 120,
+      buyIn: [],
+      ejercicios: [
+        { nombre: 'Run', cantidad: [800], medida: 'm', unidadPeso: 'lb' },
+        { ...base, nombre: 'Snatch', ronda: 1 },
+        { ...base, nombre: 'Burpee', ronda: 2 },
+      ],
+      buyOut: [],
+    });
+    expect(partes.map((p) => p.filas.map((f) => `${f.cuanto} ${f.que}`))).toEqual([
+      ['800 m Run', 'máx. Snatch'],
+      ['800 m Run', 'máx. Burpee'],
+    ]);
+    expect(partes.map((p) => p.rest)).toEqual(['Rest 2 min', undefined]);
   });
 });

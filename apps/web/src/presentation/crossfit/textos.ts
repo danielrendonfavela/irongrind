@@ -28,7 +28,7 @@ export function conQuien(personas: number): string {
 }
 
 /** "10 min", "20 s" o "1:30 min". */
-function lapso(segundos: number): string {
+export function lapso(segundos: number): string {
   if (segundos < 60) return `${String(segundos)} s`;
   return `${segundos % 60 ? reloj(segundos) : String(segundos / 60)} min`;
 }

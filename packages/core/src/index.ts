@@ -158,5 +158,6 @@ export {
   type PuntoDeProgreso,
 } from './domain/records';
 export { grupoDe, type Grupo } from './domain/grupos';
+export { mejorMarca, type MejorMarca } from './domain/marcasWod';
 export { documentoDeMarca, marcaDesdeDocumento } from './esquemas/marca';
 export { wods, type Intento, type Wod } from './domain/wods';

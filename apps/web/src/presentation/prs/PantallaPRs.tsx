@@ -184,6 +184,7 @@ function Inicio(props: {
       ) : (
         <ListaWods
           wods={props.wods}
+          preferencias={props.preferencias}
           {...busqueda('wods')}
           alAbrir={(clave) => {
             ir({ en: 'wod', clave });

@@ -13,16 +13,53 @@
   cursor: pointer;
 }
 
-.cabeza {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--esp-2);
+.item {
+  position: relative;
 }
 
-.linea {
-  display: block;
-  white-space: pre-line;
+.favorito {
+  position: absolute;
+  top: var(--esp-1);
+  right: var(--esp-1);
+}
+
+/* Deja libre la esquina de la estrella. */
+.nombre {
+  padding-right: var(--toque-min);
+  font-size: var(--texto-lg);
+}
+
+.como {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.pizarra {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+}
+
+.titulo {
+  margin-top: var(--esp-2);
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: var(--esp-3);
+}
+
+.fila b {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.rest {
+  font-size: var(--texto-sm);
+  color: var(--muted);
+  text-align: center;
 }
 
 .pie {
@@ -45,4 +82,10 @@
 .alFinal {
   align-self: center;
   margin-left: auto;
+}
+
+.mejora {
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  color: var(--done);
 }
