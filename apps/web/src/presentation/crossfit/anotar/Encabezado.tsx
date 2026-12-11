@@ -79,7 +79,8 @@ export function YaLoHiciste(props: {
   if (!escrito.ok) return null;
   const [anterior] = otrasVeces(props.workouts, { ...escrito.valor, id: props.id ?? '' });
   if (!anterior) return null;
-  const marca = anterior.resultado && datosDeResultado(anterior.resultado)[0]?.valor;
+  const cap = escrito.valor.bloques[anterior.bloque]?.timeCapSeg;
+  const marca = anterior.resultado && datosDeResultado(anterior.resultado, cap)[0]?.valor;
   const detalle = [anterior.nombre, fechaLarga(anterior.fecha), marca].filter(Boolean);
   return (
     <p className={styles.repetido} role="status">

@@ -36,8 +36,52 @@ const PESO_MUERTO: SesionCrossfit[] = (
   ],
 }));
 
+const ESTACIONES = {
+  Lunge: {
+    nombre: 'Kettlebell lunge',
+    cantidad: [100],
+    medida: 'ft',
+    peso: [53],
+    unidadPeso: 'lb',
+  },
+  Wall: { nombre: 'Wall walk', cantidad: [4], medida: 'reps', unidadPeso: 'lb' },
+  Swing: {
+    nombre: 'Kettlebell swing',
+    cantidad: [28],
+    medida: 'reps',
+    peso: [53],
+    unidadPeso: 'lb',
+  },
+} satisfies Record<string, Movimiento>;
+
 /** Un día solo de CrossFit y otro que además tiene rutina de gym. */
 const WORKOUTS: SesionCrossfit[] = [
+  {
+    id: 'chipper',
+    fecha: '2026-01-13',
+    nombre: 'Chipper de lunges',
+    personas: 1,
+    bloques: [
+      {
+        formato: 'for_time',
+        timeCapSeg: 1320,
+        buyIn: [],
+        ejercicios: [
+          'Lunge',
+          'Wall',
+          'Swing',
+          'Wall',
+          'Lunge',
+          'Wall',
+          'Swing',
+          'Wall',
+          'Lunge',
+        ].map((paso) => ESTACIONES[paso as keyof typeof ESTACIONES]),
+        buyOut: [],
+        resultado: { pasadoDelCap: true },
+      },
+    ],
+  },
   {
     id: 'rondas',
     fecha: '2026-01-14',

@@ -53,6 +53,23 @@ function Tiempo({ resultado, alCambiar }: Props) {
   );
 }
 
+/** Para cuando se terminó después del cap, con o sin haber visto el reloj. */
+function PasadoDelCap({ resultado, alCambiar }: Props) {
+  const puesto = Boolean(resultado.pasadoDelCap);
+  return (
+    <button
+      type="button"
+      className={ui.chip}
+      aria-pressed={puesto}
+      onClick={() => {
+        alCambiar(con(resultado, 'pasadoDelCap', puesto ? undefined : true));
+      }}
+    >
+      Me pasé del time cap
+    </button>
+  );
+}
+
 function TiemposPorSet({ resultado, alCambiar }: Props) {
   const tiempos = resultado.tiemposPorSetSeg ?? [0];
   const guardar = (nuevos: number[]) => {
@@ -139,6 +156,7 @@ const RESULTADOS: Record<Formato, (props: Props) => React.ReactNode> = {
   for_time: (p) => (
     <>
       <Tiempo {...p} />
+      <PasadoDelCap {...p} />
       <Texto
         {...p}
         campo="llegoHasta"

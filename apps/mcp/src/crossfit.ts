@@ -29,7 +29,8 @@ ya hechos, casi siempre a partir de una foto de la pizarra del box.
 - Los tiempos van en segundos. "cantidad" y "peso" son listas: un valor, o uno por ronda o serie.
 - Con mancuernas o kettlebells, el peso es el de cada una.
 - Todo el resultado es opcional: no inventes lo que no te dijo. Usa "aproximado", "llegoHasta" (no
-  terminó) o "pasadoDelCap" (terminó después del time cap) cuando aplique.
+  terminó) o "pasadoDelCap" (terminó después del time cap) cuando aplique. Si se pasó del cap y no midió su
+  tiempo, no pongas "tiempoSeg": si te da un aproximado, anótalo en "notas".
 - Si no tiene nombre, puedes ponerle uno corto que lo describa.`;
 
 export function registrarCrossfit(servidor: McpServer, archivo: ArchivoCrossfit): void {

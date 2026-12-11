@@ -51,7 +51,7 @@ function UnIntento({ intento, arriba }: { intento: Intento; arriba: Bloque }) {
       {cambio && (
         <p className={crossfit.nota}>{['Esa vez pedía:', ...lineas(bloque)].join('\n')}</p>
       )}
-      <ResultadoBloque resultado={bloque.resultado} />
+      <ResultadoBloque resultado={bloque.resultado} capSeg={bloque.timeCapSeg} />
       {escalado && <LoEscalado intento={intento} />}
       {sesion.notas && <p className={crossfit.nota}>{sesion.notas}</p>}
     </article>
