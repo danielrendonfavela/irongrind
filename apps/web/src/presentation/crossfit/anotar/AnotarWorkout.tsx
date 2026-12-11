@@ -77,6 +77,7 @@ function Bloques(props: { borrador: Borrador; alCambiar: (borrador: Borrador) =>
           key={i}
           letra={String.fromCharCode(65 + i)}
           bloque={bloque}
+          haySiguiente={i < bloques.length - 1}
           alCambiar={(nuevo) => {
             alCambiar({ ...borrador, bloques: bloques.map((b, j) => (j === i ? nuevo : b)) });
           }}

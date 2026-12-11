@@ -19,6 +19,27 @@ describe('textos de un WOD', () => {
     expect(lineas(bloque)).toEqual(['Buy-in: 1 mi Run', '21-15-9 Thruster · 95 lb']);
   });
 
+  it('si las rondas cambian, cada una dice todo lo que trae', () => {
+    const base = { medida: 'reps' as const, unidadPeso: 'lb' as const };
+    const porRondas: Bloque = {
+      formato: 'intervalos',
+      rondas: 2,
+      descansoSeg: 120,
+      buyIn: [],
+      ejercicios: [
+        { nombre: 'Run', cantidad: [800], medida: 'm', unidadPeso: 'lb' },
+        { ...base, nombre: 'Snatch', ronda: 1 },
+        { ...base, nombre: 'Burpee', ronda: 2 },
+      ],
+      buyOut: [],
+    };
+    expect(lineas(porRondas)).toEqual([
+      'Ronda 1: 800 m Run + Snatch',
+      'Rest 2 min',
+      'Ronda 2: 800 m Run + Burpee',
+    ]);
+  });
+
   it('aclara hasta dónde se llegó si no se terminó', () => {
     expect(marcaDe({ ...bloque, resultado: { llegoHasta: 'ronda 2' } })).toBe('Hasta ronda 2');
     expect(marcaDe(bloque)).toBe('Sin resultado');

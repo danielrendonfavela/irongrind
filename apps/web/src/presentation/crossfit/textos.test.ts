@@ -1,6 +1,13 @@
 import type { Bloque } from '@irongrind/core';
 import { describe, expect, it } from 'vitest';
-import { ajustes, cantidad, datosDeResultado, notasDeResultado, pesos } from './textos';
+import {
+  ajustes,
+  restDelBloque,
+  cantidad,
+  datosDeResultado,
+  notasDeResultado,
+  pesos,
+} from './textos';
 
 const burpee = { nombre: 'Burpee', medida: 'reps', unidadPeso: 'lb' } as const;
 const bloqueCrossfit = (cambios: Partial<Bloque>): Bloque => ({
@@ -26,7 +33,8 @@ describe('formato de un bloque', () => {
 
   it('llama sets a las rondas de los intervalos', () => {
     const intervalos = bloqueCrossfit({ formato: 'intervalos', rondas: 5, descansoSeg: 90 });
-    expect(ajustes(intervalos)).toEqual(['Intervalos', '5 sets', 'Descanso 1:30 min']);
+    expect(ajustes(intervalos)).toEqual(['Intervalos', '5 sets']);
+    expect(restDelBloque(intervalos)).toBe('Rest 1:30 min entre sets');
   });
 });
 

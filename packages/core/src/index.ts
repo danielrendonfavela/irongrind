@@ -124,6 +124,9 @@ export {
 } from './domain/catalogo';
 export {
   cambiaPorRonda,
+  DESCANSO,
+  esDescanso,
+  ejerciciosDeRonda,
   fueEscalado,
   repsTotales,
   type Bloque,

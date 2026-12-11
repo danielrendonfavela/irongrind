@@ -1,4 +1,4 @@
-import type { EjercicioCrossfit, Movimiento } from '@irongrind/core';
+import { esDescanso, type EjercicioCrossfit, type Movimiento } from '@irongrind/core';
 import ui from '../ui/controles.module.css';
 import styles from './Crossfit.module.css';
 import { cantidad, pesos } from './textos';
@@ -10,6 +10,10 @@ export function EjercicioWorkout(props: {
 }) {
   const { ejercicio, esquema } = props;
   const { escalado } = ejercicio;
+  if (esDescanso(ejercicio)) {
+    const cuanto = [ejercicio.nombre, cantidad(ejercicio), ejercicio.nota];
+    return <li className={styles.descanso}>{cuanto.filter(Boolean).join(' ')}</li>;
+  }
   if (!escalado) {
     return (
       <li className={styles.ejercicio}>

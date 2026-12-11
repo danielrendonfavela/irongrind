@@ -1,4 +1,4 @@
-import type { EjercicioCrossfit, Movimiento } from '@irongrind/core';
+import { DESCANSO, esDescanso, type EjercicioCrossfit, type Movimiento } from '@irongrind/core';
 import { clases } from '../../ui/clases';
 import ui from '../../ui/controles.module.css';
 import styles from './Anotar.module.css';
@@ -43,6 +43,15 @@ export function EditorEjercicios({ ejercicios, conEsquema, rondas = 0, alCambiar
       >
         + Agregar ejercicio
       </button>
+      <button
+        type="button"
+        className={clases(ui.boton, styles.agregar)}
+        onClick={() => {
+          alCambiar([...ejercicios, { ...movimientoVacio(), nombre: DESCANSO, medida: 'min' }]);
+        }}
+      >
+        + Rest
+      </button>
     </>
   );
 }
@@ -74,16 +83,18 @@ function EditorEjercicio(props: {
         />
       )}
       <EnQueRonda ejercicio={ejercicio} rondas={props.rondas} alCambiar={alCambiar} />
-      <button
-        type="button"
-        className={styles.enlace}
-        onClick={() => {
-          // Parte de una copia: casi siempre solo cambia una cosa.
-          alCambiar(con(ejercicio, 'escalado', escalado ? undefined : [original]));
-        }}
-      >
-        {escalado ? 'Quitar escalado' : 'Lo escalé'}
-      </button>
+      {!esDescanso(ejercicio) && (
+        <button
+          type="button"
+          className={styles.enlace}
+          onClick={() => {
+            // Parte de una copia: casi siempre solo cambia una cosa.
+            alCambiar(con(ejercicio, 'escalado', escalado ? undefined : [original]));
+          }}
+        >
+          {escalado ? 'Quitar escalado' : 'Lo escalé'}
+        </button>
+      )}
     </div>
   );
 }
