@@ -9,12 +9,29 @@
   align-items: center;
 }
 
-.chispa {
+.chispa,
+.curva {
   flex-shrink: 0;
   fill: none;
-  stroke: var(--muted);
   stroke-linecap: round;
   stroke-width: 2;
+}
+
+.chispa {
+  width: 48px;
+  height: 24px;
+  stroke: var(--muted);
+}
+
+.curva {
+  width: 100%;
+  height: 40px;
+  stroke: var(--accent);
+}
+
+/* Estirarla no debe engordar la línea. */
+.curva path {
+  vector-effect: non-scaling-stroke;
 }
 
 .record {

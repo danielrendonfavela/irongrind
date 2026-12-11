@@ -22,14 +22,11 @@ export function useSesionAbierta(
 ) {
   const [elegidaId, setElegidaId] = useState(() => elegidaHoy(preferencias));
   const [fijadaId, setFijadaId] = useState<string | null>(null);
-  const [diaTocado, setDiaTocado] = useState<string | null>(null);
+  // La app abre en hoy, haya algo o no; salvo que hoy mismo ya se haya elegido otra sesión.
+  const [diaTocado, setDiaTocado] = useState<string | null>(() => (elegidaId ? null : hoy()));
   const buscar = (id: string | null) => sesiones.find((s) => s.id === id);
   const elegida = buscar(elegidaId);
   const abierta = elegida ?? buscar(fijadaId) ?? sesionPorDefecto(sesiones, hoy());
-  // Queda fija: terminar la sesión no debe saltar a otra pendiente. La elegida se conserva aparte
-  // porque una recién importada puede tardar un instante en llegar.
-  if (abierta && abierta.id !== fijadaId) setFijadaId(abierta.id);
-
   function elegir(id: string) {
     preferencias.guardar(CLAVE, `${hoy()}|${id}`);
     setElegidaId(id);
@@ -41,12 +38,11 @@ export function useSesionAbierta(
   const hayCrossfit = workouts.some((w) => w.fecha === diaTocado);
   const hayGym = sesiones.some((s) => s.plan.fecha === diaTocado);
   const mirado = hayGym && !hayCrossfit ? null : diaTocado;
-  // Sin ninguna rutina de gym, se abre en el último workout.
-  const ultimo = workouts
-    .map((w) => w.fecha)
-    .sort()
-    .at(-1);
-  const diaAparte = mirado ?? (abierta ? null : (ultimo ?? null));
+  const diaAparte = mirado ?? (abierta ? null : hoy());
+  // Queda fija: terminar la sesión no debe saltar a otra pendiente. Mientras se mira otro día no
+  // se fija nada, para que la rutina de hoy se abra cuando llegue. La elegida se conserva aparte
+  // porque una recién importada puede tardar un instante en llegar.
+  if (!diaAparte && abierta && abierta.id !== fijadaId) setFijadaId(abierta.id);
 
   return { abierta, elegir, diaAparte, verDia: setDiaTocado };
 }

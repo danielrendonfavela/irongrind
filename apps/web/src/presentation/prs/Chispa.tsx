@@ -3,11 +3,11 @@ import styles from './Lifts.module.css';
 
 const ANCHO = 48;
 const ALTO = 24;
-/** Con menos, una línea no dice si vas subiendo. */
-const MINIMO = 3;
+/** Con una sola medición no hay nada que unir. */
+const MINIMO = 2;
 
 /** La forma del progreso, sin ejes ni números: el detalle está al tocar. */
-export function Chispa({ valores }: { valores: number[] }) {
+export function Chispa({ valores, grande }: { valores: number[]; grande?: boolean }) {
   if (valores.length < MINIMO) return null;
   const min = Math.min(...valores);
   const rango = Math.max(...valores) - min || 1;
@@ -16,7 +16,13 @@ export function Chispa({ valores }: { valores: number[] }) {
     ALTO - 3 - ((v - min) / rango) * (ALTO - 6),
   ]);
   return (
-    <svg className={styles.chispa} width={ANCHO} height={ALTO} aria-hidden="true">
+    <svg
+      className={grande ? styles.curva : styles.chispa}
+      viewBox={`0 0 ${String(ANCHO)} ${String(ALTO)}`}
+      // La grande se estira a lo ancho de la tarjeta.
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
       <path d={trazo(puntos)} />
     </svg>
   );

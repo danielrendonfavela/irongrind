@@ -13,7 +13,6 @@ import { useState } from 'react';
 import styles from '../App.module.css';
 import { AnotarWorkout } from '../crossfit/anotar/AnotarWorkout';
 import { workoutVacio } from '../crossfit/anotar/borrador';
-import { Opciones } from '../crossfit/anotar/Campos';
 import type { useWorkouts } from '../crossfit/useWorkouts';
 import { hoy } from '../formato';
 import { clases } from '../ui/clases';
@@ -23,6 +22,7 @@ import { DetalleLift } from './DetalleLift';
 import { DetalleWod } from './DetalleWod';
 import { ListaLifts } from './ListaLifts';
 import { ListaWods } from './ListaWods';
+import { Pestanas, type Cual } from './Pestanas';
 import propios from './Prs.module.css';
 import { useMarcas } from './useMarcas';
 
@@ -35,8 +35,6 @@ interface Props {
   repositorio: MarcaRepository;
   preferencias: Preferencias;
 }
-
-type Cual = 'lifts' | 'wods';
 
 /** Las dos listas, algo abierto de ellas o una de las pantallas de agregar. */
 type Vista =
@@ -163,15 +161,7 @@ function Inicio(props: {
   return (
     <>
       <h1 className={propios.titulo}>PRs</h1>
-      <Opciones
-        etiqueta="Qué récords ver"
-        opciones={[
-          ['lifts', 'Lifts'],
-          ['wods', 'WODs'],
-        ]}
-        elegida={cual}
-        alElegir={setCual}
-      />
+      <Pestanas elegida={cual} alElegir={setCual} />
       {cual === 'lifts' ? (
         <ListaLifts
           lifts={props.lifts}
