@@ -1,3 +1,8 @@
+/* Solo hay dos: se reparten todo el ancho para atinarles fácil. */
+.pestanas button {
+  flex: 1;
+}
+
 .titulo {
   margin: 0;
   font-family: var(--display);

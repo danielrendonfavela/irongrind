@@ -6,6 +6,7 @@ import {
   ultimoRecord,
   type Grupo,
   type Lift,
+  type Maximo,
   type Preferencias,
 } from '@irongrind/core';
 import { fechaCorta, haceDias } from '../formato';
@@ -59,7 +60,7 @@ export function ListaLifts(props: Props) {
         opciones={OPCIONES}
         {...props}
       />
-      {sinFiltrar && <UltimoRecord lifts={props.lifts} alAbrir={props.alAbrir} />}
+      {sinFiltrar && <UltimoPR lifts={props.lifts} alAbrir={props.alAbrir} />}
       <Encontrados {...props} favoritos={favoritos} />
     </>
   );
@@ -118,12 +119,14 @@ function Renglones(props: Props & { favoritos: Favoritos }) {
   );
 }
 
+/** "Estimado" o "1RM probado", y si el peso es de cada mancuerna. */
+function tipoDe({ probado }: Maximo, { porMano }: Lift): string {
+  return `${probado ? '1RM probado' : 'Estimado'}${porMano ? ' · por mano' : ''}`;
+}
+
 function Renglon({ lift, alTocar }: { lift: Lift; alTocar: () => void }) {
   const maximo = maximoDe(lift.marcas);
-  const tipo = maximo?.probado ? '1RM probado' : 'Estimado';
-  const detalle = maximo
-    ? `${tipo}${lift.porMano ? ' · por mano' : ''}`
-    : 'Solo series de más de 10 reps';
+  const detalle = maximo ? tipoDe(maximo, lift) : 'Solo series de más de 10 reps';
   return (
     <button className={propios.renglon} onClick={alTocar}>
       <span className={propios.nombre}>
@@ -136,7 +139,7 @@ function Renglon({ lift, alTocar }: { lift: Lift; alTocar: () => void }) {
   );
 }
 
-function UltimoRecord({ lifts, alAbrir }: Pick<Props, 'lifts' | 'alAbrir'>) {
+function UltimoPR({ lifts, alAbrir }: Pick<Props, 'lifts' | 'alAbrir'>) {
   const record = ultimoRecord(lifts, haceDias(DIAS_RECIENTE));
   if (!record) return null;
   const { lift, maximo, mejora } = record;
@@ -148,12 +151,16 @@ function UltimoRecord({ lifts, alAbrir }: Pick<Props, 'lifts' | 'alAbrir'>) {
       }}
     >
       <span className={styles.cuando}>
-        Último récord · {fechaCorta(maximo.fecha)} · +{mejora} lb
+        Último PR · {fechaCorta(maximo.fecha)} · +{mejora} lb
       </span>
       <span className={styles.cual}>
-        <b>{lift.nombre}</b>
+        <span className={propios.nombre}>
+          <b>{lift.nombre}</b>
+          <span className={ui.tenue}>{tipoDe(maximo, lift)}</span>
+        </span>
         <span className={styles.peso}>{maximo.valor} lb</span>
       </span>
+      <Chispa grande valores={progreso(lift.marcas).map((p) => p.valor)} />
     </button>
   );
 }
