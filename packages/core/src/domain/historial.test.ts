@@ -142,17 +142,16 @@ describe('sesionPorDefecto', () => {
     expect(sesionPorDefecto([pendienteVieja, deHoy], '2026-12-04')?.id).toBe('hoy');
   });
 
-  it('si la de hoy ya terminó, abre la pendiente más reciente', () => {
+  it('la de hoy gana aunque ya esté terminada y haya una pendiente de antes', () => {
     const pendiente = sesion('pendiente', { fecha: '2026-12-02' });
     const deHoy = terminada(sesion('hoy', { fecha: '2026-12-04' }));
-    const futura = sesion('futura', { fecha: '2026-12-08' });
-    expect(sesionPorDefecto([pendiente, deHoy, futura], '2026-12-04')?.id).toBe('pendiente');
+    expect(sesionPorDefecto([pendiente, deHoy], '2026-12-04')?.id).toBe('hoy');
   });
 
-  it('sin pendientes, abre la de hoy aunque esté terminada', () => {
-    const vieja = terminada(sesion('vieja', { fecha: '2026-12-01' }));
-    const deHoy = terminada(sesion('hoy', { fecha: '2026-12-04' }));
-    expect(sesionPorDefecto([vieja, deHoy], '2026-12-04')?.id).toBe('hoy');
+  it('sin una de hoy, la pendiente más reciente y no una futura', () => {
+    const pendiente = sesion('pendiente', { fecha: '2026-12-02' });
+    const futura = sesion('futura', { fecha: '2026-12-08' });
+    expect(sesionPorDefecto([pendiente, futura], '2026-12-04')?.id).toBe('pendiente');
   });
 
   it('sin sesiones devuelve null', () => {

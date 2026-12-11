@@ -97,7 +97,7 @@ export function maximoPrevio(
 
 /**
  * La sesión que conviene abrir hoy (`hoy` en formato AAAA-MM-DD), en este orden: la de hoy sin
- * terminar, la pendiente más reciente, la de hoy aunque esté terminada y, si no, la más reciente.
+ * terminar, la de hoy aunque esté terminada, la pendiente más reciente y, si no, la más reciente.
  */
 export function sesionPorDefecto(sesiones: Sesion[], hoy: string): Sesion | null {
   const recientes = [...sesiones].sort(
@@ -106,8 +106,8 @@ export function sesionPorDefecto(sesiones: Sesion[], hoy: string): Sesion | null
   const pendiente = (s: Sesion) => estadoDeSesion(s.registro) !== 'completada';
   return (
     recientes.find((s) => s.plan.fecha === hoy && pendiente(s)) ??
-    recientes.find((s) => s.plan.fecha <= hoy && pendiente(s)) ??
     recientes.find((s) => s.plan.fecha === hoy) ??
+    recientes.find((s) => s.plan.fecha <= hoy && pendiente(s)) ??
     recientes[0] ??
     null
   );
