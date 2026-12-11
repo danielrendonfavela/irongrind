@@ -14,6 +14,8 @@ interface Puntaje {
 /** El tiempo solo cuenta si se terminó: el de quien no acabó es el del time cap. */
 function tiempoDe({ resultado, rondas }: Bloque): number | undefined {
   if (!resultado || resultado.llegoHasta) return undefined;
+  // Pasado el cap y a ojo: no sirve para decir cuál fue el mejor.
+  if (resultado.pasadoDelCap && resultado.aproximado) return undefined;
   const sets = resultado.tiemposPorSetSeg;
   if (sets && sets.length === rondas) return sets.reduce((suma, t) => suma + t, 0);
   return resultado.tiempoSeg;

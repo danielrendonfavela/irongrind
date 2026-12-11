@@ -117,10 +117,19 @@ function marcaDePeso({ mejorPeso }: Resultado): Dato | undefined {
 }
 
 /** Lo que se anotó del resultado; todo es opcional, así que puede venir vacío. */
-export function datosDeResultado(resultado: Resultado): Dato[] {
-  const { tiempoSeg, tiemposPorSetSeg, repsPorRonda, llegoHasta, texto } = resultado;
+/** Pasado el cap sin haberlo medido, solo se sabe que fue más que el cap: "+22 min". */
+function tuTiempo(resultado: Resultado, capSeg: number | undefined): Dato | undefined {
+  const { tiempoSeg, aproximado, pasadoDelCap } = resultado;
+  if (pasadoDelCap && capSeg && (aproximado || !tiempoSeg)) {
+    return { etiqueta: 'Tu tiempo', valor: `+${lapso(capSeg)}` };
+  }
+  return tiempoSeg ? { etiqueta: 'Tu tiempo', valor: reloj(tiempoSeg) } : undefined;
+}
+
+export function datosDeResultado(resultado: Resultado, capSeg?: number): Dato[] {
+  const { tiemposPorSetSeg, repsPorRonda, llegoHasta, texto } = resultado;
   return [
-    tiempoSeg ? { etiqueta: 'Tu tiempo', valor: reloj(tiempoSeg) } : undefined,
+    tuTiempo(resultado, capSeg),
     tiemposPorSetSeg && {
       etiqueta: 'Tiempo de cada set',
       valor: tiemposPorSetSeg.map(reloj).join(' · '),
@@ -133,8 +142,10 @@ export function datosDeResultado(resultado: Resultado): Dato[] {
   ].filter((dato) => dato !== undefined);
 }
 
-export function notasDeResultado({ aproximado, pasadoDelCap }: Resultado): string[] {
-  return [aproximado && 'Aproximado', pasadoDelCap && 'Pasado el time cap'].filter(
+export function notasDeResultado(resultado: Resultado, capSeg?: number): string[] {
+  const { aproximado, pasadoDelCap } = resultado;
+  const cap = capSeg ? `Cap: ${lapso(capSeg)}` : 'Pasado el cap';
+  return [aproximado && !pasadoDelCap && 'Aproximado', pasadoDelCap && cap].filter(
     (nota) => typeof nota === 'string',
   );
 }

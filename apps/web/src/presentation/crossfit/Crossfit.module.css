@@ -79,10 +79,11 @@
   gap: var(--esp-2);
 }
 
-.etiquetas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--esp-2);
+.como {
+  margin: 0;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  color: var(--accent);
 }
 
 .ejercicios {

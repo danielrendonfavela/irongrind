@@ -26,6 +26,9 @@ const FORMATOS: Opcion[] = [
   ['otro', 'Otro'],
 ];
 
+/** Un WOD largo no debe llenar la pantalla en la lista; completo se ve al tocarlo. */
+const RENGLONES = 5;
+
 interface Props {
   wods: Wod[];
   preferencias: Preferencias;
@@ -105,7 +108,7 @@ function Tarjeta({ wod, alTocar }: { wod: Wod; alTocar: () => void }) {
   return (
     <button className={clases(ui.tarjeta, styles.wod)} onClick={alTocar}>
       <b className={styles.nombre}>{tituloWod(wod)}</b>
-      <ContenidoWod bloque={wod.intentos[0].bloque} />
+      <ContenidoWod bloque={wod.intentos[0].bloque} limite={RENGLONES} />
       <Pie wod={wod} />
     </button>
   );

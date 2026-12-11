@@ -35,33 +35,6 @@
   color: var(--accent);
 }
 
-.pizarra {
-  display: flex;
-  flex-direction: column;
-  gap: var(--esp-1);
-}
-
-.titulo {
-  margin-top: var(--esp-2);
-}
-
-.fila {
-  display: grid;
-  grid-template-columns: 64px 1fr;
-  gap: var(--esp-3);
-}
-
-.fila b {
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
-.rest {
-  font-size: var(--texto-sm);
-  color: var(--muted);
-  text-align: center;
-}
-
 .pie {
   display: flex;
   flex-wrap: wrap;

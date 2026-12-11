@@ -1,6 +1,7 @@
 import { wods, type Bloque } from '@irongrind/core';
 import { describe, expect, it } from 'vitest';
-import { buscarWods, comoSeJuega, lineas, marcaDe, pizarra } from './wodTextos';
+import { comoSeJuega, elQueSeRepite, pizarra, recortar } from '../crossfit/pizarra';
+import { buscarWods, lineas, marcaDe } from './wodTextos';
 
 const bloque: Bloque = {
   formato: 'for_time',
@@ -85,5 +86,43 @@ describe('el WOD como en la pizarra', () => {
       ['800 m Run', 'máx. Burpee'],
     ]);
     expect(partes.map((p) => p.rest)).toEqual(['Rest 2 min', undefined]);
+  });
+});
+
+describe('un workout largo', () => {
+  const ejercicio = (nombre: string) => ({
+    nombre,
+    medida: 'reps' as const,
+    unidadPeso: 'lb' as const,
+  });
+  const chipper = pizarra({
+    formato: 'for_time',
+    buyIn: [],
+    ejercicios: ['Lunge', 'Wall walk', 'Swing', 'Wall walk', 'Lunge', 'Wall walk'].map(ejercicio),
+    buyOut: [],
+  });
+
+  it('atenúa el que más se repite', () => {
+    expect(elQueSeRepite(chipper)).toBe('Wall walk');
+  });
+
+  it('en la lista se corta y dice cuántos faltan', () => {
+    const { partes, faltan } = recortar(chipper, 4);
+    expect(partes[0]?.filas).toHaveLength(4);
+    expect(faltan).toBe(2);
+  });
+
+  it('no esconde un solo renglón', () => {
+    expect(recortar(chipper, 5).faltan).toBe(0);
+  });
+
+  it('pasado el cap sin tiempo medido dice cuánto era, con un "+"', () => {
+    const resultado = { pasadoDelCap: true, aproximado: true, tiempoSeg: 1500 };
+    expect(marcaDe({ ...bloque, timeCapSeg: 1320, resultado })).toBe('+22 min');
+  });
+
+  it('pasado el cap con tiempo medido muestra su tiempo', () => {
+    const resultado = { pasadoDelCap: true, tiempoSeg: 2110 };
+    expect(marcaDe({ ...bloque, timeCapSeg: 2100, resultado })).toBe('35:10');
   });
 });
