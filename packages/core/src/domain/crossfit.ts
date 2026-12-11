@@ -84,6 +84,11 @@ export function cambiaPorRonda(bloque: Bloque): boolean {
   return bloque.ejercicios.some((e) => e.ronda !== undefined);
 }
 
+/** Todo lo que se hace en esa ronda (desde 1): lo suyo y lo que va en todas, en orden. */
+export function ejerciciosDeRonda(bloque: Bloque, ronda: number): EjercicioCrossfit[] {
+  return bloque.ejercicios.filter((e) => (e.ronda ?? ronda) === ronda);
+}
+
 /** El total anotado manda sobre la suma: a veces se cuenta una rep que no quedó en el desglose. */
 export function repsTotales({ reps, repsPorRonda }: Resultado): number | undefined {
   return reps ?? repsPorRonda?.reduce((suma, n) => suma + n, 0);

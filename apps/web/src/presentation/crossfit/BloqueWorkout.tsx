@@ -1,5 +1,6 @@
 import {
   cambiaPorRonda,
+  ejerciciosDeRonda,
   fueEscalado,
   type Bloque,
   type EjercicioCrossfit,
@@ -37,32 +38,23 @@ export function BloqueWorkout({ bloque, letra }: { bloque: Bloque; letra: string
   );
 }
 
-/** Si las rondas cambian, primero lo que se repite y luego lo de cada una con sus reps. */
+/** Si las rondas cambian, cada una se escribe completa y con sus reps. */
 function Principales({ bloque }: { bloque: Bloque }) {
   const { ejercicios, esquema, resultado } = bloque;
   if (!cambiaPorRonda(bloque)) {
     return <Lista titulo="Ejercicios" ejercicios={ejercicios} esquema={esquema} />;
   }
-  return (
-    <>
+  return Array.from({ length: bloque.rondas ?? 0 }, (_, i) => {
+    const reps = resultado?.repsPorRonda?.[i];
+    return (
       <Lista
-        titulo="Cada ronda"
-        ejercicios={ejercicios.filter((e) => !e.ronda)}
+        key={i}
+        titulo={`Ronda ${String(i + 1)}${reps === undefined ? '' : ` · ${String(reps)} reps`}`}
+        ejercicios={ejerciciosDeRonda(bloque, i + 1)}
         esquema={esquema}
       />
-      {Array.from({ length: bloque.rondas ?? 0 }, (_, i) => {
-        const reps = resultado?.repsPorRonda?.[i];
-        return (
-          <Lista
-            key={i}
-            titulo={`Ronda ${String(i + 1)}${reps === undefined ? '' : ` · ${String(reps)} reps`}`}
-            ejercicios={ejercicios.filter((e) => e.ronda === i + 1)}
-            esquema={esquema}
-          />
-        );
-      })}
-    </>
-  );
+    );
+  });
 }
 
 function Lista(props: {
