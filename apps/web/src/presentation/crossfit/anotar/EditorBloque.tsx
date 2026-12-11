@@ -4,7 +4,7 @@ import ui from '../../ui/controles.module.css';
 import { AjustesBloque } from './AjustesBloque';
 import styles from './Anotar.module.css';
 import { con, conFormato, movimientoVacio, rondasRepartibles } from './borrador';
-import { Opciones } from './Campos';
+import { CampoCantidad, Opciones } from './Campos';
 import { EditorEjercicios } from './EditorEjercicios';
 import { EditorResultado } from './EditorResultado';
 
@@ -22,11 +22,13 @@ interface Props {
   bloque: Bloque;
   letra: string;
   alCambiar: (bloque: Bloque) => void;
+  /** Solo entonces tiene sentido un rest al terminar. */
+  haySiguiente: boolean;
   /** Ausente cuando es el único: un workout tiene al menos un bloque. */
   alQuitar: (() => void) | undefined;
 }
 
-export function EditorBloque({ bloque, letra, alCambiar, alQuitar }: Props) {
+export function EditorBloque({ bloque, letra, haySiguiente, alCambiar, alQuitar }: Props) {
   return (
     <section className={styles.bloque}>
       <div className={styles.cabeza}>
@@ -72,7 +74,21 @@ export function EditorBloque({ bloque, letra, alCambiar, alQuitar }: Props) {
         }}
       />
       <Marca bloque={bloque} alCambiar={alCambiar} />
+      {haySiguiente && <RestDespues bloque={bloque} alCambiar={alCambiar} />}
     </section>
+  );
+}
+
+function RestDespues({ bloque, alCambiar }: Pick<Props, 'bloque' | 'alCambiar'>) {
+  return (
+    <CampoCantidad
+      etiqueta="Rest antes del siguiente bloque (min)"
+      factor={60}
+      valor={bloque.descansoDespuesSeg}
+      alCambiar={(segundos) => {
+        alCambiar(con(bloque, 'descansoDespuesSeg', segundos));
+      }}
+    />
   );
 }
 

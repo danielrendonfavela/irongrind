@@ -82,8 +82,8 @@ describe('workout de CrossFit', () => {
     expect(r.ok).toBe(false);
   });
 
-  it('lee un documento v1', () => {
-    const documento = { ...documentoDeCrossfit(crossfit('abc')), schemaVersion: 1 };
+  it.each([1, 2])('lee un documento v%s', (schemaVersion) => {
+    const documento = { ...documentoDeCrossfit(crossfit('abc')), schemaVersion };
     expect(crossfitDesdeDocumento('abc', documento)).toEqual({ ok: true, valor: crossfit('abc') });
   });
 

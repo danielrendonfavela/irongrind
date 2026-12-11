@@ -1,5 +1,5 @@
 import { CATALOGO, nombreDeCatalogo } from './catalogo';
-import type { Bloque, Movimiento, SesionCrossfit } from './crossfit';
+import { esDescanso, type Bloque, type Movimiento, type SesionCrossfit } from './crossfit';
 import { claveEjercicio } from './historial';
 import { nombreEnUso, type Sesion } from './sesion';
 import { convertirPeso, type Unidad } from './unidades';
@@ -83,14 +83,17 @@ function seriesDe(movimiento: Movimiento, fecha: string, esquema?: number[]): Ha
 
 /** Lo que se hizo: si se escaló, cuenta eso y no lo que pedía el box. */
 const hechos = (bloque: Bloque) =>
-  [...bloque.buyIn, ...bloque.ejercicios, ...bloque.buyOut].flatMap((e) => e.escalado ?? [e]);
+  [...bloque.buyIn, ...bloque.ejercicios, ...bloque.buyOut]
+    .filter((e) => !esDescanso(e))
+    .flatMap((e) => e.escalado ?? [e]);
 
 /**
  * Varios movimientos seguidos con la misma barra: su peso es del conjunto, no de cada uno. Si cada
  * uno trae su propio peso son ejercicios aparte, como una sentadilla y un press el mismo día.
  */
 function esComplex(bloque: Bloque): boolean {
-  if (bloque.formato !== 'fuerza' || bloque.ejercicios.length < 2) return false;
+  if (bloque.formato !== 'fuerza') return false;
+  if (bloque.ejercicios.filter((e) => !esDescanso(e)).length < 2) return false;
   const cargas = hechos(bloque).flatMap((m) => (m.peso ? [m.peso.join('-')] : []));
   return new Set(cargas).size <= 1;
 }

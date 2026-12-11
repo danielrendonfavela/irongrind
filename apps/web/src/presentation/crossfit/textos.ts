@@ -1,5 +1,6 @@
 import {
   cambiaPorRonda,
+  esDescanso,
   repsTotales,
   type Bloque,
   type Formato,
@@ -32,14 +33,35 @@ function lapso(segundos: number): string {
   return `${segundos % 60 ? reloj(segundos) : String(segundos / 60)} min`;
 }
 
+/** Cómo se llaman las vueltas de este bloque, en singular y plural. */
+function vueltas(bloque: Bloque): [string, string] {
+  // Si cada una trae su ejercicio, se les dice rondas en cualquier formato.
+  if (cambiaPorRonda(bloque)) return ['ronda', 'rondas'];
+  if (bloque.formato === 'fuerza') return ['serie', 'series'];
+  return bloque.formato === 'intervalos' ? ['set', 'sets'] : ['ronda', 'rondas'];
+}
+
 function rondas(bloque: Bloque): string | undefined {
-  const { formato, esquema, rondas: cuantas } = bloque;
+  const { esquema, rondas: cuantas } = bloque;
   if (esquema) return `Rondas ${esquema.join('-')}`;
   if (!cuantas) return undefined;
-  const propias = { fuerza: ['serie', 'series'], intervalos: ['set', 'sets'] }[formato as string];
-  // Si cada una trae su ejercicio, se les dice rondas en cualquier formato.
-  const [una, varias] = (!cambiaPorRonda(bloque) && propias) || ['ronda', 'rondas'];
-  return `${String(cuantas)} ${(cuantas === 1 ? una : varias) ?? ''}`;
+  const [una, varias] = vueltas(bloque);
+  return `${String(cuantas)} ${cuantas === 1 ? una : varias}`;
+}
+
+/** "Rest 2 min", para ponerlo entre una ronda y otra. En Tabata es parte del formato, no un paso. */
+export function restEntreRondas({ formato, descansoSeg }: Bloque): string | undefined {
+  return formato !== 'tabata' && descansoSeg ? `Rest ${lapso(descansoSeg)}` : undefined;
+}
+
+/** El mismo rest cuando las rondas no se escriben una por una: "Rest 3 min entre sets". */
+export function restDelBloque(bloque: Bloque): string | undefined {
+  const rest = restEntreRondas(bloque);
+  return rest && `${rest} entre ${vueltas(bloque)[1]}`;
+}
+
+export function restDespues({ descansoDespuesSeg }: Bloque): string | undefined {
+  return descansoDespuesSeg ? `Rest ${lapso(descansoDespuesSeg)}` : undefined;
 }
 
 /** El formato y sus ajustes, cada uno por separado: "For time", "Time cap 35 min". */
@@ -52,7 +74,7 @@ export function ajustes(bloque: Bloque): string[] {
     con(bloque.cadaSeg, 'Cada '),
     con(bloque.duracionSeg, ''),
     con(bloque.trabajoSeg, 'Trabajo '),
-    con(bloque.descansoSeg, 'Descanso '),
+    bloque.formato === 'tabata' ? con(bloque.descansoSeg, 'Descanso ') : undefined,
     con(bloque.timeCapSeg, 'Time cap '),
   ].filter((texto) => texto !== undefined);
 }
@@ -119,5 +141,6 @@ export function notasDeResultado({ aproximado, pasadoDelCap }: Resultado): strin
 
 /** Los ejercicios de un bloque en una línea, sin repetir nombres. */
 export function nombresDeEjercicios({ buyIn, ejercicios, buyOut }: Bloque): string {
-  return [...new Set([...buyIn, ...ejercicios, ...buyOut].map((e) => e.nombre))].join(', ');
+  const todos = [...buyIn, ...ejercicios, ...buyOut].filter((e) => !esDescanso(e));
+  return [...new Set(todos.map((e) => e.nombre))].join(', ');
 }

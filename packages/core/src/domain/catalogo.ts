@@ -30,7 +30,7 @@ const POR_TIPO: Record<TipoEjercicio, string> = {
   distancia: 'Run, Swim, Handstand walk, Walking lunge',
   distancia_peso: 'Kettlebell lunge, Dumbbell lunge, Farmer carry, Sled push, Sled pull',
   maquina: 'Row, Assault bike, Bike erg, Ski erg',
-  tiempo: 'Plank, Hollow hold, L-sit, Dead hang',
+  tiempo: 'Plank, Hollow hold, L-sit, Dead hang, Rest',
 };
 
 /** Los nombres que comparten la app y la IA, en inglés como se dicen en el box. */

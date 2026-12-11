@@ -23,6 +23,9 @@ ya hechos, casi siempre a partir de una foto de la pizarra del box.
   es UN solo bloque con "rondas": pon "ronda" (desde 1) en lo que va solo en esa ronda y déjalo
   fuera en lo que se repite en todas. Las reps de cada ronda van en "resultado.repsPorRonda". No lo
   partas en varios bloques ni pongas todo junto sin "ronda".
+- Los rest van donde ocurren. Entre rondas o sets: "descansoSeg" del bloque. Entre un bloque y el
+  siguiente: "descansoDespuesSeg" del primero. En medio de los ejercicios: un ejercicio "Rest" en su
+  lugar, con "medida" "min" o "seg".
 - Los tiempos van en segundos. "cantidad" y "peso" son listas: un valor, o uno por ronda o serie.
 - Con mancuernas o kettlebells, el peso es el de cada una.
 - Todo el resultado es opcional: no inventes lo que no te dijo. Usa "aproximado", "llegoHasta" (no
