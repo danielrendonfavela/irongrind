@@ -43,6 +43,21 @@ describe('reconocer un workout repetido', () => {
     }
   });
 
+  it('no es el mismo si un ejercicio cambia de ronda', () => {
+    const base = { medida: 'reps' as const, unidadPeso: 'lb' as const };
+    const enOrden = (primera: string, segunda: string) =>
+      bloqueCrossfit({
+        rondas: 2,
+        ejercicios: [
+          { ...base, nombre: primera, ronda: 1 },
+          { ...base, nombre: segunda, ronda: 2 },
+        ],
+      });
+    expect(firmaBloque(enOrden('Snatch', 'Burpee'))).not.toBe(
+      firmaBloque(enOrden('Burpee', 'Snatch')),
+    );
+  });
+
   it('un 21-15-9 es igual escrito en el bloque o en cada ejercicio', () => {
     const movimiento = { nombre: 'Thruster', medida: 'reps' as const, unidadPeso: 'lb' as const };
     const enElBloque = bloqueCrossfit({ esquema: [21, 15, 9], ejercicios: [movimiento] });

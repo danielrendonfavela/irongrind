@@ -1,10 +1,11 @@
-import type {
-  Bloque,
-  EjercicioCrossfit,
-  Formato,
-  Movimiento,
-  Resultado,
-  SesionCrossfit,
+import {
+  cambiaPorRonda,
+  type Bloque,
+  type EjercicioCrossfit,
+  type Formato,
+  type Movimiento,
+  type Resultado,
+  type SesionCrossfit,
 } from '@irongrind/core';
 
 /** Lo que se está escribiendo: un workout al que todavía le pueden faltar nombres. */
@@ -69,6 +70,27 @@ function limpiarResultado(resultado: Resultado): Resultado {
   return con(resultado, 'tiemposPorSetSeg', tiempos?.length ? tiempos : undefined);
 }
 
+/** Cuántas rondas se pueden repartir entre ejercicios; 0 si el bloque no da para eso. */
+export function rondasRepartibles({ formato, esquema, rondas = 0 }: Bloque): number {
+  const sirve = formato !== 'fuerza' && !esquema && rondas >= 2;
+  return sirve ? rondas : 0;
+}
+
+/** Si se bajaron las rondas o cambió el formato, lo que apuntaba a una ronda deja de hacerlo. */
+function ajustarRondas(bloque: Bloque): Bloque {
+  const total = bloque.rondas ?? 0;
+  const ejercicios = bloque.ejercicios.map((e) =>
+    e.ronda && e.ronda > total ? con(e, 'ronda', undefined) : e,
+  );
+  const ajustado = { ...bloque, ejercicios };
+  if (!ajustado.resultado?.repsPorRonda) return ajustado;
+  const reps = ajustado.resultado.repsPorRonda.slice(0, total);
+  const sirven = cambiaPorRonda(ajustado) && reps.some((n) => n > 0);
+  const resultado = con(ajustado.resultado, 'repsPorRonda', sirven ? reps : undefined);
+  const hay = Object.keys(resultado).length > 0;
+  return con(ajustado, 'resultado', hay ? resultado : undefined);
+}
+
 /** Quita los renglones que se quedaron sin nombre y los resultados en blanco. */
 export function limpiar(borrador: Borrador): Borrador {
   return {
@@ -76,12 +98,12 @@ export function limpiar(borrador: Borrador): Borrador {
     bloques: borrador.bloques.map((b) => {
       const resultado = b.resultado && limpiarResultado(b.resultado);
       const hay = resultado && Object.keys(resultado).length > 0;
-      return {
+      return ajustarRondas({
         ...con(b, 'resultado', hay ? resultado : undefined),
         buyIn: limpiarEjercicios(b.buyIn),
         ejercicios: limpiarEjercicios(b.ejercicios),
         buyOut: limpiarEjercicios(b.buyOut),
-      };
+      });
     }),
   };
 }

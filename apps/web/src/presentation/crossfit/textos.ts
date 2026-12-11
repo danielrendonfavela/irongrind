@@ -1,4 +1,12 @@
-import type { Bloque, Formato, Movimiento, Resultado, SesionCrossfit } from '@irongrind/core';
+import {
+  cambiaPorRonda,
+  repsTotales,
+  type Bloque,
+  type Formato,
+  type Movimiento,
+  type Resultado,
+  type SesionCrossfit,
+} from '@irongrind/core';
 import { reloj } from '../formato';
 
 const FORMATOS: Record<Formato, string> = {
@@ -24,13 +32,13 @@ function lapso(segundos: number): string {
   return `${segundos % 60 ? reloj(segundos) : String(segundos / 60)} min`;
 }
 
-function rondas({ formato, esquema, rondas: cuantas }: Bloque): string | undefined {
+function rondas(bloque: Bloque): string | undefined {
+  const { formato, esquema, rondas: cuantas } = bloque;
   if (esquema) return `Rondas ${esquema.join('-')}`;
   if (!cuantas) return undefined;
-  const [una, varias] = {
-    fuerza: ['serie', 'series'],
-    intervalos: ['set', 'sets'],
-  }[formato as string] ?? ['ronda', 'rondas'];
+  const propias = { fuerza: ['serie', 'series'], intervalos: ['set', 'sets'] }[formato as string];
+  // Si cada una trae su ejercicio, se les dice rondas en cualquier formato.
+  const [una, varias] = (!cambiaPorRonda(bloque) && propias) || ['ronda', 'rondas'];
   return `${String(cuantas)} ${(cuantas === 1 ? una : varias) ?? ''}`;
 }
 
@@ -68,9 +76,11 @@ export interface Dato {
   valor: string;
 }
 
-function marcaDeRondas({ rondas: completas, reps }: Resultado): Dato | undefined {
+function marcaDeRondas(resultado: Resultado): Dato | undefined {
+  const { rondas: completas, reps } = resultado;
   if (completas === undefined) {
-    return reps === undefined ? undefined : { etiqueta: 'Reps totales', valor: String(reps) };
+    const total = repsTotales(resultado);
+    return total === undefined ? undefined : { etiqueta: 'Reps totales', valor: String(total) };
   }
   const extra = reps ? ` + ${String(reps)} reps` : '';
   const palabra = completas === 1 ? 'ronda' : 'rondas';
@@ -86,7 +96,7 @@ function marcaDePeso({ mejorPeso }: Resultado): Dato | undefined {
 
 /** Lo que se anotó del resultado; todo es opcional, así que puede venir vacío. */
 export function datosDeResultado(resultado: Resultado): Dato[] {
-  const { tiempoSeg, tiemposPorSetSeg, llegoHasta, texto } = resultado;
+  const { tiempoSeg, tiemposPorSetSeg, repsPorRonda, llegoHasta, texto } = resultado;
   return [
     tiempoSeg ? { etiqueta: 'Tu tiempo', valor: reloj(tiempoSeg) } : undefined,
     tiemposPorSetSeg && {
@@ -94,6 +104,7 @@ export function datosDeResultado(resultado: Resultado): Dato[] {
       valor: tiemposPorSetSeg.map(reloj).join(' · '),
     },
     marcaDeRondas(resultado),
+    repsPorRonda && { etiqueta: 'Reps de cada ronda', valor: repsPorRonda.join(' · ') },
     marcaDePeso(resultado),
     llegoHasta ? { etiqueta: 'No terminaste, llegaste hasta', valor: llegoHasta } : undefined,
     texto ? { etiqueta: 'Resultado', valor: texto } : undefined,

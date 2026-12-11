@@ -1,4 +1,10 @@
-import { fueEscalado, type Bloque, type EjercicioCrossfit, type Resultado } from '@irongrind/core';
+import {
+  cambiaPorRonda,
+  fueEscalado,
+  type Bloque,
+  type EjercicioCrossfit,
+  type Resultado,
+} from '@irongrind/core';
 import { clases } from '../ui/clases';
 import ui from '../ui/controles.module.css';
 import styles from './Crossfit.module.css';
@@ -24,10 +30,38 @@ export function BloqueWorkout({ bloque, letra }: { bloque: Bloque; letra: string
       </div>
       {bloque.descripcion && <p className={styles.nota}>{bloque.descripcion}</p>}
       <Lista titulo="Buy-in" ejercicios={bloque.buyIn} />
-      <Lista titulo="Ejercicios" ejercicios={bloque.ejercicios} esquema={bloque.esquema} />
+      <Principales bloque={bloque} />
       <Lista titulo="Buy-out" ejercicios={bloque.buyOut} />
       <ResultadoBloque resultado={bloque.resultado} />
     </section>
+  );
+}
+
+/** Si las rondas cambian, primero lo que se repite y luego lo de cada una con sus reps. */
+function Principales({ bloque }: { bloque: Bloque }) {
+  const { ejercicios, esquema, resultado } = bloque;
+  if (!cambiaPorRonda(bloque)) {
+    return <Lista titulo="Ejercicios" ejercicios={ejercicios} esquema={esquema} />;
+  }
+  return (
+    <>
+      <Lista
+        titulo="Cada ronda"
+        ejercicios={ejercicios.filter((e) => !e.ronda)}
+        esquema={esquema}
+      />
+      {Array.from({ length: bloque.rondas ?? 0 }, (_, i) => {
+        const reps = resultado?.repsPorRonda?.[i];
+        return (
+          <Lista
+            key={i}
+            titulo={`Ronda ${String(i + 1)}${reps === undefined ? '' : ` · ${String(reps)} reps`}`}
+            ejercicios={ejercicios.filter((e) => e.ronda === i + 1)}
+            esquema={esquema}
+          />
+        );
+      })}
+    </>
   );
 }
 

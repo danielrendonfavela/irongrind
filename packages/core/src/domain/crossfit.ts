@@ -18,6 +18,8 @@ export interface Movimiento {
 }
 
 export interface EjercicioCrossfit extends Movimiento {
+  /** La única ronda en la que va, desde 1. Ausente si va en todas. */
+  ronda?: number;
   /**
    * Lo que se hizo en lugar de lo prescrito, en una o varias partes (25 estrictas y 25 con salto).
    * Ausente si se hizo tal cual.
@@ -32,6 +34,8 @@ export interface Resultado {
   rondas?: number;
   /** Las reps extra si hay rondas; si no, las reps totales. */
   reps?: number;
+  /** Cuando cada ronda tiene su ejercicio: las reps de cada una, en orden. */
+  repsPorRonda?: number[];
   /** La carga más alta que se logró, y con cuántas reps. */
   mejorPeso?: { peso: number; unidad: Unidad; reps?: number };
   texto?: string;
@@ -74,6 +78,15 @@ export interface SesionCrossfit {
   duracionMin?: number;
   notas?: string;
   bloques: Bloque[];
+}
+
+export function cambiaPorRonda(bloque: Bloque): boolean {
+  return bloque.ejercicios.some((e) => e.ronda !== undefined);
+}
+
+/** El total anotado manda sobre la suma: a veces se cuenta una rep que no quedó en el desglose. */
+export function repsTotales({ reps, repsPorRonda }: Resultado): number | undefined {
+  return reps ?? repsPorRonda?.reduce((suma, n) => suma + n, 0);
 }
 
 export function fueEscalado(bloque: Bloque): boolean {
