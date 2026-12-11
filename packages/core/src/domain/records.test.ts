@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bloqueCrossfit, crossfit, sesion } from '../pruebas/fabricas';
 import type { Movimiento } from './crossfit';
-import { cargaAl, lifts, maximoDe, progreso, type Marca } from './records';
+import { cargaAl, lifts, maximoDe, progreso, ultimoRecord, type Lift, type Marca } from './records';
 import { alternarSerieHecha } from './registro';
 import type { Sesion } from './sesion';
 
@@ -162,5 +162,35 @@ describe('máximo', () => {
       ['2026-08-12', 280],
       ['2026-09-02', 290],
     ]);
+  });
+});
+
+describe('último récord', () => {
+  const lift = (nombre: string, ...marcas: [string, number][]): Lift => ({
+    clave: nombre,
+    nombre,
+    porMano: false,
+    conPorcentajes: true,
+    marcas: marcas.map(([fecha, peso]) => ({ fecha, peso, reps: 1 })),
+  });
+
+  it('es el más reciente que superó al anterior, con lo que subió', () => {
+    const todos = [
+      lift('Deadlift', ['2026-11-01', 300], ['2026-12-01', 315]),
+      lift('Snatch', ['2026-11-01', 135], ['2026-11-20', 145]),
+    ];
+    expect(ultimoRecord(todos, '2026-11-10')).toMatchObject({
+      lift: { nombre: 'Deadlift' },
+      mejora: 15,
+    });
+  });
+
+  it('no cuenta el primer registro, ni uno que no superó, ni uno viejo', () => {
+    const todos = [
+      lift('Nuevo', ['2026-12-01', 100]),
+      lift('Igual', ['2026-11-01', 200], ['2026-12-01', 195]),
+      lift('Viejo', ['2026-08-01', 100], ['2026-09-01', 120]),
+    ];
+    expect(ultimoRecord(todos, '2026-11-10')).toBeNull();
   });
 });
