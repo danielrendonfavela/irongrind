@@ -6,8 +6,8 @@ import {
   editarRutina,
   planSesionSchema,
   restaurarRespaldo,
-  type ArchivoCrossfit,
   type ArchivoSesiones,
+  type ArchivosDeUsuario,
 } from '@irongrind/core';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
@@ -59,8 +59,7 @@ export function registrarAjuste(servidor: McpServer, archivo: ArchivoSesiones): 
 
 export function registrarCambiosConPermiso(
   servidor: McpServer,
-  archivo: ArchivoSesiones,
-  crossfit: ArchivoCrossfit,
+  { sesiones: archivo, crossfit, marcas }: ArchivosDeUsuario,
 ): void {
   servidor.registerTool(
     'corregir_registro',
@@ -87,17 +86,16 @@ export function registrarCambiosConPermiso(
   servidor.registerTool(
     'restaurar_respaldo',
     {
-      description: `Devuelve una sesión a como estaba en un respaldo. ${PEDIR_PERMISO}`,
+      description: `Devuelve una sesión o un PR a como estaba en un respaldo. ${PEDIR_PERMISO}`,
       inputSchema: z.object({ respaldoId: z.string() }),
       annotations: destructiva,
     },
     async ({ respaldoId }) => {
-      const esDeCrossfit = (await crossfit.respaldos()).some((r) => r.id === respaldoId);
-      return comoResultado(
-        esDeCrossfit
-          ? await restaurarRespaldo(crossfit, respaldoId)
-          : await restaurarRespaldo(archivo, respaldoId),
-      );
+      const enCrossfit = (await crossfit.respaldos()).some((r) => r.id === respaldoId);
+      const enPrs = (await marcas.respaldos()).some((r) => r.id === respaldoId);
+      if (enCrossfit) return comoResultado(await restaurarRespaldo(crossfit, respaldoId));
+      if (enPrs) return comoResultado(await restaurarRespaldo(marcas, respaldoId));
+      return comoResultado(await restaurarRespaldo(archivo, respaldoId));
     },
   );
 }

@@ -24,3 +24,9 @@ sesión completa: un levantamiento, un peso, las reps y la fecha.
 
 - La pestaña PRs lee una colección más.
 - La IA todavía no ve ni anota estas marcas: el servidor MCP no se cambió.
+
+## Actualización (2026-12-12)
+
+El servidor MCP ya ve y cambia estas marcas: `listar_prs`, `ver_pr`, `anotar_pr`, `corregir_pr` y
+`borrar_pr`. Corregir o borrar deja un respaldo en `users/{uid}/respaldosMarcas`, como con las
+sesiones, y `restaurar_respaldo` lo devuelve.

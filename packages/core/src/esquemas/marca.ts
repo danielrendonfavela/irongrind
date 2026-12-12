@@ -5,7 +5,8 @@ import { fecha, unidad, validar, type ResultadoValidacion } from './sesion';
 /** Versión de la forma de los documentos de marcas. Ver el skill db-migrations. */
 const VERSION_ESQUEMA_MARCA = 1;
 
-const marcaSchema = z.object({
+/** Una marca como la escribe la app o la IA, sin el id. */
+export const marcaSchema = z.object({
   nombre: z.string().trim().min(1),
   fecha,
   peso: z.number().positive(),

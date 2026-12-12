@@ -19,10 +19,18 @@ export {
   prepararCrossfit,
   verCrossfit,
 } from './application/crossfit';
+export {
+  anotarMarca,
+  corregirMarca,
+  listarRecords,
+  verRecord,
+} from './application/marcas';
 export type {
   Alarma,
   ArchivoCrossfit,
+  ArchivoMarcas,
   ArchivoSesiones,
+  ArchivosDeUsuario,
   Respaldo,
   Autenticacion,
   ConexionAsistente,
@@ -159,5 +167,5 @@ export {
 } from './domain/records';
 export { grupoDe, type Grupo } from './domain/grupos';
 export { mejorMarca, type MejorMarca } from './domain/marcasWod';
-export { documentoDeMarca, marcaDesdeDocumento } from './esquemas/marca';
+export { documentoDeMarca, marcaDesdeDocumento, marcaSchema } from './esquemas/marca';
 export { wods, type Intento, type Wod } from './domain/wods';

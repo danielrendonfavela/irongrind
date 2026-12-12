@@ -1,4 +1,4 @@
-import type { SesionCrossfit } from '@irongrind/core';
+import type { MarcaAMano, SesionCrossfit } from '@irongrind/core';
 import { archivoEnMemoria, planDePrueba } from '@irongrind/core/pruebas';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import { describe, expect, it, vi } from 'vitest';
@@ -18,6 +18,7 @@ function preparar(cambios: Partial<Dependencias> = {}) {
     permitido: (uid) => Promise.resolve(uid === 'ana'),
     archivoDe: () => datos.archivo,
     crossfitDe: () => archivoEnMemoria<SesionCrossfit>().archivo,
+    marcasDe: () => archivoEnMemoria<MarcaAMano>().archivo,
     avisar: () => undefined,
     verificarFirebase: (t) =>
       Promise.resolve(t === 'firebase-de-ana' ? { uid: 'ana', correo: 'ana@example.com' } : null),
