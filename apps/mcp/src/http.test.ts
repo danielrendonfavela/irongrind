@@ -75,7 +75,7 @@ describe('acceso al servidor MCP', () => {
         requestInit: { headers: { authorization: 'Bearer token-de-ana' } },
       }),
     );
-    expect((await cliente.listTools()).tools).toHaveLength(16);
+    expect((await cliente.listTools()).tools).toHaveLength(21);
     await cliente.callTool({ name: 'crear_rutina', arguments: { plan: planDePrueba() } });
     expect(datos.sesiones.size).toBe(1);
     await cliente.close();
