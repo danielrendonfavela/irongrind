@@ -19,12 +19,7 @@ export {
   prepararCrossfit,
   verCrossfit,
 } from './application/crossfit';
-export {
-  anotarMarca,
-  corregirMarca,
-  listarRecords,
-  verRecord,
-} from './application/marcas';
+export { anotarMarca, corregirMarca, listarRecords, verRecord } from './application/marcas';
 export type {
   Alarma,
   ArchivoCrossfit,
