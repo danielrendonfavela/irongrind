@@ -3,7 +3,7 @@ import { crossfitDePrueba, planDePrueba } from '@irongrind/core/pruebas';
 import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { afterAll, describe, expect, it } from 'vitest';
-import { crearArchivo, crearArchivoCrossfit } from './archivo';
+import { crearArchivo, crearArchivoCrossfit, crearArchivoMarcas } from './archivo';
 
 // `emulators:exec` define FIRESTORE_EMULATOR_HOST, así que nunca toca un proyecto real.
 const app = initializeApp({ projectId: 'demo-irongrind' }, 'archivo');
@@ -44,5 +44,24 @@ describe('archivo de sesiones en Firestore', () => {
     const gym = crearArchivo(db, usuario);
     expect(await gym.listar()).toEqual([]);
     expect(await gym.respaldos()).toEqual([]);
+  });
+
+  it('guarda los PRs a mano con la forma que lee la app y los respalda', async () => {
+    const usuario = `usuario-marcas-${String(Date.now())}`;
+    const marcas = crearArchivoMarcas(db, usuario);
+    const nueva = {
+      nombre: 'Deadlift',
+      fecha: '2026-12-11',
+      peso: 315,
+      unidad: 'lb',
+      reps: 1,
+    } as const;
+    const id = await marcas.crear(nueva);
+    const guardado = await db.collection('users').doc(usuario).collection('marcas').doc(id).get();
+    expect(guardado.data()).toEqual({ schemaVersion: 1, ...nueva });
+
+    await marcas.respaldar({ id, ...nueva }, 'antes de borrar');
+    await marcas.borrar(id);
+    expect(await marcas.respaldos()).toMatchObject([{ sesion: { id, ...nueva } }]);
   });
 });

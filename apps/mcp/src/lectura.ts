@@ -2,8 +2,7 @@ import {
   duracionMin,
   historialEjercicio,
   resumirSesiones,
-  type ArchivoCrossfit,
-  type ArchivoSesiones,
+  type ArchivosDeUsuario,
 } from '@irongrind/core';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
@@ -11,11 +10,8 @@ import { comoTexto, fallo } from './respuesta';
 
 const soloLectura = { readOnlyHint: true };
 
-export function registrarLectura(
-  servidor: McpServer,
-  archivo: ArchivoSesiones,
-  crossfit: ArchivoCrossfit,
-): void {
+export function registrarLectura(servidor: McpServer, archivos: ArchivosDeUsuario): void {
+  const archivo = archivos.sesiones;
   servidor.registerTool(
     'listar_sesiones',
     {
@@ -52,23 +48,23 @@ export function registrarLectura(
     async ({ nombre }) => comoTexto(await historialEjercicio(archivo, nombre)),
   );
 
-  registrarListaDeRespaldos(servidor, archivo, crossfit);
+  registrarListaDeRespaldos(servidor, archivos);
 }
 
 function registrarListaDeRespaldos(
   servidor: McpServer,
-  archivo: ArchivoSesiones,
-  crossfit: ArchivoCrossfit,
+  { sesiones, crossfit, marcas }: ArchivosDeUsuario,
 ): void {
   servidor.registerTool(
     'listar_respaldos',
     {
       description:
-        'Copias guardadas antes de cada cambio o borrado, de gym y de CrossFit, la más reciente primero.',
+        'Copias guardadas antes de cada cambio o borrado, de gym, de CrossFit y de PRs anotados ' +
+        'a mano, la más reciente primero.',
       annotations: soloLectura,
     },
     async () => {
-      const deGym = (await archivo.respaldos()).map((r) => ({
+      const deGym = (await sesiones.respaldos()).map((r) => ({
         ...r,
         titulo: r.sesion.plan.titulo,
       }));
@@ -76,8 +72,12 @@ function registrarListaDeRespaldos(
         ...r,
         titulo: r.sesion.nombre ?? `CrossFit del ${r.sesion.fecha}`,
       }));
+      const dePrs = (await marcas.respaldos()).map((r) => ({
+        ...r,
+        titulo: `PR de ${r.sesion.nombre} del ${r.sesion.fecha}`,
+      }));
       return comoTexto(
-        [...deGym, ...deCrossfit]
+        [...deGym, ...deCrossfit, ...dePrs]
           .sort((a, b) => b.creado.localeCompare(a.creado))
           .map(({ id, motivo, creado, sesion, titulo }) => ({
             id,

@@ -125,6 +125,15 @@ export interface Archivo<T extends { id: string }> {
 
 export type ArchivoSesiones = Archivo<Sesion>;
 export type ArchivoCrossfit = Archivo<SesionCrossfit>;
+/** Las marcas a mano usan la misma forma: así también quedan respaldadas. */
+export type ArchivoMarcas = Archivo<MarcaAMano>;
+
+/** Todo lo que el servidor guarda de un usuario. */
+export interface ArchivosDeUsuario {
+  sesiones: ArchivoSesiones;
+  crossfit: ArchivoCrossfit;
+  marcas: ArchivoMarcas;
+}
 
 /** Dar acceso a un asistente de IA a las sesiones del usuario que ya entró. */
 export interface ConexionAsistente {

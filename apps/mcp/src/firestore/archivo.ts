@@ -1,9 +1,12 @@
 import {
   crossfitDesdeDocumento,
   documentoDeCrossfit,
+  documentoDeMarca,
   documentoDeSesion,
+  marcaDesdeDocumento,
   sesionDesdeDocumento,
   type ArchivoCrossfit,
+  type ArchivoMarcas,
   type ArchivoSesiones,
   type ResultadoValidacion,
 } from '@irongrind/core';
@@ -97,5 +100,15 @@ export function crearArchivoCrossfit(db: Firestore, usuarioId: string): ArchivoC
     respaldos: 'respaldosCrossfit',
     aDocumento: documentoDeCrossfit,
     desdeDocumento: crossfitDesdeDocumento,
+  });
+}
+
+/** Los PRs anotados a mano, en la colección que ya usa la app (ADR 0013). */
+export function crearArchivoMarcas(db: Firestore, usuarioId: string): ArchivoMarcas {
+  return archivoEn(db, usuarioId, {
+    coleccion: 'marcas',
+    respaldos: 'respaldosMarcas',
+    aDocumento: documentoDeMarca,
+    desdeDocumento: marcaDesdeDocumento,
   });
 }
