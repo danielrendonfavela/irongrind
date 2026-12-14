@@ -1,0 +1,81 @@
+/* Los colores salen de tokens.css de la app, que el empaquetado pega antes de este archivo. */
+body {
+  margin: 0;
+  padding: var(--esp-4);
+  background: var(--surface);
+  color: var(--fg);
+  font-family: var(--body);
+  font-size: var(--texto-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+p {
+  margin: 0;
+  font-size: var(--texto-sm);
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.peso strong {
+  font-size: var(--texto-2xl);
+  color: var(--fg);
+}
+
+.subio {
+  color: var(--done);
+}
+
+svg {
+  display: block;
+  width: 100%;
+  max-width: var(--ancho-max);
+  margin-top: var(--esp-2);
+}
+
+line {
+  stroke: var(--line);
+}
+
+polyline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+circle {
+  fill: var(--accent);
+}
+
+text {
+  fill: var(--fg);
+  font-size: var(--texto-2xs);
+  text-anchor: middle;
+}
+
+text.fecha {
+  fill: var(--muted);
+}
+
+ul {
+  margin: 0;
+  padding: var(--esp-2) 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  padding: var(--esp-1) 0;
+}
+
+li span:first-child {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+li span:last-child {
+  text-align: right;
+}

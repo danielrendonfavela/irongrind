@@ -12,6 +12,7 @@ export interface Dependencias extends DependenciasAcceso {
   archivoDe: (uid: string) => ArchivoSesiones;
   crossfitDe: (uid: string) => ArchivoCrossfit;
   marcasDe: (uid: string) => ArchivoMarcas;
+  leerGrafica: () => string;
 }
 
 const METADATOS = '/.well-known/oauth-protected-resource';
@@ -43,7 +44,7 @@ async function atenderMcp(peticion: Request, deps: Dependencias): Promise<Respon
     crossfit: deps.crossfitDe(uid),
     marcas: deps.marcasDe(uid),
   };
-  return createMcpHandler(() => crearServidor(archivos)).fetch(peticion);
+  return createMcpHandler(() => crearServidor(archivos, deps.leerGrafica)).fetch(peticion);
 }
 
 const peticionDeAcceso = z.object({

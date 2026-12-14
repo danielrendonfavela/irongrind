@@ -16,7 +16,7 @@ beforeEach(async () => {
   marcas = archivoEnMemoria<MarcaAMano>([], 'pr-');
   const [ladoCliente, ladoServidor] = InMemoryTransport.createLinkedPair();
   const archivos = { sesiones: datos.archivo, crossfit: crossfit.archivo, marcas: marcas.archivo };
-  await crearServidor(archivos).connect(ladoServidor);
+  await crearServidor(archivos, () => '<p>vista</p>').connect(ladoServidor);
   cliente = new Client({ name: 'prueba', version: '1.0.0' });
   await cliente.connect(ladoCliente);
 });
@@ -42,7 +42,18 @@ describe('servidor MCP', () => {
       'corregir_registro',
       'restaurar_respaldo',
     ]);
-    expect(tools).toHaveLength(21);
+    expect(tools).toHaveLength(22);
+  });
+
+  it('la gráfica apunta a una vista que el chat puede dibujar', async () => {
+    const { tools } = await cliente.listTools();
+    const meta = tools.find((t) => t.name === 'grafica_ejercicio')?._meta;
+    expect(meta).toEqual({ ui: { resourceUri: 'ui://irongrind/grafica.html' } });
+    const { contents } = await cliente.readResource({ uri: 'ui://irongrind/grafica.html' });
+    expect(contents[0]).toMatchObject({
+      mimeType: 'text/html;profile=mcp-app',
+      text: '<p>vista</p>',
+    });
   });
 
   it('describe a la IA la forma del plan', async () => {

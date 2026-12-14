@@ -25,6 +25,24 @@ await build({
   },
 });
 
+// La gráfica viaja como un solo HTML: el recuadro del chat no puede pedir archivos aparte.
+const leer = (ruta) => readFileSync(`${raiz}/${ruta}`, 'utf8');
+const { outputFiles } = await build({
+  entryPoints: [`${raiz}/src/vista/main.ts`],
+  bundle: true,
+  write: false,
+  minify: true,
+  platform: 'browser',
+  target: 'es2023',
+  format: 'esm',
+});
+const guion = outputFiles[0].text.replaceAll('</script', '<\\/script');
+const estilos = leer('../web/src/presentation/styles/tokens.css') + leer('src/vista/grafica.css');
+writeFileSync(
+  `${raiz}/dist/grafica.html`,
+  `<!doctype html><html lang="es"><meta charset="utf-8"><style>${estilos}</style><body><p>Cargando…</p><script type="module">${guion}</script></body></html>`,
+);
+
 const paquete = {
   name: 'irongrind-funciones',
   private: true,
