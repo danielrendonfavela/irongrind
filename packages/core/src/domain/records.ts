@@ -118,6 +118,9 @@ function delBloque(bloque: Bloque, fecha: string): Hallazgo[] {
   const [unico] = movimientos;
   if (!mejor?.reps || nombres.size !== 1 || !unico) return series;
   const marca = { fecha, peso: enLibras(mejor.peso, mejor.unidad), reps: mejor.reps };
+  // Si esa serie ya está anotada, repetirla la mostraría dos veces.
+  const yaEsta = series.some((s) => s.marca.peso === marca.peso && s.marca.reps === marca.reps);
+  if (yaEsta) return series;
   return [...series, { nombre: unico.nombre, porMano: porMancuerna(unico.nombre), marca }];
 }
 
@@ -233,4 +236,22 @@ export function ultimoRecord(todos: Lift[], desde: string): RecordNuevo | null {
   });
   superados.sort((a, b) => b.maximo.fecha.localeCompare(a.maximo.fecha) || b.mejora - a.mejora);
   return superados[0] ?? null;
+}
+
+export interface DiaDeSeries {
+  fecha: string;
+  /** El peso más alto que se movió ese día, no el 1RM estimado. */
+  maximo: number;
+  series: Pick<Marca, 'peso' | 'reps'>[];
+}
+
+/** Las series de cada día, del más antiguo al más reciente, en el orden en que llegan. */
+export function porDia(marcas: Marca[]): DiaDeSeries[] {
+  const fechas = [...new Set(marcas.map((m) => m.fecha))].sort();
+  return fechas.map((fecha) => {
+    const series = marcas
+      .filter((m) => m.fecha === fecha)
+      .map(({ peso, reps }) => ({ peso, reps }));
+    return { fecha, maximo: Math.max(...series.map((s) => s.peso)), series };
+  });
 }

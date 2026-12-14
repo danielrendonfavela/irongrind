@@ -6,7 +6,9 @@ import {
   lifts,
   MAXIMO_DE_REPS,
   maximoDe,
+  porDia,
   progreso,
+  type DiaDeSeries,
   type Lift,
   type MarcaAMano,
 } from '../domain/records';
@@ -103,11 +105,15 @@ export async function listarRecords(fuentes: ArchivosDeUsuario) {
   };
 }
 
-/** Todas las series con peso de un levantamiento y cómo subió su máximo. `null` si no hay. */
-export async function verRecord(fuentes: ArchivosDeUsuario, nombre: string) {
+async function buscarLift(fuentes: ArchivosDeUsuario, nombre: string) {
   const { todos, aMano } = await leer(fuentes);
   const clave = claveEjercicio(nombreDeCatalogo(nombre));
-  const lift = todos.find((l) => l.clave === clave);
+  return { lift: todos.find((l) => l.clave === clave), aMano };
+}
+
+/** Todas las series con peso de un levantamiento y cómo subió su máximo. `null` si no hay. */
+export async function verRecord(fuentes: ArchivosDeUsuario, nombre: string) {
+  const { lift, aMano } = await buscarLift(fuentes, nombre);
   if (!lift) return null;
   return {
     nombre: lift.nombre,
@@ -117,4 +123,19 @@ export async function verRecord(fuentes: ArchivosDeUsuario, nombre: string) {
     seriesLb: [...lift.marcas].sort((a, b) => b.fecha.localeCompare(a.fecha)),
     anotadasAMano: anotadasEn(lift, aMano),
   };
+}
+
+export interface GraficaDeEjercicio {
+  nombre: string;
+  porMano: boolean;
+  dias: DiaDeSeries[];
+}
+
+/** Lo que dibuja la gráfica de un levantamiento, en libras. `null` si no hay series con peso. */
+export async function graficaDeEjercicio(
+  fuentes: ArchivosDeUsuario,
+  nombre: string,
+): Promise<GraficaDeEjercicio | null> {
+  const { lift } = await buscarLift(fuentes, nombre);
+  return lift ? { nombre: lift.nombre, porMano: lift.porMano, dias: porDia(lift.marcas) } : null;
 }
