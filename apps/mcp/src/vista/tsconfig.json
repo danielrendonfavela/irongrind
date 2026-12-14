@@ -1,0 +1,12 @@
+{
+  "extends": "../../../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM"],
+    "outDir": "../../../../node_modules/.tmp/mcp-vista",
+    "tsBuildInfoFile": "../../../../node_modules/.tmp/mcp-vista.tsbuildinfo",
+    "rootDir": ".",
+    "types": []
+  },
+  "include": ["."],
+  "references": [{ "path": "../../../../packages/core" }]
+}

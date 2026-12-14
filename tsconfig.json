@@ -9,6 +9,9 @@
     },
     {
       "path": "apps/mcp"
+    },
+    {
+      "path": "apps/mcp/src/vista"
     }
   ]
 }

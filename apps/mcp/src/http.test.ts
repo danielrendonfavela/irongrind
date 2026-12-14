@@ -19,6 +19,7 @@ function preparar(cambios: Partial<Dependencias> = {}) {
     archivoDe: () => datos.archivo,
     crossfitDe: () => archivoEnMemoria<SesionCrossfit>().archivo,
     marcasDe: () => archivoEnMemoria<MarcaAMano>().archivo,
+    leerGrafica: () => '',
     avisar: () => undefined,
     verificarFirebase: (t) =>
       Promise.resolve(t === 'firebase-de-ana' ? { uid: 'ana', correo: 'ana@example.com' } : null),
@@ -75,7 +76,7 @@ describe('acceso al servidor MCP', () => {
         requestInit: { headers: { authorization: 'Bearer token-de-ana' } },
       }),
     );
-    expect((await cliente.listTools()).tools).toHaveLength(21);
+    expect((await cliente.listTools()).tools).toHaveLength(22);
     await cliente.callTool({ name: 'crear_rutina', arguments: { plan: planDePrueba() } });
     expect(datos.sesiones.size).toBe(1);
     await cliente.close();

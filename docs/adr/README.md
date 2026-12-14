@@ -23,3 +23,4 @@ Plantilla: copiar el más reciente y numerar con el siguiente.
 | [0011](0011-uat-es-la-app-diaria.md)        | uat es la app de diario y prod queda en pausa      | Aceptado             |
 | [0012](0012-sesiones-de-crossfit.md)        | CrossFit en su propia colección, con catálogo fijo | Aceptado             |
 | [0013](0013-marcas-a-mano.md)               | Marcas a mano en su propia colección               | Aceptado             |
+| [0014](0014-graficas-en-el-chat.md)         | Gráficas dentro del chat con MCP Apps              | Aceptado             |

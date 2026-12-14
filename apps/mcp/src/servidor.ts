@@ -2,6 +2,7 @@ import { instruccionesParaIA, type ArchivosDeUsuario } from '@irongrind/core';
 import { McpServer } from '@modelcontextprotocol/server';
 import { INSTRUCCIONES_CROSSFIT, registrarCrossfit } from './crossfit';
 import { registrarAjuste, registrarCambiosConPermiso, registrarRutinas } from './escritura';
+import { registrarGrafica } from './grafica';
 import { registrarLectura } from './lectura';
 import { INSTRUCCIONES_PRS, registrarPrs } from './prs';
 
@@ -18,7 +19,7 @@ ${INSTRUCCIONES_PRS}
 ${instruccionesParaIA()}`;
 
 /** El servidor de un usuario: solo ve los archivos que se le entregan. */
-export function crearServidor(archivos: ArchivosDeUsuario): McpServer {
+export function crearServidor(archivos: ArchivosDeUsuario, leerGrafica: () => string): McpServer {
   const { sesiones: archivo, crossfit } = archivos;
   const servidor = new McpServer(
     { name: 'irongrind', version: '1.0.0' },
@@ -30,5 +31,6 @@ export function crearServidor(archivos: ArchivosDeUsuario): McpServer {
   registrarCambiosConPermiso(servidor, archivos);
   registrarCrossfit(servidor, crossfit);
   registrarPrs(servidor, archivos);
+  registrarGrafica(servidor, archivos, leerGrafica);
   return servidor;
 }

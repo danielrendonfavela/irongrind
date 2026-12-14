@@ -5,6 +5,7 @@ import { logger } from 'firebase-functions';
 import { defineSecret, defineString } from 'firebase-functions/params';
 import { onRequest } from 'firebase-functions/v2/https';
 import { createRemoteJWKSet } from 'jose';
+import { readFileSync } from 'node:fs';
 import { crearVerificadorFirebase } from './acceso/firebase';
 import { crearVerificador } from './acceso/token';
 import { crearArchivo, crearArchivoCrossfit, crearArchivoMarcas } from './firestore/archivo';
@@ -39,6 +40,8 @@ function crear() {
     archivoDe: (uid) => crearArchivo(db, uid),
     crossfitDe: (uid) => crearArchivoCrossfit(db, uid),
     marcasDe: (uid) => crearArchivoMarcas(db, uid),
+    // La escribe `scripts/empaquetar.mjs` junto a este archivo.
+    leerGrafica: () => readFileSync(new URL('./grafica.html', import.meta.url), 'utf8'),
     avisar: (mensaje) => {
       logger.warn(mensaje);
     },
